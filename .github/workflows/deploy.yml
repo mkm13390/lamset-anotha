@@ -1,0 +1,114 @@
+name: Deploy to Hostinger (store.lamstanotha.com)
+
+# ينشر المتجر تلقائيًا عند كل دفع (push) إلى main، ويمكن تشغيله يدويًا من تبويب Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_migrations:
+        description: "تشغيل php artisan migrate --force بعد النشر"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-store
+  cancel-in-progress: false
+
+env:
+  APP_DIR: domains/store.lamstanotha.com/laravel/lamset-anotha
+  PUBLIC_DIR: domains/store.lamstanotha.com/public_html
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_KEY" ]; then
+            echo "::warning::SSH secrets are not set yet; skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - name: Setup PHP
+        if: steps.check.outputs.ready == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+
+      - name: Install PHP dependencies
+        if: steps.check.outputs.ready == 'true'
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Setup Node
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build front-end assets
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          npm ci
+          npm run build
+          test -s public/build/manifest.json
+
+      - name: Setup SSH
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${SSH_PORT:-65002}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload application code
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          RSH="ssh -i ~/.ssh/id_deploy -p ${SSH_PORT:-65002}"
+          # الكود: يُبقي .env ومجلد storage (الصور المرفوعة والجلسات) كما هي على السيرفر
+          rsync -az --delete -e "$RSH" \
+            --exclude='.git/' --exclude='.github/' --exclude='node_modules/' \
+            --exclude='.env' --exclude='.env.*' --exclude='/storage/' \
+            --exclude='/public/' --exclude='lamset-anotha-core.zip' \
+            ./ "$SSH_USER@$SSH_HOST:$APP_DIR/"
+          # الملفات العامة: لا يُستبدل index.php الخاص بالسيرفر ولا رابط storage
+          rsync -az -e "$RSH" \
+            --exclude='index.php' --exclude='storage' --exclude='build/' \
+            public/ "$SSH_USER@$SSH_HOST:$PUBLIC_DIR/"
+          rsync -az --delete -e "$RSH" \
+            public/build/ "$SSH_USER@$SSH_HOST:$PUBLIC_DIR/build/"
+
+      - name: Post-deploy commands
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          RUN_MIGRATIONS: ${{ github.event.inputs.run_migrations }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "${SSH_PORT:-65002}" "$SSH_USER@$SSH_HOST" bash -s <<REMOTE
+          set -e
+          cd "$APP_DIR"
+          if [ "$RUN_MIGRATIONS" = "true" ]; then php artisan migrate --force; fi
+          php artisan optimize:clear
+          php artisan optimize
+          REMOTE
