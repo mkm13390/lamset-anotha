@@ -36,14 +36,14 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.check.outputs.ready == 'true'
 
       - name: Setup PHP
         if: steps.check.outputs.ready == 'true'
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           tools: composer:v2
 
       - name: Install PHP dependencies
@@ -52,7 +52,7 @@ jobs:
 
       - name: Setup Node
         if: steps.check.outputs.ready == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
