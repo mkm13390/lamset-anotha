@@ -1,0 +1,83 @@
+name: Pull code from Hostinger into GitHub
+
+# يسحب كود المتجر الحالي من السيرفر ويحفظه في فرع server-sync للمراجعة قبل دمجه في main.
+# يعمل عند الدفع إلى فرع ops/pull-from-server أو يدويًا من تبويب Actions.
+on:
+  push:
+    branches: [ops/pull-from-server]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  APP_DIR: domains/store.lamstanotha.com/laravel/lamset-anotha
+  PUBLIC_DIR: domains/store.lamstanotha.com/public_html
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${SSH_PORT:-65002}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Copy server code into the repo
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          RSH="ssh -i ~/.ssh/id_deploy -p ${SSH_PORT:-65002}"
+          # ما لا يُرفع أبدًا: الأسرار، المكتبات، ملفات التشغيل، النسخ الاحتياطية والأرشيفات
+          COMMON_EXCLUDES=(
+            --exclude='.git/' --exclude='.github/'
+            --exclude='.env' --exclude='.env.*' --exclude='auth.json' --exclude='*.key' --exclude='*.pem'
+            --exclude='vendor/' --exclude='node_modules/'
+            --exclude='*.bak' --exclude='*.bak-*' --exclude='*.bak.*' --exclude='*.backup*' --exclude='*.orig'
+            --exclude='*.zip' --exclude='*.tar' --exclude='*.tar.gz' --exclude='*.tgz' --exclude='*.sql' --exclude='*.sql.gz'
+            --exclude='*.log' --exclude='error_log' --exclude='.DS_Store'
+          )
+          # كود Laravel → جذر المستودع (عدا public و storage)
+          rsync -a --delete -e "$RSH" "${COMMON_EXCLUDES[@]}" \
+            --exclude='/storage/' --exclude='/public/' --exclude='/bootstrap/cache/*.php' \
+            --exclude='lamset-anotha-core.zip' --exclude='/.github/' \
+            --filter='P /.github/' --filter='P /.gitignore' --filter='P /public/' --filter='P /storage/' \
+            "$SSH_USER@$SSH_HOST:$APP_DIR/" ./
+          # الملفات العامة → public/ (يبقى index.php القياسي للمستودع)
+          rsync -a --delete -e "$RSH" "${COMMON_EXCLUDES[@]}" \
+            --exclude='/index.php' --exclude='/default.php' --exclude='/storage' \
+            --exclude='/staging/' --exclude='/build/' --exclude='/hot' \
+            --exclude='/css.*/' --exclude='/js.*/' --exclude='/images.*/' \
+            --filter='P /index.php' \
+            "$SSH_USER@$SSH_HOST:$PUBLIC_DIR/" public/
+
+      - name: Safety check for secrets
+        run: |
+          git add -A
+          if git diff --cached --name-only | grep -Ei '(^|/)\.env($|\.)|\.pem$|\.key$|id_rsa|auth\.json'; then
+            echo "::error::Secret-looking files found, aborting"; exit 1
+          fi
+
+      - name: Commit to server-sync branch
+        run: |
+          git config user.name "server-sync bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -B server-sync
+          git add -A
+          git commit -m "Sync code from Hostinger server ($(date -u +%Y-%m-%dT%H:%MZ))" || echo "No changes"
+          git push -f origin server-sync
+          echo "::notice::Files changed vs main: $(git diff --name-only main server-sync | wc -l)"
+          git diff --stat main server-sync | tail -1 | sed 's/^/::notice::/'
