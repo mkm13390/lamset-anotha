@@ -6,7 +6,10 @@
     const defaults = window.StorefrontConfig || {};
 
     let language = localStorage.getItem('siteLanguage') || defaults.language || 'ar';
-    let theme = defaults.theme || localStorage.getItem('siteTheme') || 'light';
+    // الثيم المحفوظ يُقبل فقط إن كان فاتحًا أو داكنًا؛ الثيمات المناسباتية تُضبط من الإدارة فقط
+    const storedTheme = localStorage.getItem('siteTheme');
+    const visitorTheme = (storedTheme === 'dark' || storedTheme === 'light') ? storedTheme : null;
+    let theme = defaults.theme || visitorTheme || 'dark';
 
     function applyTheme() {
         root.dataset.theme = theme;
@@ -53,7 +56,7 @@
 
     qsa('[data-theme-toggle]').forEach(button => {
         button.addEventListener('click', () => {
-            theme = theme === 'dark' ? 'light' : (theme === 'light' ? 'oman' : 'dark');
+            theme = theme === 'dark' ? 'light' : 'dark';
             localStorage.setItem('siteTheme', theme);
             applyTheme();
         });

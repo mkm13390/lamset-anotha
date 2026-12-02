@@ -42,7 +42,8 @@ return [
         'default_language' => 'ar',
         'default_theme' => 'dark',
         'national_day_enabled' => false,
-    'occasions' => [['name' => 'national_day', 'theme' => 'oman', 'from' => '2026-11-15', 'to' => '2026-11-20']],
+    // الثيمات المناسباتية للإدارة فقط، لا تظهر تلقائيًا للزوار
+    'occasions' => [],
     'national_day_discount_enabled' => false,
         'national_day_discount_percent' => 15,
         'default_currency' => 'OMR',

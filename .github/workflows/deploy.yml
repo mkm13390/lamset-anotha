@@ -97,6 +97,17 @@ jobs:
           rsync -az --delete -e "$RSH" \
             public/build/ "$SSH_USER@$SSH_HOST:$PUBLIC_DIR/build/"
 
+      - name: Remove leftover backup files from the public folder
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          # ملفات النسخ الاحتياطية (.bak / .backup) العامة في مجلد الموقع فقط، ولا تُمسّ storage
+          ssh -i ~/.ssh/id_deploy -p "${SSH_PORT:-65002}" "$SSH_USER@$SSH_HOST" \
+            "find '$PUBLIC_DIR' -path '$PUBLIC_DIR/storage' -prune -o -type f \( -name '*.bak*' -o -name '*.backup*' \) -print -delete"
+
       - name: Post-deploy commands
         if: steps.check.outputs.ready == 'true'
         env:
