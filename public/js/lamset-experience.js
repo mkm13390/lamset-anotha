@@ -5,6 +5,7 @@
     const root = document.documentElement;
 
     const themes = {
+        oman:{name:'اليوم الوطني العُماني',bg:'#ffffff',surface:'#ffffff',surface2:'#f7f7f7',text:'#00843d',muted:'#2e9a63',border:'#00843d',primary:'#c8102e',primaryText:'#ffffff'},
         dark:{name:'داكن',bg:'#080808',surface:'#101010',surface2:'#171717',text:'#f7f7f7',muted:'#aaa5a0',border:'#292929',primary:'#e3321f',primaryText:'#ffffff'},
         ramadan:{name:'رمضان',bg:'#0f1f1a',surface:'#16302a',surface2:'#1d3d35',text:'#f5efe0',muted:'#c9b98a',border:'#2e5a4d',primary:'#c9a24a',primaryText:'#0f1f1a'},
         official:{name:'الرسمي الأصلي',bg:'#f8f7f5',surface:'#ffffff',surface2:'#f1efeb',text:'#1f1f1f',muted:'#74706a',border:'#e6e1da',primary:'#171717',primaryText:'#ffffff'},
@@ -30,7 +31,8 @@
   // أولوية الاختيار: ما اختاره الزائر (داكن/فاتح/ثيم من القائمة)، ثم الثيم الافتراضي من لوحة الإدارة، ثم الداكن
   const storedTheme = localStorage.getItem('siteTheme');
   const themeAliases = { light: 'official' };
-  let theme = themes[storedTheme] ? storedTheme
+  // الثيم المناسباتي الذي تضبطه الإدارة يسري على الجميع ولا يُلغيه اختيار الزائر المحفوظ
+  let theme = root.dataset.theme === 'oman' ? 'oman' : themes[storedTheme] ? storedTheme
     : (themeAliases[storedTheme] || (themes[root.dataset.theme] ? root.dataset.theme : 'dark'));
   if (!themes[theme]) theme = 'dark';
 
