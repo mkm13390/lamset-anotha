@@ -9,7 +9,7 @@
     // الثيم المحفوظ يُقبل فقط إن كان فاتحًا أو داكنًا؛ الثيمات المناسباتية تُضبط من الإدارة فقط
     const storedTheme = localStorage.getItem('siteTheme');
     const visitorTheme = (storedTheme === 'dark' || storedTheme === 'light') ? storedTheme : null;
-    let theme = defaults.theme || visitorTheme || 'dark';
+    let theme = visitorTheme || defaults.theme || 'dark';
 
     function applyTheme() {
         root.dataset.theme = theme;
