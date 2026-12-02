@@ -228,6 +228,21 @@ main{padding:34px 0 70px}.layout{display:grid;grid-template-columns:245px 1fr;ga
     <br>
     <button class="save" type="submit">تغيير كلمة المرور</button>
 </form>
+
+<form class="card" method="POST" action="{{ route('account.destroy') }}" style="margin-top:16px">
+    @csrf
+    @method('DELETE')
+    <h2>حذف الحساب</h2>
+    <p class="sf-muted">سيتم حذف عناوينك ومفضلتك وتقييماتك وبيانات حسابك نهائيًا. تبقى سجلات الطلبات والفواتير دون بيانات شخصية، حسب ما تقتضيه الأنظمة المحاسبية والضريبية.</p>
+    <div class="form-grid">
+        <div class="field full">
+            <label>كلمة المرور الحالية</label>
+            <input name="current_password" type="password" required>
+        </div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" name="confirm_deletion" value="1" required> أفهم أن الحذف نهائي ولا يمكن التراجع عنه</label>
+    <button class="save" type="submit">حذف حسابي نهائيًا</button>
+</form>
 </section>
 
 </div></div></main>

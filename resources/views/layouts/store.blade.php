@@ -309,6 +309,7 @@ object-fit:contain !important;
                 <a href="{{ url('/returns') }}" data-i18n-ar="سياسة الاسترجاع" data-i18n-en="Returns policy">سياسة الاسترجاع</a>
                 <a href="{{ route('privacy') }}" data-i18n-ar="سياسة الخصوصية" data-i18n-en="Privacy policy">سياسة الخصوصية</a>
                 <a href="{{ route('terms') }}" data-i18n-ar="الشروط والأحكام" data-i18n-en="Terms & conditions">الشروط والأحكام</a>
+                <a href="{{ route('cookies') }}" data-i18n-ar="سياسة الكوكيز" data-i18n-en="Cookie policy">سياسة الكوكيز</a>
             </div>
         </section>
 
@@ -480,6 +481,7 @@ window.StorefrontConfig = {
 </script>
 @include('partials.omr-assets')
 <script src="{{ asset('js/storefront.js') }}?v=20261117-oman-theme-fix"></script>
+@include('partials.cookie-banner')
 @stack('scripts')
 <script src="{{ asset('js/lamset-experience.js') }}?v=20260930-2"></script>
 <script>

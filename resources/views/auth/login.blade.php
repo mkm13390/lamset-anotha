@@ -176,6 +176,15 @@ main{min-height:calc(100vh - 105px);display:grid;grid-template-columns:1fr 1fr}.
             </div>
         </div>
 
+        <label class="consent-check" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:13px;line-height:1.8">
+            <input type="checkbox" name="accept_guardian_or_adult" value="1" required>
+            <span>أؤكد أنني 18 سنة فأكثر، أو أن ولي أمري يعلم بتسجيلي ويوافق عليه</span>
+        </label>
+        <label class="consent-check" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:13px;line-height:1.8">
+            <input type="checkbox" name="accept_terms" value="1" required>
+            <span>أوافق على <a href="{{ route('terms') }}" target="_blank">الشروط والأحكام</a> و<a href="{{ route('privacy') }}" target="_blank">سياسة الخصوصية</a></span>
+        </label>
+
         <button class="submit" type="submit" data-t="create">إنشاء الحساب</button>
 
         @if(old('_form') === 'register' && $errors->any())

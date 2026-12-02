@@ -461,6 +461,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/account/password', [AccountController::class, 'updatePassword'])
         ->name('account.password.update');
 
+    Route::delete('/account', [AccountController::class, 'destroy'])
+        ->name('account.destroy');
+
     /*
     |--------------------------------------------------------------------------
     | Customer Addresses
@@ -583,6 +586,10 @@ Route::get('/privacy', function () {
 Route::get('/terms', function () {
     return view('pages.info', ['page' => 'terms']);
 })->name('terms');
+
+Route::get('/cookies', function () {
+    return view('pages.info', ['page' => 'cookies']);
+})->name('cookies');
 
 /*
 |--------------------------------------------------------------------------
