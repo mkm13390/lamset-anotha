@@ -9,6 +9,7 @@ class CashRegister extends Model
 {
     protected $fillable = [
         'name',
+        'type',
         'opening_balance',
         'current_balance',
         'is_active',

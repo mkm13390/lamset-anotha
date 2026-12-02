@@ -343,6 +343,16 @@
                         </div>
 
                         <div class="field">
+                            <label>نوع الخزينة / الحساب</label>
+                            <select name="type" required>
+                                <option value="cash" @selected(old('type', 'cash') === 'cash')>نقدي</option>
+                                <option value="card" @selected(old('type') === 'card')>بطاقة</option>
+                                <option value="bank" @selected(old('type') === 'bank')>بنك / تحويل</option>
+                                <option value="other" @selected(old('type') === 'other')>أخرى</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
                             <label>الرصيد الافتتاحي</label>
                             <input
                                 type="number"
@@ -383,6 +393,11 @@
                                 <div class="register-top">
                                     <div>
                                         <h3>{{ $register->name }}</h3>
+                                        <small>
+                                            النوع:
+                                            {{ ['cash'=>'نقدي','card'=>'بطاقة','bank'=>'بنك / تحويل','other'=>'أخرى'][$register->type ?? 'cash'] ?? 'نقدي' }}
+                                            ·
+                                        </small>
                                         <small>
                                             الرصيد الافتتاحي:
                                             {{ number_format((float)$register->opening_balance,3) }} ر.ع

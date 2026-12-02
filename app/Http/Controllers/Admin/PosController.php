@@ -59,6 +59,10 @@ class PosController extends Controller
                 'user',
                 'payments',
             ])
+            ->when(
+                auth()->user()?->role !== 'admin',
+                fn ($query) => $query->where('user_id', auth()->id())
+            )
             ->latest()
             ->limit(10)
             ->get();
@@ -106,6 +110,7 @@ class PosController extends Controller
             'items.*.product_variant_id' => [
                 'required',
                 'integer',
+                'distinct',
                 'exists:product_variants,id',
             ],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
@@ -121,6 +126,32 @@ class PosController extends Controller
             'payments.*.reference' => ['nullable', 'string', 'max:150'],
             'payments.*.notes' => ['nullable', 'string', 'max:500'],
         ]);
+
+        $variantIds = collect($validated['items'])
+            ->pluck('product_variant_id')
+            ->map(fn ($id) => (int) $id);
+
+        if ($variantIds->count() !== $variantIds->unique()->count()) {
+            throw ValidationException::withMessages([
+                'items' =>
+                    'لا تكرر نفس الصنف في أكثر من سطر. عدّل كمية السطر نفسه.',
+            ]);
+        }
+
+        if (! empty($validated['exchange_parent_sale_id'])) {
+            $parentSale = PosSale::query()
+                ->findOrFail($validated['exchange_parent_sale_id']);
+
+            if (
+                auth()->user()?->role !== 'admin'
+                && (int) $parentSale->user_id !== (int) auth()->id()
+            ) {
+                throw ValidationException::withMessages([
+                    'exchange_parent_sale_id' =>
+                        'لا يمكنك ربط الاستبدال بفاتورة تخص مستخدمًا آخر.',
+                ]);
+            }
+        }
 
         $registerId = (int) $openShift->cash_register_id;
 

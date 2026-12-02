@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ProductImage;
+use App\Services\InventoryStockService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -139,6 +140,12 @@ class ProductsImport implements ToCollection, WithHeadingRow
 
             $variant = ProductVariant::where('sku', $variantSku)->first();
 
+            if ($variant && (int) $variant->product_id !== (int) $product->id) {
+                throw new \RuntimeException(
+                    "Variant SKU {$variantSku} is already assigned to another product."
+                );
+            }
+
             if (!$variant) {
                 $variant = new ProductVariant();
                 $variant->sku = $variantSku;
@@ -150,8 +157,12 @@ class ProductsImport implements ToCollection, WithHeadingRow
             $variant->color_code = $colorCode;
             $variant->size = $size;
 
-            $variant->stock_quantity =
-                (int) ($row['stock_quantity'] ?? 0);
+            $importedStock = max(
+                0,
+                (int) ($row['stock_quantity'] ?? 0)
+            );
+
+            $variant->stock_quantity = $importedStock;
 
             $variant->price =
                 $this->numberOrNull($row['variant_price'] ?? null);
@@ -163,6 +174,19 @@ class ProductsImport implements ToCollection, WithHeadingRow
                 $this->toBool($row['variant_active'] ?? true);
 
             $variant->save();
+
+            $inventory = app(InventoryStockService::class);
+            $warehouse = $inventory->defaultWarehouseForUpdate();
+            $warehouseStock = $inventory->stockForUpdate(
+                $warehouse->id,
+                $variant->id
+            );
+
+            $warehouseStock->update([
+                'quantity' => $importedStock,
+            ]);
+
+            $inventory->syncVariant($variant->id);
 
             /*
             |--------------------------------------------------------------------------

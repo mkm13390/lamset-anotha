@@ -4,19 +4,34 @@ namespace App\Http\Controllers;
 
 use App\Models\Coupon;
 use App\Models\ProductVariant;
+use App\Services\ShippingQuoteService;
+use App\Services\StorefrontCartService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
+    public function __construct(
+        private readonly StorefrontCartService $cartService,
+        private readonly ShippingQuoteService $shipping
+    ) {
+    }
+
     public function index()
     {
         $cart = session()->get('cart', []);
 
-        $subtotal = $this->calculateSubtotal($cart);
+        $cart = $this->cartService->refresh($cart);
 
+        session()->put('cart', $cart);
+
+        $this->cartService->syncAbandonedCart(
+            request(),
+            $cart
+        );
+
+        $subtotal = $this->cartService->subtotal($cart);
         $coupon = null;
         $discount = 0;
-
         $couponCode = session()->get('coupon_code');
 
         if ($couponCode) {
@@ -27,43 +42,68 @@ class CartController extends Controller
             if (
                 !$coupon
                 || !$coupon->isCurrentlyValid()
+                || !$coupon->canBeUsedBy(request()->user(), null, null, true)
                 || !$coupon->meetsMinimumOrder($subtotal)
             ) {
                 session()->forget('coupon_code');
                 $coupon = null;
             } else {
-                $discount = $coupon->calculateDiscount($subtotal);
+                $discount = $coupon->calculateDiscountForCart(array_values($cart));
+                if (!$coupon->isAvailableTo(request()->user())) {
+                    session()->forget('coupon_code');
+                    $coupon = null;
+                    $discount = 0;
+                }
             }
         }
 
         $total = max($subtotal - $discount, 0);
+        $freeShippingThreshold =
+            $this->shipping
+                ->lowestFreeShippingThreshold();
+
+        $availableCoupons = Coupon::query()
+            ->where(function ($query) {
+                $query->where('visibility', 'public')
+                    ->orWhere(function ($private) {
+                        $private->where('visibility', 'private')
+                            ->where('assigned_user_id', request()->user()?->id ?? 0);
+                    });
+            })
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('starts_at')
+                    ->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('ends_at')
+                    ->orWhere('ends_at', '>=', now());
+            })
+            ->where(function ($query) use ($subtotal) {
+                $query->whereNull('minimum_order_amount')
+                    ->orWhere('minimum_order_amount', '<=', $subtotal);
+            })
+            ->orderByDesc('id')
+            ->get()
+            ->filter(fn ($availableCoupon) => $availableCoupon->canBeUsedBy(request()->user(), null, null, true));
 
         return view('cart.index', compact(
             'cart',
             'subtotal',
             'coupon',
             'discount',
-            'total'
+            'total',
+            'freeShippingThreshold',
+            'availableCoupons'
         ));
     }
 
     public function add(Request $request)
     {
         $validated = $request->validate([
-            'product_variant_id' => [
-                'required',
-                'integer',
-                'exists:product_variants,id',
-            ],
-            'quantity' => [
-                'nullable',
-                'integer',
-                'min:1',
-            ],
-            'redirect_to_checkout' => [
-                'nullable',
-                'boolean',
-            ],
+            'product_variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'quantity' => ['nullable', 'integer', 'min:1'],
+            'redirect_to_checkout' => ['nullable', 'boolean'],
         ]);
 
         $quantity = (int) ($validated['quantity'] ?? 1);
@@ -74,38 +114,30 @@ class CartController extends Controller
         ])->findOrFail($validated['product_variant_id']);
 
         if (!$variant->product || !$variant->product->is_active) {
-            return back()->withErrors([
-                'cart' => 'هذا المنتج غير متاح حاليًا.',
-            ]);
+            return back()->withErrors(['cart' => 'هذا المنتج غير متاح حاليًا.']);
         }
 
         if (!$variant->is_active) {
-            return back()->withErrors([
-                'cart' => 'هذا الخيار غير متاح حاليًا.',
-            ]);
+            return back()->withErrors(['cart' => 'هذا الخيار غير متاح حاليًا.']);
         }
 
-        $availableStock = (int) ($variant->stock_quantity ?? 0);
+        $availableStock =
+            $this->cartService->availableStock($variant);
 
         if ($availableStock <= 0) {
-            return back()->withErrors([
-                'cart' => 'هذا الخيار نافد من المخزون.',
-            ]);
+            return back()->withErrors(['cart' => 'هذا الخيار نافد من المخزون.']);
         }
 
         $cart = session()->get('cart', []);
-
         $key = (string) $variant->id;
-
         $currentQuantity = isset($cart[$key])
             ? (int) ($cart[$key]['quantity'] ?? 0)
             : 0;
-
         $newQuantity = $currentQuantity + $quantity;
 
         if ($newQuantity > $availableStock) {
             return back()->withErrors([
-                'cart' => 'الكمية المطلوبة أكبر من المخزون المتاح.',
+                'cart' => 'الكمية المطلوبة أكبر من المخزون المتاح. المتوفر حاليًا: ' . $availableStock,
             ]);
         }
 
@@ -115,7 +147,6 @@ class CartController extends Controller
             $primaryImage = $variant->product->images
                 ->firstWhere('is_primary', true)
                 ?? $variant->product->images->first();
-
             $image = $primaryImage?->image;
         }
 
@@ -140,6 +171,11 @@ class CartController extends Controller
 
         session()->put('cart', $cart);
 
+        $this->cartService->syncAbandonedCart(
+            $request,
+            $cart
+        );
+
         if ($request->boolean('redirect_to_checkout')) {
             return redirect()
                 ->route('checkout.index')
@@ -154,57 +190,65 @@ class CartController extends Controller
     public function update(Request $request, ProductVariant $variant)
     {
         $validated = $request->validate([
-            'quantity' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
+            'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
         $quantity = (int) $validated['quantity'];
-
-        $availableStock = (int) ($variant->stock_quantity ?? 0);
+        $availableStock =
+            $this->cartService->availableStock($variant);
 
         if ($quantity > $availableStock) {
             return back()->withErrors([
-                'cart' => 'الكمية المطلوبة أكبر من المخزون المتاح.',
+                'cart' => 'الكمية المطلوبة أكبر من المخزون المتاح. المتوفر حاليًا: ' . $availableStock,
             ]);
         }
 
         $cart = session()->get('cart', []);
-
         $key = (string) $variant->id;
 
         if (isset($cart[$key])) {
             $cart[$key]['quantity'] = $quantity;
             $cart[$key]['stock_quantity'] = $availableStock;
-
             session()->put('cart', $cart);
+
+            $this->cartService->syncAbandonedCart(
+                $request,
+                $cart
+            );
         }
 
         return back()->with('success', 'تم تحديث السلة.');
     }
 
-    public function remove(ProductVariant $variant)
+    public function remove(
+        Request $request,
+        ProductVariant $variant
+    )
     {
         $cart = session()->get('cart', []);
-
         $key = (string) $variant->id;
 
         if (isset($cart[$key])) {
             unset($cart[$key]);
             session()->put('cart', $cart);
+
+            $this->cartService->syncAbandonedCart(
+                $request,
+                $cart
+            );
         }
 
         return back()->with('success', 'تم حذف المنتج من السلة.');
     }
 
-    public function clear()
+    public function clear(Request $request)
     {
-        session()->forget([
-            'cart',
-            'coupon_code',
-        ]);
+        session()->forget(['cart', 'coupon_code']);
+
+        $this->cartService->syncAbandonedCart(
+            $request,
+            []
+        );
 
         return back()->with('success', 'تم إفراغ السلة.');
     }
@@ -212,11 +256,7 @@ class CartController extends Controller
     public function applyCoupon(Request $request)
     {
         $validated = $request->validate([
-            'coupon_code' => [
-                'required',
-                'string',
-                'max:50',
-            ],
+            'coupon_code' => ['required', 'string', 'max:50'],
         ]);
 
         $cart = session()->get('cart', []);
@@ -227,63 +267,36 @@ class CartController extends Controller
             ]);
         }
 
-        $subtotal = $this->calculateSubtotal($cart);
-
+        $subtotal = $this->cartService->subtotal($cart);
         $code = strtoupper(trim($validated['coupon_code']));
-
-        $coupon = Coupon::query()
-            ->where('code', $code)
-            ->first();
+        $coupon = Coupon::query()->where('code', $code)->first();
 
         if (!$coupon) {
-            return back()->withErrors([
-                'coupon_code' => 'رمز الكوبون غير صحيح.',
-            ]);
+            return back()->withErrors(['coupon_code' => 'رمز الكوبون غير صحيح.']);
         }
 
-        if (!$coupon->isCurrentlyValid()) {
+        if (!$coupon->isCurrentlyValid() || !$coupon->canBeUsedBy($request->user(), null, null, true)) {
             return back()->withErrors([
-                'coupon_code' => 'هذا الكوبون غير فعال أو انتهت صلاحيته.',
+                'coupon_code' => 'هذا الكوبون غير متاح لهذا الحساب أو انتهت صلاحيته.',
             ]);
         }
 
         if (!$coupon->meetsMinimumOrder($subtotal)) {
             return back()->withErrors([
                 'coupon_code' => 'الحد الأدنى لاستخدام هذا الكوبون هو '
-                    . number_format(
-                        (float) $coupon->minimum_order_amount,
-                        3
-                    )
+                    . number_format((float) $coupon->minimum_order_amount, 3)
                     . ' ر.ع.',
             ]);
         }
 
         session()->put('coupon_code', $coupon->code);
-
-        return back()->with(
-            'success',
-            'تم تطبيق كوبون الخصم بنجاح.'
-        );
+        return back()->with('success', 'تم تطبيق الكوبون بنجاح.');
     }
 
     public function removeCoupon()
     {
         session()->forget('coupon_code');
-
-        return back()->with(
-            'success',
-            'تمت إزالة كوبون الخصم.'
-        );
+        return back()->with('success', 'تمت إزالة الكوبون.');
     }
 
-    private function calculateSubtotal(array $cart): float
-    {
-        return round(
-            collect($cart)->sum(function ($item) {
-                return ((float) ($item['price'] ?? 0))
-                    * ((int) ($item['quantity'] ?? 0));
-            }),
-            3
-        );
-    }
 }

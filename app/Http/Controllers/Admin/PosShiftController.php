@@ -113,7 +113,7 @@ class PosShiftController extends Controller
             CashMovement::create([
                 'cash_register_id' => $register->id,
                 'user_id' => auth()->id(),
-                'type' => 'shift_open',
+                'type' => 'opening',
                 'amount' => $openingCash,
                 'balance_after' => $openingCash,
                 'reference' => 'SHIFT-' . $shift->id . '-OPEN',
@@ -199,7 +199,7 @@ class PosShiftController extends Controller
                 CashMovement::create([
                     'cash_register_id' => $register->id,
                     'user_id' => auth()->id(),
-                    'type' => 'shift_close',
+                    'type' => 'adjustment',
                     'amount' => $closingCash,
                     'balance_after' => $closingCash,
                     'reference' => 'SHIFT-' . $lockedShift->id . '-CLOSE',

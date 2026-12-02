@@ -5,12 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Order extends Model
 {
     protected $fillable = [
         'order_number',
+        'checkout_token',
         'user_id',
+        'customer_address_id',
         'first_name',
         'last_name',
         'phone',
@@ -19,7 +22,12 @@ class Order extends Model
         'wilayat',
         'address',
         'notes',
+        'is_gift',
+        'gift_message',
+        'gift_card_name',
         'delivery_method',
+        'shipping_zone_id',
+        'shipping_service_id',
         'shipping_fee',
         'payment_method',
         'payment_status',
@@ -38,6 +46,7 @@ class Order extends Model
         'discount_amount' => 'decimal:3',
         'total' => 'decimal:3',
         'paid_at' => 'datetime',
+        'is_gift' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -48,5 +57,33 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function customerAddress(): BelongsTo
+    {
+        return $this->belongsTo(CustomerAddress::class);
+    }
+
+    public function shippingZone(): BelongsTo
+    {
+        return $this->belongsTo(ShippingZone::class);
+    }
+
+    public function shippingService(): BelongsTo
+    {
+        return $this->belongsTo(ShippingService::class);
+    }
+
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
+    public function paymentTransactions(): MorphMany
+    {
+        return $this->morphMany(
+            PaymentTransaction::class,
+            'payable'
+        );
     }
 }

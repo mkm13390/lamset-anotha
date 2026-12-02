@@ -70,6 +70,7 @@
         @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
         @media(max-width:500px){.grid{grid-template-columns:1fr}.headline{flex-direction:column;align-items:flex-start}}
     </style>
+@include('partials.national-day-theme')
 </head>
 <body>
 

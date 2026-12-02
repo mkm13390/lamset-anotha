@@ -161,7 +161,7 @@
                         <a class="sf-button sf-button--secondary"
                            target="_blank"
                            rel="noopener"
-                           href="https://wa.me/{{ config('storefront.brand.whatsapp','96895426555') }}?text={{ urlencode('مرحبًا، أريد الاستفسار عن المنتج: ' . ($product->name_ar ?? 'منتج')) }}">
+                           href="https://api.whatsapp.com/send?phone={{ config('storefront.brand.whatsapp','96895426555') }}&text={{ urlencode('مرحبًا، أريد الاستفسار عن المنتج: ' . ($product->name_ar ?? 'منتج')) }}">
                             WhatsApp
                         </a>
                     </div>

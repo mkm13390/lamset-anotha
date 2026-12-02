@@ -98,10 +98,16 @@ class CustomerAddressController extends Controller
 
     private function validateAddress(Request $request): array
     {
+        $request->merge([
+            'phone' => $this->normalizePhone(
+                (string) $request->input('phone', '')
+            ),
+        ]);
+
         return $request->validate([
             'label' => ['nullable', 'string', 'max:50'],
             'full_name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'digits:8', 'regex:/^[279]\d{7}$/'],
             'governorate' => ['required', 'string', 'max:100'],
             'wilayat' => ['required', 'string', 'max:100'],
             'area' => ['nullable', 'string', 'max:150'],
@@ -114,6 +120,21 @@ class CustomerAddressController extends Controller
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'is_default' => ['nullable', 'boolean'],
         ]);
+    }
+
+    private function normalizePhone(string $phone): string
+    {
+        $phone = str_replace(
+            ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'],
+            ['0','1','2','3','4','5','6','7','8','9'],
+            $phone
+        );
+        $phone = preg_replace('/\D+/', '', $phone) ?? '';
+
+        return strlen($phone) === 11
+            && str_starts_with($phone, '968')
+                ? substr($phone, 3)
+                : $phone;
     }
 
     private function authorizeOwner(Request $request, CustomerAddress $address): void

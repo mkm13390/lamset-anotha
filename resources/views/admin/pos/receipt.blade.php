@@ -121,7 +121,7 @@
             </div>
             <div class="grand">
                 <span>الإجمالي</span>
-                <span>{{ number_format($total,3) }} ر.ع</span>
+                <span>{{ number_format($total,3) }} <x-omr-symbol /></span>
             </div>
             @if($cash_received > 0)
                 <div>
@@ -143,7 +143,7 @@
                 <div>
                     {{ $payment->payment_method }}
                     :
-                    {{ number_format((float)$payment->amount,3) }} ر.ع
+                    {{ number_format((float)$payment->amount,3) }} <x-omr-symbol />
                     @if($payment->reference)
                         | {{ $payment->reference }}
                     @endif
@@ -162,5 +162,6 @@
         <button onclick="window.print()">طباعة</button>
         <button onclick="window.close()">إغلاق</button>
     </div>
+@include('partials.omr-assets')
 </body>
 </html>

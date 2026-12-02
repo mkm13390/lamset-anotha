@@ -64,7 +64,13 @@ th{background:#fafbfc}.badge{display:inline-block;padding:5px 9px;border-radius:
 <div class="card"><h2 class="section-title">سعر شحن</h2><form method="post" action="{{ route('admin.shipping.rates.store') }}">@csrf
 <div class="grid g4">
 <div class="field"><label>المنطقة</label><select name="shipping_zone_id" required>@foreach($zones as $zone)<option value="{{ $zone->id }}">{{ $zone->name_ar }}</option>@endforeach</select></div>
-<div class="field"><label>الخدمة</label><select name="shipping_service_id" required>@foreach($carriers as $carrier)@foreach($carrier->services as $service)<option value="{{ $service->id }}">{{ $carrier->name_ar }} · {{ $service->name_ar }}</option>@endforeach@endforeach</select></div>
+<div class="field"><label>الخدمة</label><select name="shipping_service_id" required>
+@foreach($carriers as $carrier)
+    @foreach($carrier->services as $service)
+        <option value="{{ $service->id }}">{{ $carrier->name_ar }} · {{ $service->name_ar }}</option>
+    @endforeach
+@endforeach
+</select></div>
 <div class="field"><label>السعر</label><input name="base_price" type="number" step="0.001" min="0" required></div>
 <div class="field"><label>الشحن المجاني من</label><input name="free_shipping_threshold" type="number" step="0.001" min="0"></div>
 <div class="field"><label>أقل طلب</label><input name="min_order_amount" type="number" step="0.001" min="0" value="0"></div>

@@ -179,6 +179,7 @@
             box-shadow:var(--shadow);
             overflow:hidden
         }
+        .table-card + .table-card{margin-top:17px}
         .table-head{
             padding:16px 18px;
             border-bottom:1px solid var(--border)
@@ -200,6 +201,9 @@
             color:var(--muted);
             font-weight:normal
         }
+        .items-cell{white-space:normal;min-width:260px;line-height:1.75}
+        .variant{color:var(--muted);font-size:10px;margin-top:3px}
+        .alert{padding:12px 15px;border:1px solid #f2b8ba;background:#fff0f1;color:#a71920;border-radius:10px;margin-bottom:14px}
         .status{
             display:inline-block;
             padding:6px 10px;
@@ -271,7 +275,7 @@
             <a href="{{ url('/admin/products/import') }}">⇧ المنتجات</a>
             <a href="{{ url('/admin/coupons') }}">٪ الكوبونات</a>
             <a href="{{ url('/admin/pos') }}">▰ نقطة البيع</a>
-            <a href="#">♙ العملاء</a>
+            <a href="{{ route('admin.customers.index') }}">♙ العملاء</a>
             <a class="active" href="{{ route('admin.reports.index') }}">▥ التقارير</a>
         </nav>
     </aside>
@@ -287,6 +291,10 @@
         </header>
 
         <div class="content">
+
+            @if($errors->any())
+                <div class="alert">{{ $errors->first() }}</div>
+            @endif
 
             <section class="headline">
                 <div>
@@ -346,6 +354,11 @@
                 <div class="stat">
                     <span>عدد الطلبات</span>
                     <strong>{{ $summary['orders_count'] ?? 0 }}</strong>
+                </div>
+
+                <div class="stat">
+                    <span>عدد القطع المباعة</span>
+                    <strong>{{ $summary['items_quantity'] ?? 0 }}</strong>
                 </div>
 
                 <div class="stat">
@@ -422,6 +435,30 @@
             </section>
 
             <section class="table-card">
+                <div class="table-head">
+                    <h3>ملخص الأصناف المباعة خلال الفترة</h3>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>الصنف</th><th>SKU</th><th>الخيار</th><th>الكمية</th><th>إجمالي الصنف</th></tr></thead>
+                        <tbody>
+                        @forelse($productSummary as $item)
+                            <tr>
+                                <td><strong>{{ $item['name'] }}</strong></td>
+                                <td>{{ $item['sku'] ?: '—' }}</td>
+                                <td>{{ $item['variant'] ?: '—' }}</td>
+                                <td><strong>{{ $item['quantity'] }}</strong></td>
+                                <td><strong>{{ number_format((float)$item['total'],3) }} ر.ع</strong></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5"><div class="empty">لا توجد أصناف مباعة في الفترة المحددة.</div></td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="table-card">
 
                 <div class="table-head">
                     <h3>تفاصيل الطلبات</h3>
@@ -434,6 +471,7 @@
                             <th>رقم الطلب</th>
                             <th>العميل</th>
                             <th>التاريخ</th>
+                            <th>الأصناف المباعة</th>
                             <th>المجموع الفرعي</th>
                             <th>الخصم</th>
                             <th>التوصيل</th>
@@ -468,7 +506,21 @@
                                 <td>{{ $customerName }}</td>
 
                                 <td>
-                                    {{ optional($order->created_at)->format('Y-m-d H:i') }}
+                                    {{ $order->created_at?->timezone('Asia/Muscat')->format('Y-m-d H:i') }}
+                                </td>
+
+                                <td class="items-cell">
+                                    @forelse($order->items as $item)
+                                        <div>
+                                            <strong>{{ $item->product_name_ar ?: ($item->product_name_en ?: 'صنف محذوف') }}</strong>
+                                            × {{ $item->quantity }}
+                                            — {{ number_format((float)$item->line_total,3) }} ر.ع
+                                            @php($variant = collect([$item->color_name_ar ?: $item->color_name_en, $item->size])->filter()->implode(' / '))
+                                            @if($variant)<div class="variant">{{ $variant }}</div>@endif
+                                        </div>
+                                    @empty
+                                        —
+                                    @endforelse
                                 </td>
 
                                 <td>
@@ -503,7 +555,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="9">
+                                <td colspan="10">
                                     <div class="empty">
                                         لا توجد طلبات مطابقة للفلاتر الحالية.
                                     </div>

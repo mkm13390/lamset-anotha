@@ -8,6 +8,7 @@ use App\Models\ProductVariantStock;
 use App\Models\StockCount;
 use App\Models\StockMovement;
 use App\Models\Warehouse;
+use App\Services\InventoryStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -220,6 +221,9 @@ class StockCountController extends Controller
                     'counted_quantity' => $counted,
                     'difference' => $difference,
                 ]);
+
+                app(InventoryStockService::class)
+                    ->syncVariant($item->product_variant_id);
 
                 if ($difference !== 0) {
                     StockMovement::create([

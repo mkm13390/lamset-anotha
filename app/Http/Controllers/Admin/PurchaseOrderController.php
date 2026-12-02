@@ -7,6 +7,8 @@ use App\Models\ProductVariant;
 use App\Models\PurchaseOrder;
 use App\Models\StockMovement;
 use App\Models\Supplier;
+use App\Models\SupplierTransaction;
+use App\Services\InventoryStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -134,6 +136,7 @@ class PurchaseOrderController extends Controller
             'items.*.product_variant_id' => [
                 'required',
                 'integer',
+                'distinct',
                 'exists:product_variants,id',
             ],
             'items.*.quantity' => [
@@ -248,9 +251,13 @@ class PurchaseOrderController extends Controller
                 3
             );
 
+            $supplier = Supplier::query()
+                ->lockForUpdate()
+                ->findOrFail($validated['supplier_id']);
+
             $purchase = PurchaseOrder::create([
                 'purchase_number' => $this->nextPurchaseNumber(),
-                'supplier_id' => $validated['supplier_id'],
+                'supplier_id' => $supplier->id,
                 'user_id' => auth()->id(),
                 'order_date' => $validated['order_date'],
                 'expected_date' => $validated['expected_date'] ?? null,
@@ -293,6 +300,29 @@ class PurchaseOrderController extends Controller
                 ]);
             }
 
+            $newSupplierBalance = round(
+                (float) $supplier->current_balance + $total,
+                3
+            );
+
+            $supplier->update([
+                'current_balance' => $newSupplierBalance,
+            ]);
+
+            SupplierTransaction::create([
+                'supplier_id' => $supplier->id,
+                'purchase_order_id' => $purchase->id,
+                'supplier_payment_id' => null,
+                'user_id' => auth()->id(),
+                'type' => 'purchase',
+                'transaction_date' => $validated['order_date'],
+                'debit' => $total,
+                'credit' => 0,
+                'balance_after' => $newSupplierBalance,
+                'reference' => $purchase->purchase_number,
+                'description' => 'إضافة أمر شراء إلى حساب المورد',
+            ]);
+
             return $purchase;
         });
 
@@ -332,9 +362,59 @@ class PurchaseOrderController extends Controller
             ]);
         }
 
-        $purchase->update([
-            'status' => $validated['status'],
-        ]);
+        DB::transaction(function () use ($purchase, $validated) {
+            $lockedPurchase = PurchaseOrder::query()
+                ->lockForUpdate()
+                ->findOrFail($purchase->id);
+
+            $oldStatus = $lockedPurchase->status;
+            $newStatus = $validated['status'];
+
+            if ($oldStatus === 'cancelled' && $newStatus !== 'cancelled') {
+                throw ValidationException::withMessages([
+                    'status' => 'لا يمكن إعادة فتح أمر شراء ملغى. أنشئ أمر شراء جديدًا.',
+                ]);
+            }
+
+            if ($oldStatus !== 'cancelled' && $newStatus === 'cancelled') {
+                if ((float) $lockedPurchase->paid_amount > 0) {
+                    throw ValidationException::withMessages([
+                        'status' => 'لا يمكن إلغاء أمر شراء عليه دفعات مسجلة.',
+                    ]);
+                }
+
+                $supplier = Supplier::query()
+                    ->lockForUpdate()
+                    ->findOrFail($lockedPurchase->supplier_id);
+
+                $newBalance = round(
+                    max((float) $supplier->current_balance - (float) $lockedPurchase->total, 0),
+                    3
+                );
+
+                $supplier->update([
+                    'current_balance' => $newBalance,
+                ]);
+
+                SupplierTransaction::create([
+                    'supplier_id' => $supplier->id,
+                    'purchase_order_id' => $lockedPurchase->id,
+                    'supplier_payment_id' => null,
+                    'user_id' => auth()->id(),
+                    'type' => 'adjustment_credit',
+                    'transaction_date' => now()->toDateString(),
+                    'debit' => 0,
+                    'credit' => $lockedPurchase->total,
+                    'balance_after' => $newBalance,
+                    'reference' => $lockedPurchase->purchase_number,
+                    'description' => 'عكس التزام أمر شراء ملغى',
+                ]);
+            }
+
+            $lockedPurchase->update([
+                'status' => $newStatus,
+            ]);
+        });
 
         return back()->with('success', 'تم تحديث حالة أمر الشراء.');
     }
@@ -398,12 +478,21 @@ class PurchaseOrderController extends Controller
                     ->lockForUpdate()
                     ->findOrFail($item->product_variant_id);
 
-                $stockBefore = (int) ($variant->stock_quantity ?? 0);
+                $inventory = app(InventoryStockService::class);
+                $warehouse = $inventory->defaultWarehouseForUpdate();
+                $warehouseStock = $inventory->stockForUpdate(
+                    $warehouse->id,
+                    $variant->id
+                );
+
+                $stockBefore = (int) $warehouseStock->quantity;
                 $stockAfter = $stockBefore + $receiveNow;
 
-                $variant->update([
-                    'stock_quantity' => $stockAfter,
+                $warehouseStock->update([
+                    'quantity' => $stockAfter,
                 ]);
+
+                $inventory->syncVariant($variant->id);
 
                 $item->update([
                     'quantity_received' =>
@@ -459,33 +548,79 @@ class PurchaseOrderController extends Controller
             ],
         ]);
 
-        $paidAmount = round((float) $validated['paid_amount'], 3);
-        $total = round((float) $purchase->total, 3);
+        DB::transaction(function () use ($validated, $purchase) {
+            $purchase = PurchaseOrder::query()
+                ->lockForUpdate()
+                ->findOrFail($purchase->id);
 
-        if ($paidAmount > $total) {
-            throw ValidationException::withMessages([
-                'paid_amount' =>
-                    'المبلغ المدفوع لا يمكن أن يتجاوز إجمالي أمر الشراء.',
+            $paidAmount = round((float) $validated['paid_amount'], 3);
+            $oldPaidAmount = round((float) $purchase->paid_amount, 3);
+            $total = round((float) $purchase->total, 3);
+
+            if ($paidAmount > $total) {
+                throw ValidationException::withMessages([
+                    'paid_amount' =>
+                        'المبلغ المدفوع لا يمكن أن يتجاوز إجمالي أمر الشراء.',
+                ]);
+            }
+
+            $delta = round($paidAmount - $oldPaidAmount, 3);
+            $supplier = Supplier::query()
+                ->lockForUpdate()
+                ->findOrFail($purchase->supplier_id);
+
+            if ($delta > 0 && $delta > (float) $supplier->current_balance) {
+                throw ValidationException::withMessages([
+                    'paid_amount' =>
+                        'الزيادة في المبلغ المدفوع أكبر من الرصيد المستحق للمورد.',
+                ]);
+            }
+
+            if ($delta != 0.0) {
+                $newSupplierBalance = round(
+                    max((float) $supplier->current_balance - $delta, 0),
+                    3
+                );
+
+                $supplier->update([
+                    'current_balance' => $newSupplierBalance,
+                ]);
+
+                SupplierTransaction::create([
+                    'supplier_id' => $supplier->id,
+                    'purchase_order_id' => $purchase->id,
+                    'supplier_payment_id' => null,
+                    'user_id' => auth()->id(),
+                    'type' => $delta > 0
+                        ? 'adjustment_credit'
+                        : 'adjustment_debit',
+                    'transaction_date' => now()->toDateString(),
+                    'debit' => $delta < 0 ? abs($delta) : 0,
+                    'credit' => $delta > 0 ? $delta : 0,
+                    'balance_after' => $newSupplierBalance,
+                    'reference' => $purchase->purchase_number,
+                    'description' => 'تسوية يدوية لقيمة المدفوع على أمر الشراء',
+                ]);
+            }
+
+            $balanceDue = round(max($total - $paidAmount, 0), 3);
+
+            $paymentStatus = 'unpaid';
+
+            if ($paidAmount > 0 && $balanceDue > 0) {
+                $paymentStatus = 'partial';
+            } elseif ($paidAmount >= $total) {
+                $paymentStatus = 'paid';
+            }
+
+            $purchase->update([
+                'paid_amount' => $paidAmount,
+                'balance_due' => $balanceDue,
+                'payment_status' => $paymentStatus,
             ]);
-        }
+        });
 
-        $balanceDue = round(max($total - $paidAmount, 0), 3);
-
-        $paymentStatus = 'unpaid';
-
-        if ($paidAmount > 0 && $balanceDue > 0) {
-            $paymentStatus = 'partial';
-        } elseif ($paidAmount >= $total) {
-            $paymentStatus = 'paid';
-        }
-
-        $purchase->update([
-            'paid_amount' => $paidAmount,
-            'balance_due' => $balanceDue,
-            'payment_status' => $paymentStatus,
-        ]);
-
-        return back()->with('success', 'تم تحديث حالة دفع أمر الشراء.');
+        return back()->with('success', 'تم تحديث حالة دفع أمر الشراء وحساب المورد.');
     }
 
     private function nextPurchaseNumber(): string

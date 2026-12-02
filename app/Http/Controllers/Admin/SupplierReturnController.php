@@ -112,6 +112,7 @@ class SupplierReturnController extends Controller
             'items.*.product_variant_id' => [
                 'required',
                 'integer',
+                'distinct',
                 'exists:product_variants,id',
             ],
             'items.*.quantity' => [

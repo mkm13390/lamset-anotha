@@ -300,6 +300,13 @@
                     <strong>{{ $order->address ?? '—' }}</strong>
                 </div>
 
+                @if($order->is_gift)
+                    <div class="info" style="grid-column:1/-1">
+                        <small>طلب هدية 🎁</small>
+                        <strong>{{ $order->gift_message ?: 'بدون رسالة' }}</strong>
+                    </div>
+                @endif
+
             </div>
         </div>
 
@@ -329,8 +336,8 @@
                             <td>{{ $item->color_name_ar ?? '—' }}</td>
                             <td>{{ $item->size ?? '—' }}</td>
                             <td>{{ $item->quantity }}</td>
-                            <td>{{ number_format((float)$item->unit_price,3) }} ر.ع</td>
-                            <td>{{ number_format((float)$item->line_total,3) }} ر.ع</td>
+                            <td>{{ number_format((float)$item->unit_price,3) }} <x-omr-symbol /></td>
+                            <td>{{ number_format((float)$item->line_total,3) }} <x-omr-symbol /></td>
                         </tr>
 
                     @empty
@@ -351,7 +358,7 @@
 
             <div class="line">
                 <span>المجموع الفرعي</span>
-                <strong>{{ number_format($subtotal,3) }} ر.ع</strong>
+                <strong>{{ number_format($subtotal,3) }} <x-omr-symbol /></strong>
             </div>
 
             @if(!empty($order->coupon_code))
@@ -363,27 +370,27 @@
 
             <div class="line discount">
                 <span>الخصم</span>
-                <strong>-{{ number_format($discountAmount,3) }} ر.ع</strong>
+                <strong>-{{ number_format($discountAmount,3) }} <x-omr-symbol /></strong>
             </div>
 
             <div class="line">
                 <span>التوصيل</span>
-                <strong>{{ number_format($shippingFee,3) }} ر.ع</strong>
+                <strong>{{ number_format($shippingFee,3) }} <x-omr-symbol /></strong>
             </div>
 
             <div class="line">
                 <span>طريقة الدفع</span>
-                <strong>{{ $order->payment_method ?? '—' }}</strong>
+                <strong>{{ ['cod'=>'الدفع عند الاستلام','transfer'=>'تحويل بنكي','thawani'=>'الدفع الإلكتروني عبر ثواني','bank_muscat'=>'الدفع الإلكتروني عبر بنك مسقط'][$order->payment_method] ?? ($order->payment_method ?? '—') }}</strong>
             </div>
 
             <div class="line">
                 <span>حالة الدفع</span>
-                <strong>{{ $order->payment_status ?? 'pending' }}</strong>
+                <strong>{{ ['pending'=>'قيد الانتظار','paid'=>'مدفوع','failed'=>'فشل الدفع','refunded'=>'مسترجع'][$order->payment_status] ?? ($order->payment_status ?? 'قيد الانتظار') }}</strong>
             </div>
 
             <div class="line total">
                 <span>الإجمالي النهائي</span>
-                <strong>{{ number_format($total,3) }} ر.ع</strong>
+                <strong>{{ number_format($total,3) }} <x-omr-symbol /></strong>
             </div>
 
         </div>
@@ -414,5 +421,6 @@ button.onclick = () => {
 applyTheme();
 </script>
 
+@include('partials.omr-assets')
 </body>
 </html>

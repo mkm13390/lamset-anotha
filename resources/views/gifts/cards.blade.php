@@ -40,7 +40,7 @@ function updateGift(){
  document.querySelectorAll('[data-gift-amount]').forEach(b=>b.classList.toggle('active',Number(b.dataset.giftAmount)===amount));
  const name=document.getElementById('giftName').value||'-',phone=document.getElementById('giftPhone').value||'-',message=document.getElementById('giftMessage').value||'-';
  const text=`مرحبًا، أريد بطاقة هدية من لمسة أنوثة\nالقيمة: ${amount.toFixed(3)} OMR\nالمستلم: ${name}\nالهاتف: ${phone}\nالرسالة: ${message}`;
- link.href='https://wa.me/'+whatsapp+'?text='+encodeURIComponent(text);
+ link.href='https://api.whatsapp.com/send?phone='+whatsapp+'&text='+encodeURIComponent(text);
 }
 document.querySelectorAll('[data-gift-amount]').forEach(b=>b.onclick=()=>{custom.value=Number(b.dataset.giftAmount).toFixed(3);updateGift()});
 ['input','change'].forEach(ev=>document.querySelectorAll('#customGiftAmount,#giftName,#giftPhone,#giftMessage').forEach(el=>el.addEventListener(ev,updateGift)));

@@ -113,7 +113,7 @@
             @endforelse
         </div>
 
-        <div class="pager">{{ $products->links() }}</div>
+        <div id="load-more" style="text-align:center;margin:30px">تحميل المزيد</div>
     </div>
 </section>
 @endsection

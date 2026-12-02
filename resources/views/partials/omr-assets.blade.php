@@ -1,0 +1,2 @@
+<style>.omr-symbol{display:inline-block;vertical-align:baseline;white-space:nowrap}html[data-theme="dark"] .omr-symbol img,body.dark .omr-symbol img{filter:invert(1)}@media print{.omr-symbol img{filter:none!important}}</style>
+<script src="{{ asset('js/omr-symbol.js') }}?v=2" data-symbol-url="{{ file_exists(public_path('images/omr-symbol.svg')) ? asset('images/omr-symbol.svg') : 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Omani_rial_black_medium.svg' }}"></script>

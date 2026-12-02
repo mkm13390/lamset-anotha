@@ -42,6 +42,10 @@ class CashRegisterController extends Controller
                 'string',
                 'max:120',
             ],
+            'type' => [
+                'required',
+                'in:cash,card,bank,other',
+            ],
             'opening_balance' => [
                 'nullable',
                 'numeric',
@@ -65,6 +69,7 @@ class CashRegisterController extends Controller
         ) {
             $register = CashRegister::create([
                 'name' => $validated['name'],
+                'type' => $validated['type'],
                 'opening_balance' => $openingBalance,
                 'current_balance' => $openingBalance,
                 'is_active' => $request->boolean('is_active'),

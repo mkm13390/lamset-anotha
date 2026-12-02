@@ -1,10 +1,26 @@
 <?php
 
+$whatsapp = preg_replace(
+    '/\D+/',
+    '',
+    (string) env('STORE_WHATSAPP', '96895426555')
+);
+
+if (str_starts_with($whatsapp, '00')) {
+    $whatsapp = substr($whatsapp, 2);
+}
+
+if (str_starts_with($whatsapp, '0')) {
+    $whatsapp = '968' . ltrim($whatsapp, '0');
+} elseif (strlen($whatsapp) === 8) {
+    $whatsapp = '968' . $whatsapp;
+}
+
 return [
     'brand' => [
         'name_ar' => 'لمسة أنوثة',
         'name_en' => 'Lamset Anotha',
-        'whatsapp' => '96895426555',
+        'whatsapp' => $whatsapp,
         'instagram' => 'mkm13390',
     ],
 
@@ -24,10 +40,15 @@ return [
 
     'storefront' => [
         'default_language' => 'ar',
-        'default_theme' => 'light',
+        'default_theme' => 'dark',
+        'national_day_enabled' => false,
+    'occasions' => [['name' => 'national_day', 'theme' => 'oman', 'from' => '2026-11-15', 'to' => '2026-11-20']],
+    'national_day_discount_enabled' => false,
+        'national_day_discount_percent' => 15,
         'default_currency' => 'OMR',
         'enable_guest_checkout' => true,
         'enable_buy_now' => true,
+        'enable_product_reservations' => false,
         'enable_mini_cart' => true,
         'enable_recently_viewed' => true,
         'enable_shop_the_look' => true,

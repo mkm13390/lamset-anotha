@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
+use App\Services\InventoryStockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -19,7 +20,7 @@ class InventoryController extends Controller
             'product.category',
         ])
             ->orderBy('product_id')
-            ->orderBy('sort_order')
+            ->orderBy('sku')
             ->get();
 
         /*
@@ -59,12 +60,80 @@ class InventoryController extends Controller
             })
             ->values();
 
+        $sellingValue = $variants->sum(function ($variant) {
+            $quantity = (int) ($variant->stock_quantity ?? 0);
+            $price = (float) ($variant->effective_price ?? $variant->price ?? $variant->product->price ?? 0);
+            return $quantity * $price;
+        });
+
         $stats = [
             'value' => $value,
+            'selling_value' => $sellingValue,
+            'expected_margin' => $sellingValue - $value,
             'units' => $units,
             'low' => $lowStock->count(),
             'out' => $outOfStock->count(),
         ];
+
+        // Product sales analytics use order item snapshots and exclude cancelled/refunded/failed orders.
+        $validSales = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereNotIn('orders.status', ['cancelled', 'canceled', 'refunded'])
+            ->whereNotIn('orders.payment_status', ['failed', 'cancelled', 'refunded']);
+
+        $salesByProduct = (clone $validSales)
+            ->select('order_items.product_id')
+            ->selectRaw('SUM(order_items.quantity) as sold_units')
+            ->selectRaw('MAX(orders.created_at) as last_sold_at')
+            ->groupBy('order_items.product_id')
+            ->get()
+            ->keyBy('product_id');
+
+        $productSales = $variants->groupBy('product_id')->map(function ($productVariants, $productId) use ($salesByProduct) {
+            $product = $productVariants->first()->product;
+            $sale = $salesByProduct->get($productId);
+            return (object) [
+                'product_id' => $productId,
+                'name' => $product->name_ar ?? 'منتج',
+                'sku' => $product->sku ?? '',
+                'sold_units' => (int) ($sale->sold_units ?? 0),
+                'last_sold_at' => $sale->last_sold_at ?? null,
+                'stock' => (int) $productVariants->sum(fn ($variant) => (int) ($variant->stock_quantity ?? 0)),
+            ];
+        })->values();
+
+        $stagnantProducts = $productSales
+            ->filter(fn ($item) => $item->stock > 0 && (!$item->last_sold_at || \Illuminate\Support\Carbon::parse($item->last_sold_at)->lt(now()->subDays(60))))
+            ->sortBy('last_sold_at')
+            ->take(12)
+            ->values();
+
+        $bestSellers = $productSales->where('sold_units', '>', 0)->sortByDesc('sold_units')->take(8)->values();
+        $slowSellers = $productSales->where('sold_units', '>', 0)->sortBy('sold_units')->take(8)->values();
+
+        $monthlySales = collect(range(5, 0))->map(function ($monthsAgo) {
+            $month = now()->startOfMonth()->subMonths($monthsAgo);
+            $sales = DB::table('orders')
+                ->whereNotIn('status', ['cancelled', 'canceled', 'refunded'])
+                ->whereNotIn('payment_status', ['failed', 'cancelled', 'refunded'])
+                ->whereBetween('created_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()])
+                ->selectRaw('COALESCE(SUM(total), 0) as revenue, COUNT(*) as orders_count')
+                ->first();
+
+            return (object) [
+                'label' => $month->translatedFormat('M Y'),
+                'revenue' => (float) ($sales->revenue ?? 0),
+                'orders' => (int) ($sales->orders_count ?? 0),
+            ];
+        });
+
+        $maxMonthlyRevenue = max(1, (float) $monthlySales->max('revenue'));
+        $reorderSuggestions = $lowStock->map(function ($variant) {
+            $current = (int) ($variant->stock_quantity ?? 0);
+            $target = $this->lowStockThreshold * 2;
+            $variant->suggested_reorder = max(0, $target - $current);
+            return $variant;
+        });
 
         /*
         |--------------------------------------------------------------------------
@@ -104,8 +173,56 @@ class InventoryController extends Controller
             'recentMovements',
             'movements',
             'purchases',
-            'suppliers'
+            'suppliers',
+            'stagnantProducts',
+            'bestSellers',
+            'slowSellers',
+            'monthlySales',
+            'maxMonthlyRevenue',
+            'reorderSuggestions'
         ));
+    }
+
+    public function exportExcel()
+    {
+        $variants = ProductVariant::with('product')->orderBy('product_id')->orderBy('sku')->get();
+
+        return response()->streamDownload(function () use ($variants) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\\xEF\\xBB\\xBF");
+            fputcsv($out, ['المنتج', 'SKU', 'اللون', 'المقاس', 'الكمية', 'تكلفة الوحدة', 'قيمة التكلفة', 'سعر البيع', 'قيمة البيع']);
+            foreach ($variants as $variant) {
+                $quantity = (int) ($variant->stock_quantity ?? 0);
+                $cost = (float) ($variant->product->cost_price ?? 0);
+                $price = (float) ($variant->effective_price ?? $variant->price ?? $variant->product->price ?? 0);
+                fputcsv($out, [
+                    $variant->product->name_ar ?? 'منتج',
+                    $variant->sku,
+                    $variant->color_name_ar,
+                    $variant->size,
+                    $quantity,
+                    $cost,
+                    $quantity * $cost,
+                    $price,
+                    $quantity * $price,
+                ]);
+            }
+            fclose($out);
+        }, 'inventory-report-' . now()->format('Y-m-d') . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function exportPdf()
+    {
+        $variants = ProductVariant::with('product')->orderBy('product_id')->orderBy('sku')->get();
+        $totals = [
+            'units' => $variants->sum(fn ($variant) => (int) ($variant->stock_quantity ?? 0)),
+            'cost' => $variants->sum(fn ($variant) => (int) ($variant->stock_quantity ?? 0) * (float) ($variant->product->cost_price ?? 0)),
+            'selling' => $variants->sum(fn ($variant) => (int) ($variant->stock_quantity ?? 0) * (float) ($variant->effective_price ?? $variant->price ?? $variant->product->price ?? 0)),
+        ];
+
+        return view('admin.inventory.export-pdf', compact('variants', 'totals'));
     }
 
     public function storeMovement(Request $request)
@@ -154,12 +271,18 @@ class InventoryController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-
             $variant = ProductVariant::query()
                 ->lockForUpdate()
                 ->findOrFail($validated['product_variant_id']);
 
-            $before = (int) ($variant->stock_quantity ?? 0);
+            $inventory = app(InventoryStockService::class);
+            $warehouse = $inventory->defaultWarehouseForUpdate();
+            $stock = $inventory->stockForUpdate(
+                $warehouse->id,
+                $variant->id
+            );
+
+            $before = (int) $stock->quantity;
             $quantity = (int) $validated['quantity'];
 
             $increaseTypes = [
@@ -176,20 +299,22 @@ class InventoryController extends Controller
             if (in_array($validated['type'], $increaseTypes, true)) {
                 $after = $before + $quantity;
             } elseif (in_array($validated['type'], $decreaseTypes, true)) {
+                if ($quantity > (int) $stock->available_quantity) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'quantity' => 'الكمية المطلوبة أكبر من المخزون المتاح.',
+                    ]);
+                }
+
                 $after = $before - $quantity;
             } else {
                 abort(422, 'نوع حركة المخزون غير صالح.');
             }
 
-            if ($after < 0) {
-                abort(
-                    422,
-                    'لا يمكن تنفيذ الحركة لأن الكمية المطلوبة أكبر من المخزون المتاح.'
-                );
-            }
+            $stock->update([
+                'quantity' => $after,
+            ]);
 
-            $variant->stock_quantity = $after;
-            $variant->save();
+            $inventory->syncVariant($variant->id);
 
             StockMovement::create([
                 'product_variant_id' => $variant->id,

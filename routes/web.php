@@ -4,8 +4,13 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SocialAuthController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ThawaniPaymentController;
+use App\Http\Controllers\BankMuscatPaymentController;
 use App\Http\Controllers\CustomerAddressController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProductReviewController;
@@ -43,6 +48,7 @@ use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\PosOperationsController;
 use App\Http\Controllers\Admin\PosShiftController;
 use App\Http\Controllers\Admin\ProductImportController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\SupplierPaymentController;
@@ -63,21 +69,59 @@ Route::get('/', function () {
         'category',
         'variants',
     ])
-        ->where('is_active', true)
-        ->latest()
+        ->newArrivals()
+        ->orderByDesc('published_at')
         ->take(8)
         ->get();
 
-    $categories = $featuredProducts
-        ->pluck('category')
-        ->filter()
-        ->unique('id')
-        ->take(6)
-        ->values();
+    $featuredBadgeAssignments =
+        \App\Models\ProductBadgeAssignment::query()
+            ->with('badge')
+            ->whereIn('product_id', $featuredProducts->pluck('id'))
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query
+                    ->whereNull('starts_at')
+                    ->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($query) {
+                $query
+                    ->whereNull('ends_at')
+                    ->orWhere('ends_at', '>=', now());
+            })
+            ->whereHas('badge', function ($query) {
+                $query
+                    ->where('is_active', true)
+                    ->where('show_on_card', true);
+            })
+            ->get()
+            ->sortByDesc(fn ($assignment) =>
+                $assignment->badge?->priority ?? 0
+            )
+            ->groupBy('product_id');
+
+    $activeCoupons = \App\Models\Coupon::query()
+    ->where('is_active', true)
+    ->where(function ($query) {
+        $query->whereNull('starts_at')
+            ->orWhere('starts_at', '<=', now());
+    })
+    ->where(function ($query) {
+        $query->whereNull('ends_at')
+            ->orWhere('ends_at', '>=', now());
+    })
+    ->latest()
+    ->get();
+
+$categories = \App\Models\Category::query()->where('is_active', true)->orderBy('sort_order')->get();
+    $sectionSettings = app(\App\Services\StoreSections::class)->read();
 
     return view('welcome', compact(
         'featuredProducts',
-        'categories'
+        'featuredBadgeAssignments',
+        'categories',
+        'sectionSettings',
+        'activeCoupons'
     ));
 })->name('home');
 
@@ -116,12 +160,42 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
         'price_low' => $query->orderBy('price'),
         'price_high' => $query->orderByDesc('price'),
         'oldest' => $query->oldest(),
+        'newest' => $query->newArrivals()->orderByDesc('published_at'),
         default => $query->latest(),
     };
 
     $products = $query
         ->paginate(16)
         ->withQueryString();
+
+    $productBadgeAssignments =
+        \App\Models\ProductBadgeAssignment::query()
+            ->with('badge')
+            ->whereIn(
+                'product_id',
+                $products->getCollection()->pluck('id')
+            )
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query
+                    ->whereNull('starts_at')
+                    ->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($query) {
+                $query
+                    ->whereNull('ends_at')
+                    ->orWhere('ends_at', '>=', now());
+            })
+            ->whereHas('badge', function ($query) {
+                $query
+                    ->where('is_active', true)
+                    ->where('show_on_card', true);
+            })
+            ->get()
+            ->sortByDesc(fn ($assignment) =>
+                $assignment->badge?->priority ?? 0
+            )
+            ->groupBy('product_id');
 
     $categories = \App\Models\Product::with('category')
         ->where('is_active', true)
@@ -134,7 +208,11 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
 
     return view(
         'products.index',
-        compact('products', 'categories')
+        compact(
+            'products',
+            'categories',
+            'productBadgeAssignments'
+        )
     );
 })->name('products.index');
 
@@ -146,6 +224,32 @@ Route::get('/products/{product}', function (\App\Models\Product $product) {
         'category',
         'variants',
     ]);
+
+    $productBadgeAssignments = \App\Models\ProductBadgeAssignment::query()
+        ->with('badge')
+        ->where('product_id', $product->id)
+        ->where('is_active', true)
+        ->where(function ($query) {
+            $query
+                ->whereNull('starts_at')
+                ->orWhere('starts_at', '<=', now());
+        })
+        ->where(function ($query) {
+            $query
+                ->whereNull('ends_at')
+                ->orWhere('ends_at', '>=', now());
+        })
+        ->whereHas('badge', function ($query) {
+            $query
+                ->where('is_active', true)
+                ->where('show_on_product', true);
+        })
+        ->get()
+        ->sortByDesc(
+            fn ($assignment) =>
+                (int) ($assignment->badge?->priority ?? 0)
+        )
+        ->values();
 
     $relatedProducts = \App\Models\Product::with([
         'images',
@@ -167,7 +271,11 @@ Route::get('/products/{product}', function (\App\Models\Product $product) {
 
     return view(
         'products.show',
-        compact('product', 'relatedProducts')
+        compact(
+            'product',
+            'relatedProducts',
+            'productBadgeAssignments'
+        )
     );
 })->name('products.show');
 
@@ -253,8 +361,50 @@ Route::delete('/cart', [CartController::class, 'clear'])
 Route::get('/checkout', [CheckoutController::class, 'index'])
     ->name('checkout.index');
 
+Route::post('/checkout/shipping-quote', [CheckoutController::class, 'quote'])
+    ->name('checkout.quote');
+
 Route::post('/checkout', [CheckoutController::class, 'store'])
     ->name('checkout.store');
+
+Route::get(
+    '/payments/thawani/success/{transaction}',
+    [ThawaniPaymentController::class, 'success']
+)->name('payments.thawani.success');
+
+Route::get(
+    '/payments/thawani/cancel/{transaction}',
+    [ThawaniPaymentController::class, 'cancel']
+)->name('payments.thawani.cancel');
+
+Route::post(
+    '/payments/thawani/webhook',
+    [ThawaniPaymentController::class, 'webhook']
+)
+    ->withoutMiddleware([
+        \App\Http\Middleware\VerifyCsrfToken::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('payments.thawani.webhook');
+
+Route::post(
+    '/payments/bank-muscat/response',
+    [BankMuscatPaymentController::class, 'response']
+)
+    ->withoutMiddleware([
+        \App\Http\Middleware\VerifyCsrfToken::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('payments.bank_muscat.response');
+
+
+/*
+|--------------------------------------------------------------------------
+| Currency display rates
+|--------------------------------------------------------------------------
+*/
+Route::get('/currency/rates', CurrencyController::class)
+    ->name('currency.rates');
 
 /*
 |--------------------------------------------------------------------------
@@ -271,9 +421,25 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.store');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+
+Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+    ->where('provider', 'google|facebook')
+    ->name('social.redirect');
+
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
+    ->where('provider', 'google|facebook')
+    ->name('social.callback');
 
 /*
 |--------------------------------------------------------------------------
@@ -410,6 +576,14 @@ Route::get('/returns', function () {
     );
 })->name('returns');
 
+Route::get('/privacy', function () {
+    return view('pages.info', ['page' => 'privacy']);
+})->name('privacy');
+
+Route::get('/terms', function () {
+    return view('pages.info', ['page' => 'terms']);
+})->name('terms');
+
 /*
 |--------------------------------------------------------------------------
 | Order Success + Invoice
@@ -418,7 +592,7 @@ Route::get('/returns', function () {
 
 Route::get('/order-success', function () {
 
-    $orderId = session('order_id');
+    $orderId = session('last_order_id', session('order_id'));
 
     abort_unless($orderId, 404);
 
@@ -429,7 +603,6 @@ Route::get('/order-success', function () {
 })->name('orders.success');
 
 Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])
-    ->middleware('auth')
     ->name('orders.invoice');
 
 /*
@@ -462,8 +635,103 @@ Route::middleware([
     */
 
     Route::get('/admin', function () {
-        return view('admin.dashboard');
+        $omanNow = \Illuminate\Support\Carbon::now(
+            'Asia/Muscat'
+        );
+        $todayStart = $omanNow->copy()
+            ->startOfDay()
+            ->utc();
+        $todayEnd = $omanNow->copy()
+            ->endOfDay()
+            ->utc();
+
+        $ordersToday = \App\Models\Order::query()
+            ->whereBetween(
+                'created_at',
+                [$todayStart, $todayEnd]
+            )
+            ->count();
+
+        $pendingOrders = \App\Models\Order::query()
+            ->where('status', 'pending')
+            ->count();
+
+        $salesToday = \App\Models\Order::query()
+            ->whereBetween(
+                'created_at',
+                [$todayStart, $todayEnd]
+            )
+            ->whereNotIn('status', [
+                'cancelled',
+                'canceled',
+            ])
+            ->where('payment_status', 'paid')
+            ->sum('total');
+
+        $productsCount = \App\Models\Product::query()
+            ->count();
+
+        $customersCount = \App\Models\User::query()
+            ->where('role', 'customer')
+            ->count();
+
+        $latestOrders = \App\Models\Order::query()
+            ->with('user')
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        $lowStockProducts = \App\Models\ProductVariant::query()
+            ->with('product')
+            ->where('is_active', true)
+            ->where('stock_quantity', '<=', 5)
+            ->orderBy('stock_quantity')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'ordersToday',
+            'pendingOrders',
+            'salesToday',
+            'productsCount',
+            'customersCount',
+            'latestOrders',
+            'lowStockProducts'
+        ));
     })->name('admin.dashboard');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Manual Product Creation
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/products/create',
+        [ProductController::class, 'create']
+    )->name('admin.products.create');
+
+    Route::post(
+        '/admin/products',
+        [ProductController::class, 'store']
+    )->name('admin.products.store');
+
+    Route::get(
+        '/admin/products/manage',
+        [\App\Http\Controllers\Admin\ProductMaintenanceController::class, 'index']
+    )->name('admin.products.manage');
+
+    Route::get(
+        '/admin/products/{product}/edit',
+        [\App\Http\Controllers\Admin\ProductMaintenanceController::class, 'edit']
+    )->name('admin.products.edit');
+
+    Route::patch(
+        '/admin/products/{product}',
+        [\App\Http\Controllers\Admin\ProductMaintenanceController::class, 'update']
+    )->name('admin.products.update');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -471,7 +739,44 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
+    
+    /*
+    |--------------------------------------------------------------------------
+    | Product Bulk Actions
+    |--------------------------------------------------------------------------
+    */
     Route::get(
+        '/admin/products/bulk',
+        [\App\Http\Controllers\Admin\ProductBulkActionController::class, 'index']
+    )->name('admin.products.bulk.index');
+
+    Route::post(
+        '/admin/products/bulk/apply',
+        [\App\Http\Controllers\Admin\ProductBulkActionController::class, 'apply']
+    )->name('admin.products.bulk.apply');
+
+    Route::patch(
+        '/admin/products/bulk/runs/{run}/undo',
+        [\App\Http\Controllers\Admin\ProductBulkActionController::class, 'undo']
+    )->name('admin.products.bulk.undo');
+
+    Route::post(
+        '/admin/products/bulk/presets',
+        [\App\Http\Controllers\Admin\ProductBulkActionController::class, 'storePreset']
+    )->name('admin.products.bulk.presets.store');
+
+    Route::patch(
+        '/admin/products/bulk/presets/{preset}',
+        [\App\Http\Controllers\Admin\ProductBulkActionController::class, 'updatePreset']
+    )->name('admin.products.bulk.presets.update');
+
+    Route::patch(
+        '/admin/products/bulk/presets/{preset}/toggle',
+        [\App\Http\Controllers\Admin\ProductBulkActionController::class, 'togglePreset']
+    )->name('admin.products.bulk.presets.toggle');
+
+
+Route::get(
         '/admin/products/import',
         [ProductImportController::class, 'create']
     )->name('admin.products.import.form');
@@ -676,6 +981,18 @@ Route::middleware([
         '/admin/inventory/stock-management/{stock}/special',
         [AdvancedStockController::class, 'adjustSpecialStock']
     )->name('admin.inventory.stock.special');
+
+    Route::get('/admin/inventory/damaged', [\App\Http\Controllers\Admin\DamagedStockController::class, 'index'])
+        ->name('admin.inventory.damaged.index');
+    Route::post('/admin/inventory/damaged', [\App\Http\Controllers\Admin\DamagedStockController::class, 'store'])
+        ->name('admin.inventory.damaged.store');
+    Route::get('/admin/inventory/samples', [\App\Http\Controllers\Admin\SampleStockController::class, 'index'])
+        ->name('admin.inventory.samples.index');
+    Route::post('/admin/inventory/samples', [\App\Http\Controllers\Admin\SampleStockController::class, 'store'])
+        ->name('admin.inventory.samples.store');
+
+
+
 
     /*
     |--------------------------------------------------------------------------
@@ -918,6 +1235,11 @@ Route::middleware([
     Route::get('/admin/reports', [ReportController::class, 'index'])
         ->name('admin.reports.index');
 
+    Route::get(
+        '/admin/sales/account-summary',
+        [ReportController::class, 'accountSummary']
+    )->name('admin.sales.summary');
+
     /*
     |--------------------------------------------------------------------------
     | Cash Registers
@@ -1074,6 +1396,16 @@ Route::middleware([
         [FinanceController::class, 'storeAccount']
     )->name('admin.finance.accounts.store');
 
+    Route::get(
+        '/admin/finance/transfers',
+        [\App\Http\Controllers\Admin\AccountTransferController::class, 'index']
+    )->name('admin.finance.transfers.index');
+
+    Route::post(
+        '/admin/finance/transfers',
+        [\App\Http\Controllers\Admin\AccountTransferController::class, 'store']
+    )->name('admin.finance.transfers.store');
+
     Route::post(
         '/admin/finance/transactions',
         [FinanceController::class, 'storeTransaction']
@@ -1189,6 +1521,11 @@ Route::middleware([
         '/admin/payments/gateways',
         [PaymentAdminController::class, 'storeGateway']
     )->name('admin.payments.gateways.store');
+
+    Route::patch(
+        '/admin/payments/thawani/toggle',
+        [PaymentAdminController::class, 'toggleThawani']
+    )->name('admin.payments.thawani.toggle');
 
     Route::get(
         '/admin/returns',
@@ -1307,7 +1644,206 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/admin/settings', function () {
-        return view('admin.settings.index');
-    })->name('admin.settings.index');
+    Route::get('/admin/settings', [\App\Http\Controllers\Admin\StoreSettingsController::class, 'index'])->name('admin.settings.index');
+
+    Route::post('/admin/settings/test-email', function (\Illuminate\Http\Request $request) {
+        $validated = $request->validate(['email' => ['required', 'email', 'max:255']]);
+
+        if (config('mail.default') === 'log') {
+            return back()->withErrors(['email' => 'البريد ما زال على وضع log. أضف إعدادات SMTP أولًا.']);
+        }
+
+        try {
+            \Illuminate\Support\Facades\Mail::raw(
+                'رسالة اختبار ناجحة من متجر لمسة أنوثة.',
+                fn ($message) => $message->to($validated['email'])->subject('اختبار بريد المتجر')
+            );
+            return back()->with('success', 'تم إرسال رسالة الاختبار إلى ' . $validated['email']);
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['email' => 'فشل الإرسال. راجع بيانات SMTP ثم امسح الكاش.']);
+        }
+    })->name('admin.settings.test-email');
+
+    Route::patch('/admin/settings', [\App\Http\Controllers\Admin\StoreSettingsController::class, 'update'])->name('admin.settings.update');
 });
+
+/*
+|--------------------------------------------------------------------------
+| LAMSET COMPLETE OPS FEATURES 2026
+|--------------------------------------------------------------------------
+*/
+Route::get(
+    '/track-order',
+    [\App\Http\Controllers\PublicOrderTrackingController::class, 'index']
+)->name('orders.public.track');
+
+Route::post(
+    '/track-order',
+    [\App\Http\Controllers\PublicOrderTrackingController::class, 'track']
+)->name('orders.public.track.submit');
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get(
+        '/admin/ops',
+        [\App\Http\Controllers\Admin\OpsCenterController::class, 'index']
+    )->name('admin.ops.index');
+
+    Route::post(
+        '/admin/ops/backup',
+        [\App\Http\Controllers\Admin\OpsCenterController::class, 'backup']
+    )->name('admin.ops.backup');
+
+    Route::get(
+        '/admin/ops/backups/{file}',
+        [\App\Http\Controllers\Admin\OpsCenterController::class, 'downloadBackup']
+    )->where('file', '[A-Za-z0-9._-]+')
+     ->name('admin.ops.backup.download');
+});
+
+
+
+/*
+|--------------------------------------------------------------------------
+| LAMSET SCHEDULED DISCOUNTS ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin',
+])->group(function () {
+
+    Route::get(
+        '/admin/products/discounts',
+        [
+            \App\Http\Controllers\Admin\ScheduledDiscountController::class,
+            'index'
+        ]
+    )->name('admin.products.discounts.index');
+
+    Route::post(
+        '/admin/products/discounts',
+        [
+            \App\Http\Controllers\Admin\ScheduledDiscountController::class,
+            'store'
+        ]
+    )->name('admin.products.discounts.store');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| LAMSET PRODUCT BADGES ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'role:admin',
+])->group(function () {
+
+    Route::get(
+        '/admin/product-badges',
+        [
+            \App\Http\Controllers\Admin\ProductBadgeController::class,
+            'index'
+        ]
+    )->name('admin.product-badges.index');
+
+    Route::post(
+        '/admin/product-badges',
+        [
+            \App\Http\Controllers\Admin\ProductBadgeController::class,
+            'storeBadge'
+        ]
+    )->name('admin.product-badges.store');
+
+    Route::put(
+        '/admin/product-badges/{badge}',
+        [
+            \App\Http\Controllers\Admin\ProductBadgeController::class,
+            'updateBadge'
+        ]
+    )->name('admin.product-badges.update');
+
+    Route::patch(
+        '/admin/product-badges/{badge}/toggle',
+        [
+            \App\Http\Controllers\Admin\ProductBadgeController::class,
+            'toggle'
+        ]
+    )->name('admin.product-badges.toggle');
+
+    Route::post(
+        '/admin/product-badges/assign',
+        [
+            \App\Http\Controllers\Admin\ProductBadgeController::class,
+            'assign'
+        ]
+    )->name('admin.product-badges.assign');
+
+    Route::delete(
+        '/admin/product-badges/assignments/{assignment}',
+        [
+            \App\Http\Controllers\Admin\ProductBadgeController::class,
+            'destroyAssignment'
+        ]
+    )->name('admin.product-badges.assignment.destroy');
+
+});
+
+
+Route::view('/delete-account', 'delete-account');
+
+// Keep the legacy privacy URL without overriding the canonical named route.
+Route::redirect('/privacy-policy', '/privacy', 302);
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/sections', [\App\Http\Controllers\Admin\SectionBuilderController::class, 'index'])->name('admin.sections.index');
+    Route::post('/admin/sections', [\App\Http\Controllers\Admin\SectionBuilderController::class, 'update'])->name('admin.sections.update');
+});
+
+Route::post('/shopping-assistant', \App\Http\Controllers\ShoppingAssistantController::class)
+    ->middleware('throttle:10,1')->name('shopping-assistant.ask');
+
+Route::get('/admin/international-shipping',
+    [\App\Http\Controllers\Admin\InternationalShippingController::class, 'index'])->name('admin.international-shipping.index');
+Route::post('/admin/international-shipping',
+    [\App\Http\Controllers\Admin\InternationalShippingController::class, 'update'])->name('admin.international-shipping.update');
+
+Route::get('/admin/gift-options',
+    [\App\Http\Controllers\Admin\GiftOptionsController::class, 'index'])->name('admin.gift-options.index');
+Route::post('/admin/gift-options',
+    [\App\Http\Controllers\Admin\GiftOptionsController::class, 'update'])->name('admin.gift-options.update');
+
+use App\Http\Controllers\ProductReservationController as StorefrontProductReservationController;
+
+Route::post('/product-reservations', [StorefrontProductReservationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('product-reservations.store');
+
+use App\Http\Controllers\Admin\ProductReservationController;
+
+Route::middleware(['auth', 'role:admin,staff'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/product-reservations', [ProductReservationController::class, 'index'])
+        ->name('product-reservations.index');
+
+    Route::put('/product-reservations/{reservation}/status', [ProductReservationController::class, 'updateStatus'])
+        ->name('product-reservations.updateStatus');
+});
+
+// Financial controls are restricted to administrators, not general staff.
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::patch('/product-reservations/{reservation}/deposit', [ProductReservationController::class, 'updateDeposit'])
+        ->name('product-reservations.updateDeposit');
+
+    Route::post('/product-reservations/{reservation}/payments', [ProductReservationController::class, 'recordPayment'])
+        ->name('product-reservations.recordPayment');
+});
+
+
+Route::delete('/admin/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('admin.products.destroy');
+Route::get('/admin/inventory/export/excel', [App\Http\Controllers\Admin\InventoryController::class, 'exportExcel'])->name('admin.inventory.export.excel');
+Route::get('/admin/inventory/export/pdf', [App\Http\Controllers\Admin\InventoryController::class, 'exportPdf'])->name('admin.inventory.export.pdf');

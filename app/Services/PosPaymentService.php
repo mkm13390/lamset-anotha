@@ -151,6 +151,37 @@ class PosPaymentService
                 ]);
             }
 
+            $storeCreditAmount = round(
+                (float) collect($normalized)
+                    ->where('payment_method', 'store_credit')
+                    ->sum('amount'),
+                3
+            );
+
+            if ($storeCreditAmount > 0) {
+                if (! $sale->customer_id) {
+                    throw ValidationException::withMessages([
+                        'payments' =>
+                            'يجب اختيار عميل مسجل لاستخدام رصيد المتجر.',
+                    ]);
+                }
+
+                $customer = $sale->customer()->lockForUpdate()->first();
+
+                if (! $customer) {
+                    throw ValidationException::withMessages([
+                        'payments' => 'العميل المحدد غير موجود.',
+                    ]);
+                }
+
+                app(LoyaltyMarketingService::class)->deductStoreCredit(
+                    $customer,
+                    $storeCreditAmount,
+                    $sale->sale_number,
+                    'استخدام رصيد المتجر في نقطة البيع'
+                );
+            }
+
             foreach ($normalized as $payment) {
                 PosSalePayment::create([
                     'pos_sale_id' => $sale->id,
@@ -164,6 +195,59 @@ class PosPaymentService
                     'change_amount' => $payment['change_amount'],
                     'reference' => $payment['reference'],
                     'notes' => $payment['notes'],
+                ]);
+            }
+
+            // ربط المدفوعات غير النقدية بالخزينة/الحساب المناسب.
+            // النقد يبقى في خزينة الوردية كما كان سابقًا.
+            $accountMethods = [
+                'card' => ['type' => 'card', 'label' => 'بطاقة'],
+                'bank_transfer' => ['type' => 'bank', 'label' => 'تحويل بنكي'],
+                'other' => ['type' => 'other', 'label' => 'طريقة أخرى'],
+            ];
+
+            foreach ($accountMethods as $method => $accountConfig) {
+                $methodAmount = round(
+                    (float) collect($normalized)
+                        ->where('payment_method', $method)
+                        ->sum('amount'),
+                    3
+                );
+
+                if ($methodAmount <= 0) {
+                    continue;
+                }
+
+                $targetRegister = CashRegister::query()
+                    ->where('type', $accountConfig['type'])
+                    ->where('is_active', true)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $targetRegister) {
+                    throw ValidationException::withMessages([
+                        'payments' => 'لا توجد خزينة/حساب مفعّل لنوع الدفع: ' . $accountConfig['label'] . '. أنشئه أولًا من إدارة الخزائن.',
+                    ]);
+                }
+
+                $targetBalance = round(
+                    (float) $targetRegister->current_balance + $methodAmount,
+                    3
+                );
+
+                $targetRegister->update([
+                    'current_balance' => $targetBalance,
+                ]);
+
+                CashMovement::create([
+                    'cash_register_id' => $targetRegister->id,
+                    'user_id' => auth()->id(),
+                    'type' => 'sale',
+                    'amount' => $methodAmount,
+                    'balance_after' => $targetBalance,
+                    'reference' => $sale->sale_number,
+                    'description' => 'تحصيل بيع نقطة البيع - ' . $accountConfig['label'],
                 ]);
             }
 

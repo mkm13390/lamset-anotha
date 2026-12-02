@@ -18,6 +18,47 @@
 <section class="headline"><div><h2 data-t="inventoryCenter">مركز إدارة المخزون</h2><p data-t="intro">تابع الكميات والتكلفة والموردين وحركة كل صنف.</p></div><button class="primary open-modal" data-type="movement" data-t="newMovement">+ حركة مخزون</button></section><nav class="tabs"><button class="tab active" data-page="overview" data-t="overview">نظرة عامة</button><button class="tab" data-page="stock" data-t="stock">الأرصدة</button><button class="tab" data-page="movements" data-t="movements">الحركات</button><button class="tab" data-page="purchases" data-t="purchases">المشتريات</button><button class="tab" data-page="suppliers" data-t="suppliers">الموردون</button><button class="tab" data-page="count" data-t="count">الجرد</button><button class="tab" data-page="barcodes" data-t="barcodes">الباركود</button></nav>
 
 <section class="page active" id="overview"><div class="stats"><div class="card stat"><span data-t="stockValue">قيمة المخزون</span><strong>{{ number_format($stats['value'] ?? 0,3) }} ر.ع</strong></div><div class="card stat"><span data-t="units">إجمالي الوحدات</span><strong>{{ $stats['units'] ?? 0 }}</strong></div><div class="card stat"><span data-t="lowStock">مخزون منخفض</span><strong class="orange">{{ $stats['low'] ?? 0 }}</strong></div><div class="card stat"><span data-t="outStock">نافد من المخزون</span><strong class="red">{{ $stats['out'] ?? 0 }}</strong></div></div>
+<div class="stats inventory-extra-stats" style="margin-top:12px">
+<div class="card stat" style="border-top:4px solid #2563eb"><span>قيمة المخزون بسعر البيع</span><strong style="color:#2563eb">{{ number_format($stats['selling_value'] ?? 0,3) }} ر.ع</strong></div>
+<div class="card stat" style="border-top:4px solid #0f9d68"><span>تكلفة المخزون بسعر الشراء</span><strong style="color:#0f9d68">{{ number_format($stats['value'] ?? 0,3) }} ر.ع</strong></div>
+<div class="card stat" style="border-top:4px solid #8b5cf6"><span>هامش الربح المتوقع قبل المصاريف</span><strong style="color:#8b5cf6">{{ number_format($stats['expected_margin'] ?? 0,3) }} ر.ع</strong></div>
+<div class="card stat" style="border-top:4px solid #d97706"><span>اقتراحات إعادة الطلب</span><strong style="color:#d97706">{{ $reorderSuggestions->count() }}</strong></div>
+</div>
+<div class="headline" style="margin-top:22px;flex-wrap:wrap">
+<div><h3>تحليلات المخزون والمبيعات</h3><p>مؤشرات إضافية دون تغيير أقسام المخزون الحالية.</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<a class="outline" href="{{ route('admin.inventory.export.excel') }}">تصدير Excel</a>
+<a class="outline" href="{{ route('admin.inventory.export.pdf') }}" target="_blank">تقرير PDF / طباعة</a>
+</div></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><div class="card-head"><h3>مقارنة المبيعات الشهرية – آخر 6 أشهر</h3></div><div style="padding:16px;display:flex;align-items:end;gap:12px;min-height:210px;overflow-x:auto">
+@foreach($monthlySales as $month)
+<div style="flex:1;min-width:55px;text-align:center">
+<div title="{{ number_format($month->revenue,3) }} ر.ع" style="height:145px;display:flex;align-items:end;justify-content:center">
+<div style="width:70%;height:{{ max(3,($month->revenue / $maxMonthlyRevenue)*100) }}%;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:7px 7px 0 0"></div></div>
+<b style="font-size:11px">{{ number_format($month->revenue,0) }}</b><small style="display:block;color:var(--muted)">{{ $month->label }}</small>
+</div>
+@endforeach
+</div></div>
+<div class="card"><div class="card-head"><h3>تنبيهات إعادة الطلب</h3></div>
+@forelse($reorderSuggestions as $item)
+<div class="alert-item"><div><b>{{ $item->product->name_ar ?? 'منتج' }}</b><small style="display:block">{{ $item->sku }} — المتوفر: {{ $item->stock_quantity }}</small></div><b class="orange">اقترح شراء {{ $item->suggested_reorder }}</b></div>
+@empty<div class="empty">لا توجد منتجات تحتاج إعادة طلب.</div>@endforelse
+</div></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><div class="card-head"><h3>المنتجات الأكثر مبيعاً</h3></div>
+@forelse($bestSellers as $item)<div class="alert-item"><div><b>{{ $item->name }}</b><small style="display:block">{{ $item->sku }}</small></div><b class="green">{{ $item->sold_units }} قطعة</b></div>
+@empty<div class="empty">لا توجد مبيعات مسجلة.</div>@endforelse
+</div>
+<div class="card"><div class="card-head"><h3>المنتجات الأقل مبيعاً</h3></div>
+@forelse($slowSellers as $item)<div class="alert-item"><div><b>{{ $item->name }}</b><small style="display:block">{{ $item->sku }}</small></div><b class="orange">{{ $item->sold_units }} قطعة</b></div>
+@empty<div class="empty">لا توجد مبيعات مسجلة.</div>@endforelse
+</div></div>
+<div class="card" style="margin-top:12px"><div class="card-head"><h3>المنتجات الراكدة (لا توجد مبيعات خلال 60 يوماً)</h3></div>
+@forelse($stagnantProducts as $item)<div class="alert-item"><div><b>{{ $item->name }}</b><small style="display:block">{{ $item->sku }} — آخر بيع: {{ $item->last_sold_at ? \Illuminate\Support\Carbon::parse($item->last_sold_at)->format('Y-m-d') : 'لم يُبع سابقاً' }}</small></div><b class="red">{{ $item->stock }} قطعة بالمخزون</b></div>
+@empty<div class="empty">لا توجد منتجات راكدة حسب الفترة المحددة.</div>@endforelse
+</div>
+
 
 <div class="grid"><div class="card"><div class="card-head"><h3 data-t="recentMovements">أحدث حركات المخزون</h3></div>
 @forelse(($recentMovements ?? []) as $movement)
@@ -40,11 +81,11 @@ $isPositive = in_array($movement->type, $positiveTypes, true);
 @endforelse
 </div></div></section>
 
-<section class="page" id="stock"><div class="filters"><input id="search" data-placeholder-ar="بحث بالمنتج أو SKU أو الباركود..." data-placeholder-en="Search product, SKU or barcode..." placeholder="بحث بالمنتج أو SKU أو الباركود..."><select><option data-t="allCategories">جميع الأقسام</option></select><select><option data-t="allLevels">كل مستويات المخزون</option><option data-t="lowStock">منخفض</option><option data-t="outStock">نافد</option></select></div><div class="table-card"><div class="table-wrap"><table><thead><tr><th data-t="product">المنتج</th><th data-t="variant">اللون / المقاس</th><th>SKU</th><th data-t="available">المتاح</th><th data-t="reserved">المحجوز</th><th data-t="cost">التكلفة</th><th data-t="value">القيمة</th><th></th></tr></thead><tbody>
+<section class="page" id="stock"><div class="filters"><input id="search" data-placeholder-ar="بحث بالمنتج أو SKU أو الباركود..." data-placeholder-en="Search product, SKU or barcode..." placeholder="بحث بالمنتج أو SKU أو الباركود..."><select><option data-t="allCategories">جميع الأقسام</option></select><select><option data-t="allLevels">كل مستويات المخزون</option><option data-t="lowStock">منخفض</option><option data-t="outStock">نافد</option></select></div><div class="table-card"><div class="table-wrap"><table><thead><tr><th data-t="product">المنتج</th><th data-t="variant">اللون / المقاس</th><th>SKU</th><th data-t="available">المتاح</th><th data-t="reserved">المحجوز</th><th data-t="cost">التكلفة</th><th>سعر البيع</th><th>قيمة التكلفة</th><th>قيمة البيع</th><th></th></tr></thead><tbody>
 @forelse(($variants ?? []) as $variant)
-<tr><td><div class="product"><div class="thumb">🛍️</div><div><b>{{ optional($variant->product)->name_ar ?? 'منتج' }}</b><small>{{ optional(optional($variant->product)->category)->name_ar }}</small></div></div></td><td>{{ $variant->color_name_ar }} / {{ $variant->size }}</td><td>{{ $variant->sku }}</td><td class="stock {{ $variant->stock_quantity==0?'out':($variant->stock_quantity<=5?'low':'ok') }}">{{ $variant->stock_quantity }}</td><td>0</td><td>{{ number_format(optional($variant->product)->cost_price ?? 0,3) }}</td><td>{{ number_format((optional($variant->product)->cost_price ?? 0)*$variant->stock_quantity,3) }}</td><td><button class="icon open-modal">✎</button></td></tr>
+<tr><td><div class="product"><div class="thumb">🛍️</div><div><b>{{ optional($variant->product)->name_ar ?? 'منتج' }}</b><small>{{ optional(optional($variant->product)->category)->name_ar }}</small></div></div></td><td>{{ $variant->color_name_ar }} / {{ $variant->size }}</td><td>{{ $variant->sku }}</td><td class="stock {{ $variant->stock_quantity==0?'out':($variant->stock_quantity<=5?'low':'ok') }}">{{ $variant->stock_quantity }}</td><td>0</td><td>{{ number_format(optional($variant->product)->cost_price ?? 0,3) }}</td><td>{{ number_format($variant->effective_price ?? $variant->price ?? optional($variant->product)->price ?? 0,3) }}</td><td>{{ number_format((optional($variant->product)->cost_price ?? 0)*$variant->stock_quantity,3) }}</td><td>{{ number_format(($variant->effective_price ?? $variant->price ?? optional($variant->product)->price ?? 0)*$variant->stock_quantity,3) }}</td><td><button class="icon open-modal">✎</button></td></tr>
 @empty
-<tr><td colspan="8"><div class="empty"><span>▣</span><p data-t="noProducts">لا توجد منتجات في المخزون بعد</p></div></td></tr>
+<tr><td colspan="10"><div class="empty"><span>▣</span><p data-t="noProducts">لا توجد منتجات في المخزون بعد</p></div></td></tr>
 @endforelse
 </tbody></table></div></div></section>
 

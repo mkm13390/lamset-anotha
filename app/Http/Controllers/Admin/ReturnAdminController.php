@@ -11,6 +11,7 @@ use App\Services\LoyaltyMarketingService;
 use App\Services\PaymentService;
 use App\Services\ReturnService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReturnAdminController extends Controller
 {
@@ -127,34 +128,55 @@ class ReturnAdminController extends Controller
             return back()->with('success', 'تم تحويل قيمة المرتجع إلى رصيد متجر.');
         }
 
-        $refund = $this->returns->createRefundRecord(
-            $returnRequest,
-            $validated['refund_method'],
-            (float) $validated['amount'],
-            $validated['payment_transaction_id'] ?? null,
-            $validated['reference'] ?? null
-        );
+        DB::transaction(function () use ($validated, $returnRequest) {
+            $paymentTransactionId =
+                $validated['refund_method'] === 'original_payment'
+                    ? ($validated['payment_transaction_id'] ?? null)
+                    : null;
 
-        if (!empty($validated['payment_transaction_id'])) {
-            $transaction = PaymentTransaction::findOrFail(
-                $validated['payment_transaction_id']
+            $refund = $this->returns->createRefundRecord(
+                $returnRequest,
+                $validated['refund_method'],
+                (float) $validated['amount'],
+                $paymentTransactionId,
+                $validated['reference'] ?? null
             );
 
-            $this->payments->registerRefund(
-                $transaction,
-                (float) $validated['amount']
+            if ($paymentTransactionId) {
+                $transaction = PaymentTransaction::query()
+                    ->lockForUpdate()
+                    ->findOrFail($paymentTransactionId);
+
+                $this->payments->registerRefund(
+                    $transaction,
+                    (float) $refund->amount
+                );
+            }
+
+            $refund->update([
+                'status' => 'completed',
+                'processed_at' => now(),
+            ]);
+
+            $completedTotal = round(
+                (float) $returnRequest->refunds()
+                    ->where('status', 'completed')
+                    ->sum('amount'),
+                3
             );
-        }
 
-        $refund->update([
-            'status' => 'completed',
-            'processed_at' => now(),
-        ]);
+            $approvedAmount = round(
+                (float) $returnRequest->approved_amount,
+                3
+            );
 
-        $returnRequest->update([
-            'status' => 'refunded',
-            'completed_at' => now(),
-        ]);
+            if ($completedTotal + 0.0005 >= $approvedAmount) {
+                $returnRequest->update([
+                    'status' => 'refunded',
+                    'completed_at' => now(),
+                ]);
+            }
+        });
 
         return back()->with('success', 'تم تسجيل الاسترداد.');
     }

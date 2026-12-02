@@ -199,6 +199,7 @@ class PosOperationsController extends Controller
         Request $request,
         PosSale $sale
     ): JsonResponse {
+        $this->authorizeSaleAccess($sale);
         $validated = $request->validate([
             'return_type' => [
                 'required',
@@ -257,6 +258,7 @@ class PosOperationsController extends Controller
      */
     public function receipt(PosSale $sale): View
     {
+        $this->authorizeSaleAccess($sale);
         $data = $this->receiptService->getReceiptData($sale);
 
         return view('admin.pos.receipt', $data);
@@ -267,6 +269,7 @@ class PosOperationsController extends Controller
      */
     public function printReceipt(PosSale $sale): JsonResponse
     {
+        $this->authorizeSaleAccess($sale);
         $sale = $this->receiptService->markPrinted($sale);
 
         return response()->json([
@@ -355,6 +358,7 @@ class PosOperationsController extends Controller
      */
     public function saleDetails(PosSale $sale): JsonResponse
     {
+        $this->authorizeSaleAccess($sale);
         $sale->load([
             'items.variant.product',
             'payments',
@@ -367,6 +371,20 @@ class PosOperationsController extends Controller
             'ok' => true,
             'sale' => $sale,
         ]);
+    }
+
+    private function authorizeSaleAccess(PosSale $sale): void
+    {
+        $user = auth()->user();
+
+        if ($user?->role === 'admin') {
+            return;
+        }
+
+        abort_unless(
+            (int) $sale->user_id === (int) auth()->id(),
+            403
+        );
     }
 
     private function currentShiftOrFail(): PosShift

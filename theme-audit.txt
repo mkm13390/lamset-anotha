@@ -1,0 +1,556 @@
+]133;C========== PROJECT ==========
+Laravel Framework 13.23.0
+========== SETTINGS SERVICE ==========
+<?php
+namespace App\Services;
+
+use Illuminate\Support\Facades\File;
+
+class StoreSettings
+{
+    public function merge(array $changes): void
+    {
+        $path = storage_path('app/store-settings.json');
+        File::ensureDirectoryExists(dirname($path));
+        $lock = fopen($path . '.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) {
+            throw new \RuntimeException('تعذر قفل الإعدادات للحفظ.');
+        }
+        try {
+            $current = File::exists($path)
+                ? json_decode(File::get($path), true, 512, JSON_THROW_ON_ERROR) : [];
+            $settings = array_replace_recursive($current, $changes);
+            File::replace($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            foreach ($changes as $section => $values) {
+                foreach ($values as $key => $value) config()->set("storefront.$section.$key", $value);
+            }
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+}
+========== SETTINGS CONTROLLER ==========
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class StoreSettingsController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.settings.index', [
+            'settings' => $this->currentSettings(),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $currencies = array_keys(config('storefront.currencies', ['OMR' => []]));
+
+        $validated = $request->validate([
+            'brand.name_ar' => ['required', 'string', 'max:120'],
+            'brand.name_en' => ['nullable', 'string', 'max:120'],
+            'brand.whatsapp' => ['nullable', 'string', 'max:30'],
+            'brand.instagram' => ['nullable', 'string', 'max:150'],
+            'brand.snapchat' => ['nullable', 'url:https', 'max:500'],
+            'brand.facebook' => ['nullable', 'url:https', 'max:500'],
+            'legal.business_name' => ['nullable', 'string', 'max:180'],
+            'legal.commercial_registration' => ['nullable', 'string', 'max:120'],
+            'legal.license_number' => ['nullable', 'string', 'max:120'],
+            'storefront.default_language' => ['required', Rule::in(['ar', 'en'])],
+            'storefront.default_theme' => ['required', Rule::in(['dark', 'light'])],
+            'storefront.default_currency' => ['required', Rule::in($currencies)],
+            'storefront.assistant_enabled' => ['nullable', 'boolean'],
+            'storefront.enable_guest_checkout' => ['nullable', 'boolean'],
+            'storefront.enable_product_reservations' => ['nullable', 'boolean'],
+            'storefront.enable_buy_now' => ['nullable', 'boolean'],
+            'storefront.enable_mini_cart' => ['nullable', 'boolean'],
+            'storefront.enable_recently_viewed' => ['nullable', 'boolean'],
+            'storefront.enable_shop_the_look' => ['nullable', 'boolean'],
+            'storefront.enable_gift_finder' => ['nullable', 'boolean'],
+        ]);
+
+        foreach ([
+            'assistant_enabled',
+            'enable_guest_checkout',
+            'enable_buy_now',
+            'enable_product_reservations',
+            'enable_mini_cart',
+            'enable_recently_viewed',
+            'enable_shop_the_look',
+            'enable_gift_finder',
+        ] as $flag) {
+            $validated['storefront'][$flag] = $request->boolean("storefront.$flag");
+        }
+
+        $allowed = [
+            'brand' => Arr::only($validated['brand'] ?? [], [
+                'name_ar', 'name_en', 'whatsapp', 'instagram', 'snapchat', 'facebook',
+            ]),
+            'legal' => Arr::only($validated['legal'] ?? [], [
+                'business_name', 'commercial_registration', 'license_number',
+            ]),
+            'storefront' => Arr::only($validated['storefront'] ?? [], [
+                'default_language', 'default_theme', 'default_currency',
+                'assistant_enabled',
+            'enable_guest_checkout', 'enable_buy_now', 'enable_product_reservations', 'enable_mini_cart',
+                'enable_recently_viewed', 'enable_shop_the_look', 'enable_gift_finder',
+            ]),
+        ];
+
+        app(\App\Services\StoreSettings::class)->merge($allowed);
+
+        return back()->with('success', 'تم حفظ إعدادات المتجر بنجاح.');
+    }
+
+    private function currentSettings(): array
+    {
+        $path = storage_path('app/store-settings.json');
+        $saved = [];
+
+        if (File::exists($path)) {
+            try {
+                $saved = json_decode(File::get($path), true, 512, JSON_THROW_ON_ERROR);
+            } catch (\JsonException $exception) {
+                report($exception);
+            }
+        }
+
+        return [
+            'brand' => array_replace(config('storefront.brand', []), $saved['brand'] ?? []),
+            'legal' => array_replace(config('storefront.legal', []), $saved['legal'] ?? []),
+            'storefront' => array_replace(config('storefront.storefront', []), $saved['storefront'] ?? []),
+        ];
+    }
+}
+========== SETTINGS VIEW ==========
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إعدادات المتجر | لمسة أنوثة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f6f8;color:#20242c}.wrap{max-width:1250px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.top h1{margin:0}.btn,button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dce0e6;background:#fff;color:#222;padding:10px 14px;border-radius:10px;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.primary{background:#171717;color:#fff;border-color:#171717}.card{background:#fff;border:1px solid #e2e5ea;border-radius:16px;padding:18px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #d8dde5;border-radius:10px;padding:10px 11px;font:inherit}.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.check{border:1px solid #e3e6eb;border-radius:12px;padding:12px}.check label{display:flex;gap:8px;align-items:center;font-weight:700}.links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.link{padding:14px;border:1px solid #e2e5ea;border-radius:12px;text-decoration:none;color:#222;background:#fafafa}.link strong{display:block;margin-bottom:4px}.link small{color:#6b7280}.flash{background:#ecfdf5;color:#166534;border-radius:12px;padding:12px 14px;margin-bottom:14px}.errors{background:#fef2f2;color:#991b1b;border-radius:12px;padding:12px 14px;margin-bottom:14px}@media(max-width:800px){.grid,.checks,.links{grid-template-columns:1fr}.wrap{padding:14px}}
+</style></head><body><div class="wrap">
+<div class="top"><div><h1>إعدادات المتجر</h1><div style="color:#6b7280;margin-top:5px">إعدادات الهوية والواجهة، مع روابط مباشرة لبقية مراكز الإدارة.</div></div><div><a class="btn" href="{{ route('admin.dashboard') }}">لوحة التحكم</a> <a class="btn" href="{{ route('home') }}" target="_blank">عرض المتجر</a></div></div>
+@if(session('success'))<div class="flash">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+<form method="post" action="{{ route('admin.settings.update') }}">@csrf @method('PATCH')
+<div class="card"><h2>هوية المتجر</h2><div class="grid">
+<div class="field"><label>اسم المتجر بالعربية</label><input name="brand[name_ar]" value="{{ old('brand.name_ar',$settings['brand']['name_ar'] ?? 'لمسة أنوثة') }}" required></div>
+<div class="field"><label>اسم المتجر بالإنجليزية</label><input name="brand[name_en]" value="{{ old('brand.name_en',$settings['brand']['name_en'] ?? 'Lamset Anotha') }}"></div>
+<div class="field"><label>WhatsApp</label><input name="brand[whatsapp]" value="{{ old('brand.whatsapp',$settings['brand']['whatsapp'] ?? '') }}"></div>
+<div class="field"><label>Instagram</label><input name="brand[instagram]" value="{{ old('brand.instagram',$settings['brand']['instagram'] ?? '') }}"></div>
+<div class="field"><label>Snapchat (رابط كامل)</label><input type="url" name="brand[snapchat]" value="{{ old('brand.snapchat',$settings['brand']['snapchat'] ?? '') }}" placeholder="https://www.snapchat.com/add/..."></div>
+<div class="field"><label>Facebook (رابط كامل)</label><input type="url" name="brand[facebook]" value="{{ old('brand.facebook',$settings['brand']['facebook'] ?? '') }}" placeholder="https://www.facebook.com/..."></div>
+<div class="field"><label>الاسم التجاري الرسمي</label><input name="legal[business_name]" value="{{ old('legal.business_name',$settings['legal']['business_name'] ?? '') }}"></div>
+<div class="field"><label>السجل التجاري</label><input name="legal[commercial_registration]" value="{{ old('legal.commercial_registration',$settings['legal']['commercial_registration'] ?? '') }}"></div>
+<div class="field"><label>رقم الترخيص</label><input name="legal[license_number]" value="{{ old('legal.license_number',$settings['legal']['license_number'] ?? '') }}"></div>
+</div></div>
+<div class="card"><h2>اللغة والواجهة</h2><div class="grid">
+<div class="field"><label>اللغة الافتراضية</label><select name="storefront[default_language]"><option value="ar" @selected(old('storefront.default_language',$settings['storefront']['default_language'] ?? 'ar')==='ar')>العربية</option><option value="en" @selected(old('storefront.default_language',$settings['storefront']['default_language'] ?? 'ar')==='en')>English</option></select></div>
+<div class="field"><label>المظهر الافتراضي</label><select name="storefront[default_theme]"><option value="dark" @selected(old('storefront.default_theme',$settings['storefront']['default_theme'] ?? 'dark')==='dark')>داكن</option><option value="light" @selected(old('storefront.default_theme',$settings['storefront']['default_theme'] ?? 'dark')==='light')>فاتح</option></select></div>
+<div class="field"><label>العملة الافتراضية</label><select name="storefront[default_currency]">@foreach(config('storefront.currencies',[]) as $code=>$currency)<option value="{{ $code }}" @selected(old('storefront.default_currency',$settings['storefront']['default_currency'] ?? 'OMR')===$code)>{{ $currency['flag'] ?? '' }} {{ $code }} · {{ $currency['label_ar'] ?? '' }}</option>@endforeach</select></div>
+</div></div>
+<div class="card"><h2>ميزات واجهة المتجر</h2><div class="checks">@foreach(['assistant_enabled'=>'مساعد التسوّق بالذكاء الاصطناعي','enable_guest_checkout'=>'الشراء كضيف','enable_buy_now'=>'شراء الآن','enable_product_reservations'=>'تفعيل حجز المنتجات','enable_mini_cart'=>'السلة المصغرة','enable_recently_viewed'=>'شوهد مؤخرًا','enable_shop_the_look'=>'تسوقي الإطلالة','enable_gift_finder'=>'اقتراح الهدية'] as $key=>$label)<div class="check"><label><input type="hidden" name="storefront[{{ $key }}]" value="0"><input type="checkbox" name="storefront[{{ $key }}]" value="1" @checked((bool) old('storefront.'.$key,$settings['storefront'][$key] ?? false))> {{ $label }}</label></div>@endforeach</div></div>
+<p>مساعد التسوق: {{ filled(config('shopping_assistant.api_key')) ? 'مفتاح الخدمة مضبوط؛ فعّلي الخيار ثم احفظي.' : 'يحتاج ضبط مفتاح الخدمة على الخادم قبل التفعيل.' }}</p>
+<button class="primary" type="submit">حفظ إعدادات المتجر</button>
+</form>
+@php
+    $shippingRatesCount = \Illuminate\Support\Facades\Schema::hasTable('shipping_rates') ? \App\Models\ShippingRate::where('is_active',true)->count() : 0;
+    $returnPoliciesCount = \Illuminate\Support\Facades\Schema::hasTable('return_policies') ? \App\Models\ReturnPolicy::where('is_active',true)->count() : 0;
+    $mailReady = config('mail.default') !== 'log' && config('mail.from.address') !== 'hello@example.com';
+@endphp
+<div class="card" style="margin-top:16px"><h2>جاهزية الإطلاق</h2><div class="checks">
+<div class="check"><strong>الشحن</strong><p>{{ $shippingRatesCount > 0 ? 'جاهز · '.$shippingRatesCount.' سعر فعال' : 'يحتاج إضافة أسعار الشحن' }}</p><a class="btn" href="{{ route('admin.shipping.index') }}">إعداد الشحن</a></div>
+<div class="check"><strong>سياسة الإرجاع</strong><p>{{ $returnPoliciesCount > 0 ? 'جاهزة' : 'تحتاج سياسة نشطة' }}</p><a class="btn" href="{{ route('admin.returns.index') }}">إعداد السياسة</a></div>
+<div class="check"><strong>البريد الإلكتروني</strong><p>{{ $mailReady ? 'مهيأ للاختبار' : 'يحتاج إعداد SMTP' }}</p></div>
+</div>
+<form method="post" action="{{ route('admin.settings.test-email') }}" style="margin-top:16px">@csrf<div class="grid"><div class="field"><label>إرسال رسالة اختبار إلى</label><input name="email" type="email" value="{{ auth()->user()?->email }}" required></div><div style="align-self:end"><button class="primary" type="submit">اختبار البريد</button></div></div></form>
+</div>
+<div class="card" style="margin-top:16px"><h2>تسجيل الدخول عبر مواقع التواصل</h2><div class="grid">
+<div class="check"><strong>Google</strong><p>الحالة: {{ config('social.google.enabled') && config('social.google.client_id') && config('social.google.client_secret') ? 'مفعّل' : 'غير مفعّل' }}</p><small>رابط العودة:</small><div dir="ltr" style="overflow-wrap:anywhere;margin-top:6px">{{ config('social.google.redirect') ?: route('social.callback',['provider'=>'google']) }}</div></div>
+<div class="check"><strong>Facebook</strong><p>الحالة: {{ config('social.facebook.enabled') && config('social.facebook.client_id') && config('social.facebook.client_secret') ? 'مفعّل' : 'غير مفعّل' }}</p><small>رابط العودة:</small><div dir="ltr" style="overflow-wrap:anywhere;margin-top:6px">{{ config('social.facebook.redirect') ?: route('social.callback',['provider'=>'facebook']) }}</div></div>
+</div><p style="color:#6b7280;margin-bottom:0">تُحفظ المفاتيح السرية في ملف <code>.env</code> فقط ولا تظهر في لوحة التحكم.</p></div>
+<div class="card" style="margin-top:16px"><h2>مراكز الإدارة المرتبطة</h2><div class="links"><a class="link" href="{{ route('admin.sections.index') }}"><strong>محرر الأقسام</strong><small>الترتيب والصور وأحجام البطاقات</small></a>
+<a class="link" href="{{ route('admin.shipping.index') }}"><strong>الشحن</strong><small>الشركات والخدمات والمناطق والأسعار</small></a>
+<a class="link" href="{{ route('admin.payments.index') }}"><strong>الدفع</strong><small>بوابات الدفع والمعاملات</small></a>
+<a class="link" href="{{ route('admin.finance.index') }}"><strong>المالية</strong><small>الحسابات والحركات المالية</small></a>
+<a class="link" href="{{ route('admin.staff.index') }}"><strong>الموظفون</strong><small>الحسابات والصلاحيات</small></a>
+<a class="link" href="{{ route('admin.security.index') }}"><strong>الأمان</strong><small>الصلاحيات وميزات الأمان</small></a>
+<a class="link" href="{{ route('admin.backups.index') }}"><strong>النسخ الاحتياطي</strong><small>طلبات النسخ وسجلها</small></a>
+<a class="link" href="{{ route('admin.marketing.index') }}"><strong>التسويق</strong><small>العروض والحملات والشرائح</small></a>
+<a class="link" href="{{ route('admin.report-center.index') }}"><strong>التقارير</strong><small>مركز التقارير والحفظ والجدولة</small></a>
+</div></div>
+</div></body></html>
+========== STOREFRONT CONFIG ==========
+            <a href="{{ route('admin.dashboard') }}"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg><small data-i18n-ar="الإدارة" data-i18n-en="Admin">الإدارة</small></a>
+        @else
+            <a href="{{ route('account.wishlist.index') }}"><svg viewBox="0 0 24 24"><path d="M12 21S3 16 3 9.5A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 9 1.5C21 16 12 21 12 21Z"/></svg><small data-i18n-ar="المفضلة" data-i18n-en="Wishlist">المفضلة</small></a>
+        @endif
+    @else
+        <a href="{{ route('login') }}"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0H5Z"/></svg><small data-i18n-ar="دخول" data-i18n-en="Login">دخول</small></a>
+    @endauth
+    <button type="button" data-mini-cart-open><svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0 1 10 0v2h2a1 1 0 0 1 1 1l-1 11a1 1 0 0 1-1 .9H6A1 1 0 0 1 5 20L4 9a1 1 0 0 1 1-1h2Zm2 0h6V6a3 3 0 0 0-6 0v2Z"/></svg><small data-i18n-ar="السلة" data-i18n-en="Cart">السلة</small><b class="sf-mobile-count" data-cart-count>{{ $layoutCartCount }}</b></button>
+</nav>
+
+<script>
+window.StorefrontConfig = {
+    language: @json(config('storefront.storefront.default_language', 'ar')),
+    theme: @json(config('storefront.storefront.default_theme', 'dark')),
+    currencyRevision: @json(hash('sha256', (string) config('storefront.storefront.default_currency', 'OMR'))),
+    currency: @json(config('storefront.storefront.default_currency', 'OMR')),
+    ratesUrl: @json(route('currency.rates')),
+    cartCount: {{ (int) $layoutCartCount }}
+};
+</script>
+@include('partials.omr-assets')
+<script src="{{ asset('js/storefront.js') }}?v=20261009-omr"></script>
+@stack('scripts')
+<script src="{{ asset('js/lamset-experience.js') }}?v=20260930-2"></script>
+<script>
+@if(file_exists(public_path('service-worker.js')))
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js?v=4");
+}
+@endif
+</script>
+========== ADMIN MENU ==========
+========== ROUTES ==========
+1642-    |--------------------------------------------------------------------------
+1643-    | Settings
+1644-    |--------------------------------------------------------------------------
+1645-    */
+1646-
+1647:    Route::get('/admin/settings', [\App\Http\Controllers\Admin\StoreSettingsController::class, 'index'])->name('admin.settings.index');
+1648-
+1649:    Route::post('/admin/settings/test-email', function (\Illuminate\Http\Request $request) {
+1650-        $validated = $request->validate(['email' => ['required', 'email', 'max:255']]);
+1651-
+1652-        if (config('mail.default') === 'log') {
+1653-            return back()->withErrors(['email' => 'البريد ما زال على وضع log. أضف إعدادات SMTP أولًا.']);
+1654-        }
+1655-
+1656-        try {
+1657-            \Illuminate\Support\Facades\Mail::raw(
+1658-                'رسالة اختبار ناجحة من متجر لمسة أنوثة.',
+1659-                fn ($message) => $message->to($validated['email'])->subject('اختبار بريد المتجر')
+1660-            );
+1661-            return back()->with('success', 'تم إرسال رسالة الاختبار إلى ' . $validated['email']);
+1662-        } catch (\Throwable $e) {
+1663-            report($e);
+1664-            return back()->withErrors(['email' => 'فشل الإرسال. راجع بيانات SMTP ثم امسح الكاش.']);
+1665-        }
+1666:    })->name('admin.settings.test-email');
+1667-
+1668:    Route::patch('/admin/settings', [\App\Http\Controllers\Admin\StoreSettingsController::class, 'update'])->name('admin.settings.update');
+1669-});
+1670-
+1671-/*
+1672-|--------------------------------------------------------------------------
+1673-| LAMSET COMPLETE OPS FEATURES 2026
+1674-|--------------------------------------------------------------------------
+1675-*/
+1676-Route::get(
+1677-    '/track-order',
+1678-    [\App\Http\Controllers\PublicOrderTrackingController::class, 'index']
+1679-)->name('orders.public.track');
+1680-
+1681-Route::post(
+1682-    '/track-order',
+1683-    [\App\Http\Controllers\PublicOrderTrackingController::class, 'track']
+========== THEME CSS ==========
+1-:root{
+2:    --sf-bg:#f8f7f5;
+3-    --sf-surface:#ffffff;
+4-    --sf-surface-2:#f1efeb;
+5-    --sf-text:#1f1f1f;
+6-    --sf-muted:#74706a;
+7-    --sf-border:#e6e1da;
+8:    --sf-primary:#171717;
+9:    --sf-primary-text:#ffffff;
+10-    --sf-success:#1f7a4d;
+11-    --sf-danger:#a23737;
+12-    --sf-shadow:0 14px 40px rgba(20,20,20,.08);
+13-    --sf-container:1240px;
+14-}
+15:html[data-theme="dark"]{
+16:    --sf-bg:#141414;
+17-    --sf-surface:#1d1d1d;
+18-    --sf-surface-2:#262626;
+19-    --sf-text:#f5f3ef;
+20-    --sf-muted:#aaa59e;
+21-    --sf-border:#353535;
+22:    --sf-primary:#f2eee8;
+23:    --sf-primary-text:#171717;
+24-    --sf-shadow:0 14px 40px rgba(0,0,0,.25);
+25-}
+26-*{box-sizing:border-box}
+27-html{scroll-behavior:smooth}
+28:body{margin:0;background:var(--sf-bg);color:var(--sf-text);font-family:Tahoma,Arial,sans-serif;line-height:1.6}
+29-body.sf-lock{overflow:hidden}
+30-a{color:inherit;text-decoration:none}
+31-button,input,select,textarea{font:inherit}
+32-img{max-width:100%;display:block}
+33-.sf-container{width:min(calc(100% - 32px),var(--sf-container));margin-inline:auto}
+34-.sf-main{min-height:60vh}
+35-.sf-muted{color:var(--sf-muted);font-size:13px}
+36:.sf-announcement{background:var(--sf-primary);color:var(--sf-primary-text);font-size:13px}
+37-.sf-announcement__inner{min-height:36px;display:flex;align-items:center;justify-content:center;position:relative;padding-inline:44px}
+38-.sf-announcement__close{position:absolute;inset-inline-end:0;color:inherit}
+39-.sf-header{position:sticky;top:0;z-index:60;background:var(--sf-surface);border-bottom:1px solid var(--sf-border)}
+40-.sf-header__main{min-height:78px;display:grid;grid-template-columns:auto minmax(280px,1fr) auto;align-items:center;gap:24px}
+41-.sf-logo{display:inline-flex;align-items:center}
+42-.sf-logo img{height:52px;width:auto;object-fit:contain}
+43-.sf-header__menu{display:none}
+44-.sf-search{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border:1px solid var(--sf-border);background:var(--sf-surface-2);border-radius:999px;overflow:hidden;min-height:46px}
+45-.sf-search__icon{padding-inline-start:16px;color:var(--sf-muted);font-size:22px}
+46-.sf-search input{border:0;outline:0;background:transparent;color:var(--sf-text);min-width:0;padding:10px 12px}
+47:.sf-search button{border:0;height:38px;margin-inline-end:4px;padding:0 18px;border-radius:999px;background:var(--sf-primary);color:var(--sf-primary-text);cursor:pointer}
+48-.sf-header__actions{display:flex;align-items:center;gap:8px}
+49-.sf-action,.sf-icon-button{border:0;background:transparent;color:var(--sf-text);cursor:pointer}
+50-.sf-action{min-width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--sf-border);background:var(--sf-surface);position:relative}
+51:.sf-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:var(--sf-primary);color:var(--sf-primary-text);font-size:11px}
+52-.sf-nav{border-top:1px solid var(--sf-border)}
+53-.sf-nav__inner{min-height:46px;display:flex;justify-content:center;align-items:center;gap:30px;font-size:14px}
+54-.sf-notice{margin-top:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--sf-border);background:var(--sf-surface)}
+55-.sf-notice--success{border-color:#b9ddca;color:var(--sf-success)}
+56-.sf-notice--error{border-color:#e5b9b9;color:var(--sf-danger)}
+57-.sf-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:700;border:1px solid transparent;cursor:pointer}
+58:.sf-button--primary{background:var(--sf-primary);color:var(--sf-primary-text)}
+59-.sf-button--secondary{background:var(--sf-surface);border-color:var(--sf-border)}
+60-.sf-icon-button{width:40px;height:40px;display:grid;place-items:center;font-size:22px}
+61-.sf-footer{margin-top:70px;border-top:1px solid var(--sf-border);background:var(--sf-surface)}
+62-.sf-footer__grid{padding-block:46px;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:44px}
+63-.sf-footer section{display:flex;flex-direction:column;gap:9px}
+64-.sf-footer h3{font-size:15px;margin:0 0 6px}
+65-.sf-footer p,.sf-footer a{font-size:13px;color:var(--sf-muted)}
+66-.sf-footer__logo img{height:48px}
+67-.sf-footer__bottom{border-top:1px solid var(--sf-border);min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--sf-muted);font-size:12px}
+68-.sf-whatsapp{position:fixed;inset-inline-end:22px;bottom:24px;z-index:55;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#25D366;color:#fff;box-shadow:var(--sf-shadow);font-size:24px}
+69-v.sf-drawer-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.44)}
+70-.sf-drawer{position:fixed;top:0;bottom:0;z-index:90;width:min(420px,92vw);background:var(--sf-surface);box-shadow:var(--sf-shadow);overflow:auto}
+71-.sf-drawer[hidden],.sf-drawer-overlay[hidden]{display:none}
+72-.sf-drawer--menu{inset-inline-start:0}
+73-.sf-drawer--cart{inset-inline-end:0}
+--
+91-    .sf-header__actions .sf-language,.sf-header__actions [href*="account"]{display:none}
+92-    .sf-nav{display:none}
+93-    .sf-footer__grid{grid-template-columns:1fr 1fr;gap:26px}
+94-    .sf-whatsapp{bottom:84px;inset-inline-end:14px}
+95-    .sf-mobile-bottom{position:fixed;inset-inline:0;bottom:0;z-index:70;height:66px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--sf-surface);border-top:1px solid var(--sf-border)}
+96-    .sf-mobile-bottom a,.sf-mobile-bottom button{border:0;background:transparent;color:var(--sf-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;cursor:pointer}
+97-    .sf-mobile-bottom span{font-size:20px;line-height:1}
+98-    .sf-mobile-bottom small{font-size:10px}
+99:    .sf-mobile-count{position:absolute;top:5px;inset-inline-end:calc(50% - 24px);min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;background:var(--sf-primary);color:var(--sf-primary-text);font-size:9px}
+100-}
+101-@media(max-width:560px){
+102-    .sf-footer__grid{grid-template-columns:1fr}
+103-    .sf-footer__bottom{align-items:flex-start;flex-direction:column;padding-block:14px}
+104-    .sf-header__actions{gap:5px}
+105-    .sf-action{min-width:38px;width:38px;height:38px}
+106-}
+107-/* FIX HEADER CONTROLS MOBILE */ @media (max-width: 768px){ 
+108-.sf-header__actions{
+109-    display:flex !important; visibility:visible !important; opacity:1 
+110-    !important;
+111-}
+112-.sf-header__actions .la-tool, .sf-header__actions .la-currency{ display:flex 
+113-    !important; visibility:visible !important; opacity:1 !important;
+114-}
+--
+209-    !important;
+210-}
+211-.la-currency { display:block !important; visibility:visible !important; 
+212-    opacity:1 !important;
+213-}
+214-.la-currency img { display:inline-block !important; width:26px !important; 
+215-    height:18px !important;
+216-}
+217:.theme-colors{ display:flex; gap:8px; padding:10px;
+218-}
+219:.theme-color-item{ width:22px; height:22px; border-radius:50%; border:2px solid 
+220-#fff;
+221-cursor:pointer;
+222-}
+223-
+224-
+225-
+226-/* Theme color icons */
+227:.theme-color-icons{
+228-    display:flex;
+229-    align-items:center;
+230-    gap:5px;
+231-    margin-inline-start:6px;
+232-}
+233:.theme-color-item{
+234-    width:16px;
+235-    height:16px;
+236-    border-radius:50%;
+237-    display:inline-block;
+238-    border:1px solid rgba(255,255,255,.8);
+239-    cursor:pointer;
+240-}
+241-.la-theme{
+242-    gap:5px;
+243-}
+244-
+245-/* Featured category cards (Bags / Shoes): icon + editable text + CTA */
+246-.la-featured-categories{
+247-    display:flex;flex-direction:column;gap:16px;
+248-}
+========== STOREFRONT JS ==========
+(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const qs = (s, scope = document) => scope.querySelector(s);
+    const qsa = (s, scope = document) => [...scope.querySelectorAll(s)];
+
+    const defaults = window.StorefrontConfig || {};
+    const safeStorage = { getItem(key) { try { return localStorage.getItem(key); } catch { return null; } }, setItem(key,value) { try { localStorage.setItem(key,value); } catch {} } }; 
+    let language = safeStorage.getItem('siteLanguage') || defaults.language || 'ar';
+    let theme = safeStorage.getItem('siteTheme') || defaults.theme || 'light';
+
+    function applyTheme() {
+        root.dataset.theme = theme;
+        qsa('[data-theme-icon]').forEach(el => {
+            el.textContent = theme === 'dark' ? '☀' : '☾';
+        });
+    }
+
+    function applyLanguage() {
+        root.lang = language;
+        root.dir = language === 'en' ? 'ltr' : 'rtl';
+
+        qsa('[data-i18n-ar][data-i18n-en]').forEach(el => {
+            el.textContent = language === 'en' ? el.dataset.i18nEn : el.dataset.i18nAr;
+        });
+
+        qsa('[data-placeholder-ar][data-placeholder-en]').forEach(el => {
+            el.placeholder = language === 'en' ? el.dataset.placeholderEn : el.dataset.placeholderAr;
+        });
+
+        qsa('[data-language-toggle]').forEach(el => {
+            el.textContent = language === 'en' ? 'AR' : 'EN';
+        });
+    }
+
+    function openDrawer(drawer, overlay) {
+        if (!drawer || !overlay) return;
+        drawer.hidden = false;
+        overlay.hidden = false;
+        body.classList.add('sf-lock');
+    }
+
+    function closeDrawer(drawer, overlay) {
+        if (!drawer || !overlay) return;
+        drawer.hidden = true;
+        overlay.hidden = true;
+        body.classList.remove('sf-lock');
+    }
+
+    const menu = qs('[data-mobile-menu]');
+    const menuOverlay = qs('[data-mobile-menu-overlay]');
+    const cart = qs('[data-mini-cart]');
+    const cartOverlay = qs('[data-mini-cart-overlay]');
+
+    qsa('[data-theme-toggle]').forEach(button => {
+        button.addEventListener('click', () => {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            safeStorage.setItem('siteTheme', theme);
+            applyTheme();
+        });
+    });
+
+    qsa('[data-language-toggle]').forEach(button => {
+        button.addEventListener('click', () => {
+            language = language === 'en' ? 'ar' : 'en';
+            safeStorage.setItem('siteLanguage', language);
+            applyLanguage();
+        });
+    });
+
+    qsa('[data-mobile-menu-open]').forEach(b => b.addEventListener('click', () => openDrawer(menu, menuOverlay)));
+    qsa('[data-mobile-menu-close]').forEach(b => b.addEventListener('click', () => closeDrawer(menu, menuOverlay)));
+    menuOverlay?.addEventListener('click', () => closeDrawer(menu, menuOverlay));
+
+    qsa('[data-mini-cart-open]').forEach(b => b.addEventListener('click', () => openDrawer(cart, cartOverlay)));
+    qsa('[data-mini-cart-close]').forEach(b => b.addEventListener('click', () => closeDrawer(cart, cartOverlay)));
+    cartOverlay?.addEventListener('click', () => closeDrawer(cart, cartOverlay));
+
+    qs('[data-close-announcement]')?.addEventListener('click', e => e.currentTarget.closest('[data-announcement]')?.remove());
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            closeDrawer(menu, menuOverlay);
+            closeDrawer(cart, cartOverlay);
+        }
+    });
+
+    window.Storefront = {
+        get language() { return language; },
+        get theme() { return theme; },
+        openMiniCart() { openDrawer(cart, cartOverlay); },
+        closeMiniCart() { closeDrawer(cart, cartOverlay); },
+        setCartCount(count) {
+            qsa('[data-cart-count]').forEach(el => {
+                el.textContent = String(Math.max(0, Number(count) || 0));
+            });
+        }
+    };
+
+    // iOS does not render images inside native <option> elements.
+    // Prefix every currency option with its Unicode flag instead.
+    const currencyNames = { OMR: 'ر.ع', AED: 'د.إ', SAR: 'ر.س', QAR: 'ر.ق', KWD: 'د.ك', BHD: 'د.ب', USD: '$' };
+
+const currencyFlags = {
+        OMR: '🇴🇲', AED: '🇦🇪', SAR: '🇸🇦', QAR: '🇶🇦',
+        KWD: '🇰🇼', BHD: '🇧🇭', USD: '🇺🇸'
+    };
+
+    function decorateCurrencyOptions(scope = document) {
+        qsa('select option', scope).forEach(option => {
+            const source = `${option.value || ''} ${option.textContent || ''}`.toUpperCase();
+            const code = Object.keys(currencyFlags).find(item => source.includes(item));
+            if (!code) return;
+            option.textContent = `${currencyFlags[code]} ${currencyNames[code] || code}`;
+            option.label = `${currencyFlags[code]} ${currencyNames[code] || code}`;
+        });
+    }
+
+    decorateCurrencyOptions();
+    new MutationObserver(mutations => {
+        mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
+            if (node.nodeType === 1) decorateCurrencyOptions(node);
+        }));
+    }).observe(body, { childList: true, subtree: true });
+
+    applyTheme();
+    applyLanguage();
+})();
+
+(() => {
+    const style = document.createElement('style');
+    style.textContent = `.la-currency img, .la-currency__menu img, [data-current-currency-flag] {
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }`;
+    document.head.appendChild(style);
+})();
+========== SETTINGS ROUTE LIST ==========
+
+  GET|HEAD   admin/settings admin.settings.index › Admin\StoreSettingsController@ind…
+  PATCH      admin/settings admin.settings.update › Admin\StoreSettingsController@up…
+  POST       admin/settings/test-email admin.settings.test-email › routes/web.php:16…
+
+                                                                   Showing [3] routes
+

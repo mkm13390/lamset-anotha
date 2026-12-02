@@ -28,7 +28,10 @@ class InvoiceController extends Controller
                 abort(403);
             }
         } else {
-            $sessionOrderId = (int) $request->session()->get('order_id', 0);
+            $sessionOrderId = (int) $request->session()->get(
+                'last_order_id',
+                $request->session()->get('order_id', 0)
+            );
 
             if ($sessionOrderId !== (int) $order->id) {
                 abort(403);

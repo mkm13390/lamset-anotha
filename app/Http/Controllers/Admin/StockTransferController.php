@@ -8,6 +8,7 @@ use App\Models\ProductVariantStock;
 use App\Models\StockMovement;
 use App\Models\StockTransfer;
 use App\Models\Warehouse;
+use App\Services\InventoryStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -205,6 +206,9 @@ class StockTransferController extends Controller
                         . $from->name,
                     'user_id' => auth()->id(),
                 ]);
+
+                app(InventoryStockService::class)
+                    ->syncVariant($variantId);
             }
         });
 

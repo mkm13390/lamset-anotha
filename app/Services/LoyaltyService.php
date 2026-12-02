@@ -131,6 +131,18 @@ class LoyaltyService
                 'expires_at' => $expiresAt,
             ]);
 
+            // مزامنة الرصيد مع ملف الولاء الحديث المستخدم في لوحة الإدارة
+            // حتى لا يكون لدى العميل رصيدان مختلفان للنقاط.
+            $user = $order->user()->first();
+
+            if ($user) {
+                app(LoyaltyMarketingService::class)->awardPoints(
+                    $user,
+                    $points,
+                    $eligibleAmount
+                );
+            }
+
             return $points;
         });
     }

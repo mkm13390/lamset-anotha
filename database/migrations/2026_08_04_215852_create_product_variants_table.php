@@ -25,9 +25,12 @@ return new class extends Migration
 
             $table->decimal('price', 10, 3)->nullable();
 
+            $table->string('image')->nullable();
+
             $table->unsignedInteger('stock_quantity')->default(0);
 
             $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
 
             $table->timestamps();
 

@@ -13,6 +13,16 @@ a{text-decoration:none;color:inherit}
 .primary{background:var(--primary);color:#fff}
 .success-btn{background:#166534;color:#fff}
 .warning-btn{background:#92400e;color:#fff}
+.danger-btn{background:#b42318;color:#fff}
+.gateway-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.gateway-head .section-title{margin:0}
+.gateway-state{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700}
+.gateway-state::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.gateway-state.open{background:#dcfce7;color:#166534}
+.gateway-state.closed{background:#fee2e2;color:#b42318}
+.gateway-action{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.gateway-action button{width:100%;min-height:48px;font-size:15px}
+.gateway-action button:disabled{cursor:not-allowed;opacity:.55}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
 .grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -39,6 +49,25 @@ th{background:#fafbfc}.badge{display:inline-block;padding:5px 9px;border-radius:
 
 @if(session('success'))<div class="flash">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="errors">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+
+<div class="grid g2">
+@foreach(($integrationStatus ?? []) as $integration)
+<div class="card">
+<div class="gateway-head"><h2 class="section-title">{{ $integration['name'] }}</h2>
+<span class="gateway-state {{ $integration['enabled'] && $integration['configured'] ? 'open' : 'closed' }}">{{ $integration['enabled'] && $integration['configured'] ? 'مفتوحة وتعمل' : 'مغلقة' }}</span></div>
+@if(!$integration['configured'])<div class="muted" style="color:#92400e">المفاتيح غير مكتملة، لذلك لا يمكن استقبال دفعات جديدة.</div>@endif
+<div class="muted">الوضع: {{ $integration['mode'] }}</div>
+@if($integration['webhook_url'])<div class="field" style="margin-top:10px"><label>Webhook URL</label><input readonly value="{{ $integration['webhook_url'] }}"></div>@endif
+@if($integration['webhook_url'] && !($integration['webhook_configured'] ?? false))<div class="muted" style="color:#92400e">Webhook اختياري وغير مهيأ حاليًا؛ التحقق عند عودة العميل يعمل بالمفتاحين.</div>@endif
+@if(($integration['code'] ?? '') === 'thawani')
+<div class="gateway-action"><form method="post" action="{{ route('admin.payments.thawani.toggle') }}" data-confirm="{{ $integration['open'] ? 'هل تريد إغلاق بوابة ثواني؟ سيختفي الدفع الإلكتروني من المتجر ولن تُنشأ دفعات جديدة.' : 'هل تريد فتح بوابة ثواني وإتاحة الدفع الإلكتروني للعملاء؟' }}" onsubmit="return confirm(this.dataset.confirm);">@csrf @method('PATCH')
+<input type="hidden" name="enabled" value="{{ $integration['open'] ? 0 : 1 }}">
+<button type="submit" class="{{ $integration['open'] ? 'danger-btn' : 'success-btn' }}" @disabled(!$integration['open'] && !$integration['configured'])>{{ $integration['open'] ? 'إغلاق بوابة ثواني' : 'فتح بوابة ثواني' }}</button>
+</form></div>
+@endif
+</div>
+@endforeach
+</div>
 
 <div class="grid g2"><div class="card"><h2 class="section-title">إضافة طريقة/بوابة دفع</h2><form method="post" action="{{ route('admin.payments.gateways.store') }}">@csrf
 <div class="grid g2"><div class="field"><label>الاسم</label><input name="name_ar" required></div><div class="field"><label>الكود</label><input name="code" required></div>

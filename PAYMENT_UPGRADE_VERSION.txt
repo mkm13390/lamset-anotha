@@ -1,0 +1,5 @@
+Lamset Anotha Payment Upgrade
+Version: 1.0.1
+Date: 2026-09-08
+Gateway ready: Thawani eCommerce API (test/live; webhook optional)
+Gateway reserved: Bank Muscat (disabled until merchant integration kit is supplied)

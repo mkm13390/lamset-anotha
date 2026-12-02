@@ -449,15 +449,18 @@ class PosReturnService
                 3
             );
 
-            if ($cashPaid > 0) {
-                $cashRefund = min($refundAmount, $cashPaid);
-
-                $this->refundCash(
-                    $shift,
-                    $cashRefund,
-                    $reference
-                );
+            if ($cashPaid + 0.0005 < $refundAmount) {
+                throw ValidationException::withMessages([
+                    'refund_method' =>
+                        'الاسترداد التلقائي إلى البطاقة أو التحويل غير مفعّل. نفذ الاسترداد خارجيًا أولًا أو استخدم طريقة مدعومة.',
+                ]);
             }
+
+            $this->refundCash(
+                $shift,
+                $refundAmount,
+                $reference
+            );
 
             return;
         }
@@ -468,6 +471,19 @@ class PosReturnService
                 $refundAmount,
                 $reference
             );
+
+            return;
+        }
+
+        if (in_array($refundMethod, [
+            'card',
+            'bank_transfer',
+            'store_credit',
+        ], true)) {
+            throw ValidationException::withMessages([
+                'refund_method' =>
+                    'طريقة الاسترداد المحددة تحتاج معالجة فعلية خارج النظام قبل اعتماد المرتجع.',
+            ]);
         }
     }
 

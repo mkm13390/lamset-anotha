@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BackupRun;
+use App\Services\StoreBackupService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class BackupAdminController extends Controller
 {
+    public function __construct(private readonly StoreBackupService $backupService)
+    {
+    }
+
     public function index()
     {
         $backups = BackupRun::query()
@@ -25,20 +29,12 @@ class BackupAdminController extends Controller
             'backup_type' => ['required', 'in:database,files,full'],
         ]);
 
-        do {
-            $number = 'BKP-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(5));
-        } while (BackupRun::where('backup_number', $number)->exists());
-
-        BackupRun::create([
-            'backup_number' => $number,
-            'backup_type' => $validated['backup_type'],
-            'status' => 'queued',
-            'requested_by' => auth()->id(),
-        ]);
-
-        return back()->with(
-            'success',
-            'تم تسجيل طلب النسخة الاحتياطية. التنفيذ الفعلي سيربط ببيئة الاستضافة في مرحلة النشر.'
-        );
+        try {
+            $run = $this->backupService->create($validated['backup_type'], auth()->id());
+            return back()->with('success', 'تم إنشاء النسخة بنجاح: ' . $run->file_path);
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['backup' => 'تعذر إنشاء النسخة: ' . $e->getMessage()]);
+        }
     }
 }
