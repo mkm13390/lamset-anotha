@@ -295,6 +295,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/account/password', [AccountController::class, 'updatePassword'])
         ->name('account.password.update');
 
+    Route::delete('/account', [AccountController::class, 'destroy'])
+        ->name('account.destroy');
+
     /*
     |--------------------------------------------------------------------------
     | Customer Addresses

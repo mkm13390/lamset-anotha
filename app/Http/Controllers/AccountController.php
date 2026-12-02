@@ -2,9 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerAddress;
 use App\Models\LoyaltyAccount;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
+use App\Models\ProductReview;
+use App\Models\Wishlist;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -124,5 +131,46 @@ class AccountController extends Controller
             ->route('account.index')
             ->with('account_section', 'profile')
             ->with('success', 'تم تغيير كلمة المرور بنجاح.');
+    }
+
+    /**
+     * حذف الحساب بناءً على طلب العميل.
+     * تُحذف بياناته الشخصية (العناوين والمفضلة والتقييمات) وتُجهَّل بيانات الحساب،
+     * أما سجلات الطلبات والفواتير فتبقى للالتزام بالأنظمة المحاسبية والضريبية، دون ربطها ببيانات شخصية.
+     */
+    public function destroy(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'confirm_deletion' => ['accepted'],
+        ], [
+            'confirm_deletion.accepted' => 'يجب تأكيد أن الحذف نهائي قبل المتابعة.',
+        ]);
+
+        $user = $request->user();
+
+        // الموظفون والمديرون لا يحذفون حساباتهم من الواجهة العامة.
+        abort_unless($user->role === 'customer', 403);
+
+        DB::transaction(function () use ($user) {
+            CustomerAddress::where('user_id', $user->id)->delete();
+            Wishlist::where('user_id', $user->id)->delete();
+            ProductReview::where('user_id', $user->id)->delete();
+
+            $user->forceFill([
+                'name' => 'حساب محذوف',
+                'email' => 'deleted-'.$user->id.'@deleted.invalid',
+                'phone' => 'deleted-'.$user->id,
+                'password' => Hash::make(Str::random(64)),
+            ])->save();
+        });
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('home')
+            ->with('success', 'تم حذف حسابك وبياناتك الشخصية.');
     }
 }

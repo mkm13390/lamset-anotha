@@ -32,6 +32,7 @@
 <div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" value="{{ old('email') }}" required></div>
 <div class="field"><label>كلمة المرور</label><input name="password" type="password" required></div>
 <div class="field"><label>تأكيد كلمة المرور</label><input name="password_confirmation" type="password" required></div>
+<div class="row" style="margin-bottom:8px"><label><input type="checkbox" name="accept_guardian_or_adult" value="1" required> أؤكد أنني 18 سنة فأكثر، أو أن ولي أمري يعلم بتسجيلي ويوافق عليه</label></div>
 <div class="row" style="margin-bottom:12px"><label><input type="checkbox" name="accept_terms" value="1" required> أوافق على <a href="{{ route('terms') }}" target="_blank">شروط الاستخدام</a> و<a href="{{ route('privacy') }}" target="_blank">سياسة الخصوصية</a></label></div>
 <button class="sf-button sf-button--primary" type="submit">إنشاء الحساب</button>
 </form>
