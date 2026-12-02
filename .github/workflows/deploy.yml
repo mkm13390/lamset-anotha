@@ -84,7 +84,8 @@ jobs:
         run: |
           RSH="ssh -i ~/.ssh/id_deploy -p ${SSH_PORT:-65002}"
           # الكود: يُبقي .env ومجلد storage (الصور المرفوعة والجلسات) كما هي على السيرفر
-          rsync -az --delete -e "$RSH" \
+          # بدون --delete: لا يُحذف أي ملف موجود على السيرفر ولم يُرفع من المستودع، حمايةً من فقدان ملفات غير متتبعة
+          rsync -az -e "$RSH" \
             --exclude='.git/' --exclude='.github/' --exclude='node_modules/' \
             --exclude='.env' --exclude='.env.*' --exclude='/storage/' \
             --exclude='/public/' --exclude='lamset-anotha-core.zip' \
