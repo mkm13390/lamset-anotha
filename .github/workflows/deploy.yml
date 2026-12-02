@@ -106,7 +106,7 @@ jobs:
         run: |
           # ملفات النسخ الاحتياطية (.bak / .backup) العامة في مجلد الموقع فقط، ولا تُمسّ storage
           ssh -i ~/.ssh/id_deploy -p "${SSH_PORT:-65002}" "$SSH_USER@$SSH_HOST" \
-            "find '$PUBLIC_DIR' -path '$PUBLIC_DIR/storage' -prune -o -type f \( -name '*.bak*' -o -name '*.backup*' \) -print -delete"
+            "find '$PUBLIC_DIR' -type f \( -name '*.bak*' -o -name '*.backup*' \) -not -path '*/storage/*' -print -delete"
 
       - name: Post-deploy commands
         if: steps.check.outputs.ready == 'true'
