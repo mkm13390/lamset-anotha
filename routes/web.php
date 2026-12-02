@@ -410,6 +410,18 @@ Route::get('/returns', function () {
     );
 })->name('returns');
 
+Route::get('/privacy', function () {
+    return view('pages.legal', ['doc' => config('legal.documents.privacy')]);
+})->name('privacy');
+
+Route::get('/terms', function () {
+    return view('pages.legal', ['doc' => config('legal.documents.terms')]);
+})->name('terms');
+
+Route::get('/cookies', function () {
+    return view('pages.legal', ['doc' => config('legal.documents.cookies')]);
+})->name('cookies');
+
 /*
 |--------------------------------------------------------------------------
 | Order Success + Invoice

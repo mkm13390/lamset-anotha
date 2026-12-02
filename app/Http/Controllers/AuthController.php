@@ -55,6 +55,9 @@ class AuthController extends Controller
             'phone' => ['required', 'string', 'max:30', 'unique:users,phone'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
+            'accept_terms' => ['accepted'],
+        ], [
+            'accept_terms.accepted' => 'يجب الموافقة على الشروط وسياسة الخصوصية لإنشاء الحساب.',
         ]);
 
         $user = User::create([

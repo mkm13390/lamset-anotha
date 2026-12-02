@@ -32,6 +32,7 @@
 <div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" value="{{ old('email') }}" required></div>
 <div class="field"><label>كلمة المرور</label><input name="password" type="password" required></div>
 <div class="field"><label>تأكيد كلمة المرور</label><input name="password_confirmation" type="password" required></div>
+<div class="row" style="margin-bottom:12px"><label><input type="checkbox" name="accept_terms" value="1" required> أوافق على <a href="{{ route('terms') }}" target="_blank">شروط الاستخدام</a> و<a href="{{ route('privacy') }}" target="_blank">سياسة الخصوصية</a></label></div>
 <button class="sf-button sf-button--primary" type="submit">إنشاء الحساب</button>
 </form>
 </div></div></section>

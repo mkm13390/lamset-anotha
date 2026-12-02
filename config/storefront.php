@@ -10,9 +10,9 @@ return [
 
     'legal' => [
         // اكتب البيانات الرسمية هنا مرة واحدة، وستظهر في الموقع والفاتورة.
-        'business_name' => '',
-        'commercial_registration' => '',
-        'license_number' => '',
+        'business_name' => 'لمسة أنوثة',
+        'commercial_registration' => '1407619',
+        'license_number' => '3539685',
     ],
 
     'gift_cards' => [
