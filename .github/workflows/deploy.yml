@@ -2,7 +2,9 @@ name: Deploy to Hostinger (store.lamstanotha.com)
 
 # ينشر المتجر تلقائيًا عند كل دفع (push) إلى main، ويمكن تشغيله يدويًا من تبويب Actions.
 on:
-  # النشر التلقائي موقوف مؤقتًا حتى تتم مزامنة المستودع مع نسخة السيرفر
+  # النشر تلقائيًا عند كل دفع إلى main، ويمكن تشغيله يدويًا أيضًا
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       run_migrations:

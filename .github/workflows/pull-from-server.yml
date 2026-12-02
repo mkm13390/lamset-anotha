@@ -3,6 +3,8 @@ name: Pull code from Hostinger into GitHub
 # يسحب كود المتجر الحالي من السيرفر ويحفظه في فرع server-sync للمراجعة قبل دمجه في main.
 # يعمل عند الدفع إلى فرع ops/pull-from-server أو يدويًا من تبويب Actions.
 on:
+  schedule:
+    - cron: '17 * * * *'   # كل ساعة
   push:
     branches: [ops/pull-from-server]
   workflow_dispatch:
@@ -81,3 +83,16 @@ jobs:
           git push -f origin server-sync
           echo "::notice::Files changed vs main: $(git diff --name-only main server-sync | wc -l)"
           git diff --stat main server-sync | tail -1 | sed 's/^/::notice::/'
+
+      - name: Fast-forward main when the server has changes
+        run: |
+          # ندفع إلى main فقط إذا كان التغيير فوق آخر main بدون تعارض (fast-forward)
+          git fetch -q origin main
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+            echo "::notice::No server changes; main unchanged"
+          elif git merge-base --is-ancestor origin/main HEAD; then
+            git push origin HEAD:refs/heads/main
+            echo "::notice::main updated from the server"
+          else
+            echo "::warning::main moved during the sync; skipped, will retry next run"
+          fi
