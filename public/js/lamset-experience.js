@@ -6,7 +6,8 @@
 
     const themes = {
         oman:{name:'اليوم الوطني العُماني',bg:'#ffffff',surface:'#ffffff',surface2:'#f7f7f7',text:'#00843d',muted:'#2e9a63',border:'#00843d',primary:'#c8102e',primaryText:'#ffffff'},
-        dark:{name:'داكن',bg:'#080808',surface:'#101010',surface2:'#171717',text:'#f7f7f7',muted:'#aaa5a0',border:'#292929',primary:'#e3321f',primaryText:'#ffffff'},
+        dark:{name:'داكن',bg:'#000000',surface:'#0a0a0a',surface2:'#141414',text:'#ffffff',muted:'#a3a3a3',border:'#262626',primary:'#e3321f',primaryText:'#ffffff'},
+        light:{name:'فاتح',bg:'#f7f3ef',surface:'#ffffff',surface2:'#f1ebe5',text:'#1c1715',muted:'#746e69',border:'#ddd4cc',primary:'#d82b1b',primaryText:'#ffffff'},
         ramadan:{name:'رمضان',bg:'#0f1f1a',surface:'#16302a',surface2:'#1d3d35',text:'#f5efe0',muted:'#c9b98a',border:'#2e5a4d',primary:'#c9a24a',primaryText:'#0f1f1a'},
         official:{name:'الرسمي الأصلي',bg:'#f8f7f5',surface:'#ffffff',surface2:'#f1efeb',text:'#1f1f1f',muted:'#74706a',border:'#e6e1da',primary:'#171717',primaryText:'#ffffff'},
         rose:{name:'وردي بودري',bg:'#fff7f9',surface:'#ffffff',surface2:'#fcecef',text:'#472f36',muted:'#8b6d76',border:'#efd9df',primary:'#b95775',primaryText:'#ffffff'},
@@ -30,18 +31,19 @@
 
   // أولوية الاختيار: ما اختاره الزائر (داكن/فاتح/ثيم من القائمة)، ثم الثيم الافتراضي من لوحة الإدارة، ثم الداكن
   const storedTheme = localStorage.getItem('siteTheme');
-  const themeAliases = { light: 'official' };
+  const themeAliases = {};
   // الثيم المناسباتي الذي تضبطه الإدارة يسري على الجميع ولا يُلغيه اختيار الزائر المحفوظ
-  let theme = root.dataset.theme === 'oman' ? 'oman' : themes[storedTheme] ? storedTheme
-    : (themeAliases[storedTheme] || (themes[root.dataset.theme] ? root.dataset.theme : 'dark'));
+  // الإدارة تحسم الثيم: العماني والداكن والفاتح تُطبَّق كما ضبطتها، والزائر لا يغيّرها
+  let theme = ['oman','dark','light'].includes(root.dataset.theme) ? root.dataset.theme
+    : (themes[storedTheme] ? storedTheme : (themeAliases[storedTheme] || 'dark'));
   if (!themes[theme]) theme = 'dark';
 
     let currency = localStorage.getItem('siteCurrency') || window.StorefrontConfig?.currency || 'OMR';
     if (!currencies[currency]) currency = 'OMR';
 
     function applyTheme(id){
-        const t = themes[id] || themes.official;
-        theme = themes[id] ? id : 'official';
+        const t = themes[id] || themes.dark;
+        theme = themes[id] ? id : 'dark';
   if (theme !== 'ramadan') localStorage.setItem('siteTheme', theme); 
   root.dataset.theme = theme;
         const map = {

@@ -34,7 +34,7 @@ $activeStoreTheme = 'dark';
     @media(min-width:721px){.sf-whatsapp{right:24px!important;left:auto!important;bottom:24px!important}}
     @media(max-width:720px){.la-payment-trust__card{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:18px 14px}.la-payment-trust__brand{flex-direction:column;gap:8px}.la-payment-trust__cards{justify-content:center}.la-payment-trust__copy strong{font-size:15px}}
     /* Store chrome refresh matching the black/red home design — dark theme only. */
-html[data-theme="dark"] body{background:#070707}
+html[data-theme="dark"] body{background:#000}
 html[data-theme="dark"] .sf-announcement{background:linear-gradient(90deg,#8b0905,#df2e23,#8b0905);color:#fff}
 html[data-theme="dark"] .sf-header{background:rgba(5,5,5,.94)!important;border-bottom-color:#261312!important;backdrop-filter:blur(14px)}
 html[data-theme="dark"] .la-main-nav a{position:relative}
@@ -480,10 +480,10 @@ window.StorefrontConfig = {
 };
 </script>
 @include('partials.omr-assets')
-<script src="{{ asset('js/storefront.js') }}?v=20261202-theme-1"></script>
+<script src="{{ asset('js/storefront.js') }}?v=20261203-theme-2"></script>
 @include('partials.cookie-banner')
 @stack('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20261202-theme-1"></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261203-theme-2"></script>
 <script>
 @if(file_exists(public_path('service-worker.js')))
 if ("serviceWorker" in navigator) {
