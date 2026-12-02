@@ -482,9 +482,9 @@ window.StorefrontConfig = {
 };
 </script>
 @include('partials.omr-assets')
-<script src="{{ asset('js/storefront.js') }}?v=20261117-oman-theme-fix"></script>
+<script src="{{ asset('js/storefront.js') }}?v=20261202-theme-1"></script>
 @stack('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20260930-2"></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261202-theme-1"></script>
 <script>
 @if(file_exists(public_path('service-worker.js')))
 if ("serviceWorker" in navigator) {
