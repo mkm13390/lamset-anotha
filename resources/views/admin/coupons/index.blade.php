@@ -272,7 +272,7 @@
         <nav class="nav">
             <a href="{{ url('/admin') }}">⌂ لوحة التحكم</a>
             <a href="{{ url('/admin/orders') }}">▤ الطلبات</a>
-            <a href="{{ url('/admin/products/import') }}">⇧ المنتجات</a>
+            <a href="{{ url('/admin/products/manage') }}">✎ المنتجات</a>
             <a class="active" href="{{ route('admin.coupons.index') }}">٪ الكوبونات</a>
             <a href="{{ url('/admin/pos') }}">▰ نقطة البيع</a>
             <a href="{{ route('admin.customers.index') }}">♙ العملاء</a>

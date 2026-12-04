@@ -53,16 +53,34 @@
         <h3 style="margin-bottom:12px">الأصناف</h3>
         <div style="overflow:auto">
             <table>
-                <thead><tr><th>الصنف</th><th>SKU</th><th>المطلوب</th><th>المستلم</th><th>التكلفة</th><th>الإجمالي</th></tr></thead>
+                <thead><tr><th>الصنف</th><th>اللون</th><th>المقاس</th><th>SKU</th><th>المطلوب</th><th>المستلم</th><th>المتبقي</th><th>التكلفة</th><th>الإجمالي</th></tr></thead>
                 <tbody>
                 @foreach($purchase->items as $item)
+                    @php($remaining = (int)$item->quantity_ordered - (int)$item->quantity_received)
                     <tr>
-                        <td>{{ $item->product_name_ar }}</td>
-                        <td>{{ $item->sku ?: '—' }}</td>
+                        <td><strong>{{ $item->product_name_ar }}</strong>@if($item->product_name_en)<br><small style="color:var(--muted)">{{ $item->product_name_en }}</small>@endif</td>
+                        <td>
+                            @if($item->color_name_ar)
+                                <span style="display:inline-flex;align-items:center;gap:4px">
+                                    🎨 {{ $item->color_name_ar }}
+                                </span>
+                            @else
+                                —
+                            @endif
+                        </td>
+                        <td>
+                            @if($item->size)
+                                <span style="background:#f3f4f6;padding:2px 8px;border-radius:6px;font-size:11px">{{ $item->size }}</span>
+                            @else
+                                —
+                            @endif
+                        </td>
+                        <td><code style="font-size:11px">{{ $item->sku ?: '—' }}</code></td>
                         <td>{{ $item->quantity_ordered }}</td>
-                        <td>{{ $item->quantity_received }}</td>
+                        <td style="color:{{ $item->quantity_received > 0 ? '#087443' : 'inherit' }}">{{ $item->quantity_received }}</td>
+                        <td style="font-weight:700;color:{{ $remaining > 0 ? '#b45309' : '#087443' }}">{{ $remaining }}</td>
                         <td>{{ number_format((float)$item->unit_cost,3) }}</td>
-                        <td>{{ number_format((float)$item->line_total,3) }}</td>
+                        <td><strong>{{ number_format((float)$item->line_total,3) }}</strong></td>
                     </tr>
                 @endforeach
                 </tbody>

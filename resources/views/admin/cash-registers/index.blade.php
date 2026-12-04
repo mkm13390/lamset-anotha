@@ -287,7 +287,7 @@
         <nav class="nav">
             <a href="{{ url('/admin') }}">⌂ لوحة التحكم</a>
             <a href="{{ url('/admin/orders') }}">▤ الطلبات</a>
-            <a href="{{ url('/admin/products/import') }}">⇧ المنتجات</a>
+            <a href="{{ url('/admin/products/manage') }}">✎ المنتجات</a>
             <a href="{{ url('/admin/coupons') }}">٪ الكوبونات</a>
             <a href="{{ url('/admin/pos') }}">▰ نقطة البيع</a>
             <a class="active" href="{{ route('admin.cash-registers.index') }}">▣ الخزائن</a>

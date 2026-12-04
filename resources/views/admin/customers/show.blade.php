@@ -502,7 +502,7 @@
                 <span data-t="customers">العملاء</span>
             </a>
 
-            <a href="{{ url('/admin/products/import') }}">
+            <a href="{{ url('/admin/products/manage') }}">
                 ⇧
                 <span data-t="products">المنتجات</span>
             </a>

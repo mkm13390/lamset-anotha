@@ -104,6 +104,8 @@ class PurchaseOrderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $receiveImmediately = (bool) $request->boolean('receive_immediately');
+
         $validated = $request->validate([
             'supplier_id' => [
                 'required',
@@ -323,17 +325,73 @@ class PurchaseOrderController extends Controller
                 'description' => 'إضافة أمر شراء إلى حساب المورد',
             ]);
 
+            // ══ استلام فوري: أضف الكميات للمخزون مباشرة ══
+            if ($receiveImmediately) {
+                $this->receiveAllItems($purchase);
+            }
+
             return $purchase;
         });
 
+        $successMsg = 'تم إنشاء أمر الشراء رقم ' . $purchase->purchase_number . '.';
+        if ($receiveImmediately) {
+            $successMsg .= ' ✅ تم تحديث المخزون فوراً.';
+        }
+
         return redirect()
             ->route('admin.purchases.show', $purchase)
-            ->with(
-                'success',
-                'تم إنشاء أمر الشراء رقم '
-                . $purchase->purchase_number
-                . '.'
-            );
+            ->with('success', $successMsg);
+    }
+
+    /**
+     * استلام فوري: نفس منطق receive() لكن لجميع أصناف الأمر دفعة واحدة.
+     * يُستدعى داخل transaction موجود.
+     */
+    private function receiveAllItems(PurchaseOrder $purchase): void
+    {
+        $purchase->load('items');
+
+        foreach ($purchase->items as $item) {
+            $receiveQty = (int) $item->quantity_ordered;
+
+            if ($receiveQty < 1 || ! $item->product_variant_id) {
+                continue;
+            }
+
+            $variant = ProductVariant::query()
+                ->lockForUpdate()
+                ->findOrFail($item->product_variant_id);
+
+            $inventory    = app(InventoryStockService::class);
+            $warehouse    = $inventory->defaultWarehouseForUpdate();
+            $warehouseStk = $inventory->stockForUpdate($warehouse->id, $variant->id);
+
+            $stockBefore = (int) $warehouseStk->quantity;
+            $stockAfter  = $stockBefore + $receiveQty;
+
+            $warehouseStk->update(['quantity' => $stockAfter]);
+            $inventory->syncVariant($variant->id);
+
+            $item->update(['quantity_received' => $receiveQty]);
+
+            StockMovement::create([
+                'product_variant_id' => $variant->id,
+                'type'               => 'stock_in',
+                'quantity'           => $receiveQty,
+                'quantity_before'    => $stockBefore,
+                'quantity_after'     => $stockAfter,
+                'unit_cost'          => $item->unit_cost,
+                'reference'          => $purchase->purchase_number,
+                'notes'              => 'استلام فوري من أمر الشراء ' . $purchase->purchase_number,
+                'user_id'            => auth()->id(),
+            ]);
+        }
+
+        // تحديث حالة الأمر إلى "مستلم"
+        $purchase->update([
+            'status'        => 'received',
+            'received_date' => now()->toDateString(),
+        ]);
     }
 
     public function updateStatus(

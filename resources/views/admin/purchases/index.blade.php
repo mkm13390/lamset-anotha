@@ -57,11 +57,23 @@
         <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('images/logo.jpeg') }}" alt="لمسة أنوثة"></a>
         <nav class="nav">
             <a href="{{ route('admin.dashboard') }}">⌂ لوحة التحكم</a>
+
+            <div style="padding:7px 10px 3px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المبيعات</div>
             <a href="{{ route('admin.orders.index') }}">▤ الطلبات</a>
-            <a href="{{ route('admin.inventory.index') }}">▦ المخزون</a>
-            <a href="{{ route('admin.suppliers.index') }}">♧ الموردون</a>
-            <a class="active" href="{{ route('admin.purchases.index') }}">🧾 المشتريات</a>
             <a href="{{ route('admin.pos.index') }}">▰ نقطة البيع</a>
+
+            <div style="padding:7px 10px 3px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المشتريات</div>
+            <a class="active" href="{{ route('admin.purchases.index') }}">🧾 أوامر الشراء</a>
+            <a href="{{ route('admin.suppliers.index') }}">♧ الموردون</a>
+
+            <div style="padding:7px 10px 3px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المخزون</div>
+            <a href="{{ route('admin.inventory.index') }}">▦ المخزون</a>
+            <a href="{{ route('admin.inventory.stock.management') }}">▣ إدارة المخزون</a>
+            <a href="{{ route('admin.inventory.alerts.index') }}">🔔 التنبيهات</a>
+
+            <div style="padding:7px 10px 3px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المنتجات</div>
+            <a href="{{ url('/admin/products/manage') }}">✎ تعديل المنتجات</a>
+            <a href="{{ route('admin.products.create') }}">＋ إضافة منتج</a>
         </nav>
     </aside>
     <main class="main">
@@ -161,6 +173,17 @@
                     </div>
 
                     <br>
+
+                    {{-- ═══ استلام فوري ═══ --}}
+                    <div style="margin:16px 0;padding:14px 16px;border-radius:10px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;gap:12px">
+                        <input type="checkbox" name="receive_immediately" id="receiveNow" value="1" checked
+                               style="width:20px;height:20px;accent-color:#16a34a;cursor:pointer">
+                        <label for="receiveNow" style="cursor:pointer">
+                            <strong style="color:#16a34a;font-size:14px">✅ استلام فوري — أضف الكميات للمخزون مباشرة</strong>
+                            <small style="display:block;color:#15803d;margin-top:3px">عند التفعيل: يُحفظ أمر الشراء ويُضاف المخزون في خطوة واحدة. ألغِ التحديد إذا لم تستلم البضاعة بعد.</small>
+                        </label>
+                    </div>
+
                     <button class="btn-primary" type="submit">حفظ أمر الشراء</button>
                 </form>
             </section>

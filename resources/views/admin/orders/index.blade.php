@@ -314,6 +314,26 @@
             font-size:12px
         }
         .item-line small{color:var(--muted)}
+        /* ── product cards in modal ── */
+        .prod-card{
+            display:grid;grid-template-columns:52px 1fr auto;
+            gap:10px;align-items:center;
+            padding:10px 0;border-bottom:1px solid var(--border)
+        }
+        .prod-img{
+            width:52px;height:58px;border-radius:8px;overflow:hidden;
+            background:var(--border);display:grid;place-items:center;
+            font-size:22px;flex:none
+        }
+        .prod-img img{width:100%;height:100%;object-fit:cover}
+        .prod-info b{display:block;font-size:13px}
+        .prod-info small{color:var(--muted);font-size:11px;line-height:1.6}
+        .prod-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+        .prod-tag{font-size:10px;padding:2px 7px;border-radius:12px;
+            background:var(--border);color:var(--muted)}
+        .prod-price{text-align:end;white-space:nowrap}
+        .prod-price b{display:block;font-size:13px}
+        .prod-price small{color:var(--muted);font-size:11px}
         @media(max-width:1050px){
             .stats{grid-template-columns:repeat(3,1fr)}
         }
@@ -344,13 +364,27 @@
             <img src="{{ asset('images/logo.jpeg') }}" alt="لمسة أنوثة">
         </a>
 
-        <nav class="nav">
+        <nav class="nav" style="font-size:12px">
             <a href="{{ url('/admin') }}">⌂ <span data-t="dashboard">لوحة التحكم</span></a>
-            <a class="active" href="{{ route('admin.orders.index') }}">▤ <span data-t="orders">الطلبات</span></a>
-            <a href="{{ url('/admin/products/import') }}">⇧ <span data-t="products">المنتجات</span></a>
-            <a href="{{ url('/admin/pos') }}">▰ <span data-t="pos">نقطة البيع</span></a>
+
+            <div style="padding:9px 10px 4px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المبيعات</div>
+            <a class="active" href="{{ route('admin.orders.index') }}">📋 <span data-t="orders">الطلبات</span></a>
+            <a href="{{ url('/admin/pos') }}">🖥 <span data-t="pos">نقطة البيع</span></a>
+            <a href="{{ route('admin.returns.index') }}">↩ المرتجعات</a>
+            <a href="{{ route('admin.reports.index') }}">▥ <span data-t="reports">التقارير</span></a>
+
+            <div style="padding:9px 10px 4px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المشتريات</div>
+            <a href="{{ route('admin.purchases.index') }}">🧾 أوامر الشراء</a>
+            <a href="{{ route('admin.suppliers.index') }}">🏭 الموردون</a>
+
+            <div style="padding:9px 10px 4px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">المخزون</div>
+            <a href="{{ route('admin.inventory.index') }}">▦ المخزون</a>
+            <a href="{{ route('admin.inventory.alerts.index') }}">🔔 التنبيهات</a>
+
+            <div style="padding:9px 10px 4px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px">أخرى</div>
+            <a href="{{ url('/admin/products/manage') }}">✎ المنتجات</a>
             <a href="{{ url('/admin/customers') }}">♙ <span data-t="customers">العملاء</span></a>
-            <a href="{{ url('/admin/finance') }}">▥ <span data-t="reports">التقارير</span></a>
+            <a href="{{ url('/admin/settings') }}">⚙ الإعدادات</a>
         </nav>
     </aside>
 
@@ -519,6 +553,20 @@
                                 <td>
                                     <div class="actions">
 
+                                        @php
+                                            $orderItemsJson = json_encode($order->items->map(function($i){
+                                                return [
+                                                    'name'  => $i->product_name_ar ?? $i->product_name_en ?? 'منتج',
+                                                    'sku'   => $i->sku ?? '',
+                                                    'color' => $i->color_name_ar ?? $i->color_name_en ?? '',
+                                                    'size'  => $i->size ?? '',
+                                                    'qty'   => $i->quantity,
+                                                    'price' => number_format((float)$i->unit_price, 3),
+                                                    'total' => number_format((float)$i->line_total, 3),
+                                                    'img'   => $i->image ? (str_starts_with($i->image,'http') ? $i->image : asset('storage/'.ltrim($i->image,'/'))) : '',
+                                                ];
+                                            })->values(), JSON_UNESCAPED_UNICODE);
+                                        @endphp
                                         <button
                                             class="icon-btn view"
                                             type="button"
@@ -528,11 +576,17 @@
                                             data-name="{{ $name }}"
                                             data-phone="{{ $phone }}"
                                             data-total="{{ number_format((float)($order->total ?? 0),3) }}"
+                                            data-subtotal="{{ number_format((float)($order->subtotal ?? 0),3) }}"
+                                            data-shipping="{{ number_format((float)($order->shipping_fee ?? 0),3) }}"
+                                            data-discount="{{ number_format((float)($order->discount_amount ?? 0),3) }}"
+                                            data-coupon="{{ $order->coupon_code ?? '' }}"
+                                            data-notes="{{ $order->notes ?? '' }}"
                                             data-status="{{ $status }}"
                                             data-payment="{{ $order->payment_method ?? '—' }}"
                                             data-governorate="{{ $order->governorate ?? '—' }}"
                                             data-wilayat="{{ $order->wilayat ?? '—' }}"
                                             data-address="{{ $order->address ?? '—' }}"
+                                            data-items="{{ htmlspecialchars($orderItemsJson, ENT_QUOTES, 'UTF-8') }}"
                                         >
                                             👁
                                         </button>
@@ -635,6 +689,30 @@
             <div class="detail" style="grid-column:1/-1">
                 <small>العنوان</small>
                 <b id="modalAddress"></b>
+            </div>
+        </div>
+
+        {{-- ═══ قائمة المنتجات ═══ --}}
+        <div id="modalItems" style="margin:16px 0 4px;border-top:1px solid var(--border)">
+            <h3 style="font-size:13px;margin:14px 0 10px;color:var(--muted)">الأصناف المطلوبة</h3>
+            <div id="modalItemsList"></div>
+
+            <div id="modalSummary" style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;padding:4px 0;color:var(--muted)">
+                    <span>المجموع قبل الخصم</span><span id="ms-sub"></span>
+                </div>
+                <div id="ms-disc-row" style="display:flex;justify-content:space-between;padding:4px 0;color:#e21b23">
+                    <span>الخصم <span id="ms-coupon" style="font-size:10px"></span></span><span id="ms-disc"></span>
+                </div>
+                <div id="ms-ship-row" style="display:flex;justify-content:space-between;padding:4px 0;color:var(--muted)">
+                    <span>الشحن</span><span id="ms-ship"></span>
+                </div>
+                <div id="ms-notes-row" style="padding:6px 0;color:var(--muted)">
+                    <span style="font-size:10px">ملاحظة: </span><span id="ms-notes" style="font-size:12px"></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;font-weight:700">
+                    <span>الإجمالي</span><span id="ms-total"></span>
+                </div>
             </div>
         </div>
 
@@ -785,6 +863,10 @@ q('#search').oninput=filter;
 q('#status').onchange=filter;
 q('#date').onchange=filter;
 
+function escH(s){
+    return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 qa('.view').forEach(b=>{
     b.onclick=()=>{
         q('#modalId').textContent='#'+b.dataset.number;
@@ -802,6 +884,51 @@ qa('.view').forEach(b=>{
             '{{ url('/admin/orders') }}/'
             +b.dataset.id+
             '/status';
+
+        /* ── render order items ── */
+        let items=[];
+        try{items=JSON.parse(b.dataset.items||'[]')}catch(e){}
+        const list=q('#modalItemsList');
+        list.innerHTML='';
+        items.forEach(it=>{
+            const tags=[
+                it.color?`<span class="prod-tag">🎨 ${escH(it.color)}</span>`:'',
+                it.size?`<span class="prod-tag">📐 ${escH(it.size)}</span>`:'',
+                it.sku?`<span class="prod-tag">SKU: ${escH(it.sku)}</span>`:'',
+            ].filter(Boolean).join('');
+            list.insertAdjacentHTML('beforeend',`
+            <div class="prod-card">
+                <div class="prod-img">
+                    ${it.img?`<img src="${escH(it.img)}" alt="" loading="lazy">`:'📦'}
+                </div>
+                <div class="prod-info">
+                    <b>${escH(it.name)}</b>
+                    <small>الكمية: ${it.qty}</small>
+                    ${tags?`<div class="prod-tags">${tags}</div>`:''}
+                </div>
+                <div class="prod-price">
+                    <b>${escH(it.total)} ر.ع</b>
+                    <small>${escH(it.price)} × ${it.qty}</small>
+                </div>
+            </div>`);
+        });
+
+        /* ── summary ── */
+        const sub=parseFloat(b.dataset.subtotal)||0;
+        const disc=parseFloat(b.dataset.discount)||0;
+        const ship=parseFloat(b.dataset.shipping)||0;
+        const coupon=b.dataset.coupon||'';
+        const notes=b.dataset.notes||'';
+
+        q('#ms-sub').textContent=sub.toFixed(3)+' ر.ع';
+        q('#ms-disc-row').style.display=disc>0?'':'none';
+        q('#ms-disc').textContent='−'+disc.toFixed(3)+' ر.ع';
+        q('#ms-coupon').textContent=coupon?`(${coupon})`:'';
+        q('#ms-ship-row').style.display=ship>0?'':'none';
+        q('#ms-ship').textContent=ship.toFixed(3)+' ر.ع';
+        q('#ms-notes-row').style.display=notes?'':'none';
+        q('#ms-notes').textContent=notes;
+        q('#ms-total').textContent=b.dataset.total+' ر.ع';
 
         q('#modal').classList.add('open');
     };

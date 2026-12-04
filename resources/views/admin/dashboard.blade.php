@@ -134,79 +134,197 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
     </a>
 
     <nav class="nav">
+
+        {{-- ══ الرئيسية ══ --}}
         <div class="nav-group">
-            <div class="nav-title" data-t="main">الرئيسية</div>
+            <div class="nav-title">الرئيسية</div>
             <a class="active" href="{{ route('admin.dashboard') }}">
-                <span class="nav-icon">⌂</span><span data-t="dashboard">لوحة التحكم</span>
+                <span class="nav-icon">⌂</span><span>لوحة التحكم</span>
             </a>
         </div>
 
+        {{-- ══ المبيعات ══ --}}
         <div class="nav-group">
-            <div class="nav-title" data-t="store">إدارة المتجر</div>
-            <a href="{{ route('admin.inventory.index') }}"><span class="nav-icon">▦</span><span data-t="inventory">المنتجات والمخزون</span></a>
-            <a href="{{ route('admin.inventory.stock.management') }}"><span class="nav-icon">▣</span><span>إدارة المخزون المتقدم</span></a>
-<a href="{{ route('admin.inventory.warehouses.index') }}"><span class="nav-icon">▤</span><span data-t="warehouses">المخازن / المستودعات</span></a>
-<a href="{{ route('admin.inventory.transfers.index') }}"><span class="nav-icon">⇄</span><span data-t="stockTransfers">التحويل بين المخازن</span></a>
-<a href="{{ route('admin.inventory.counts.index') }}"><span class="nav-icon">✓</span><span>الجرد</span></a>
-<a href="{{ route('admin.inventory.damaged.index') }}"><span class="nav-icon">⚠</span><span data-t="writeOff">إتلاف وإهلاك المخزون</span></a>
-<a href="{{ route('admin.inventory.samples.index') }}"><span class="nav-icon">◇</span><span>العينات</span></a>
-<a href="{{ route('admin.inventory.alerts.index') }}"><span class="nav-icon">!</span><span>تنبيهات إعادة الطلب</span></a>
-                    @php($pendingReservationsCount = \App\Models\ProductReservation::where('status', 'pending_approval')->count())
-<a href="{{ route('admin.product-reservations.index') }}" style="display:flex;align-items:center;gap:8px;">
-<span class="nav-icon">▣</span>
-<span data-t="reservations">حجوزات المنتجات</span>
-@if($pendingReservationsCount > 0)
-<span style="background:#e53935;color:#fff;border-radius:20px;min-width:21px;height:21px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;">{{ $pendingReservationsCount }}</span>
-@endif
-</a>
-<a href="{{ route('admin.products.create') }}"><span class="nav-icon">＋</span><span data-t="manualAdd">إضافة منتج يدويًا</span></a>
-<a href="{{ route('admin.products.manage') }}"><span class="nav-icon">✎</span><span>تعديل المنتجات</span></a>
-            <a href="{{ route('admin.product-badges.index') }}"><span class="nav-icon">◆</span><span data-t="productBadges">وسوم المنتجات</span></a>
-            <a href="{{ route('admin.products.import.form') }}"><span class="nav-icon">⇧</span><span data-t="import">استيراد المنتجات</span></a>
-            <a href="{{ route('admin.orders.index') }}"><span class="nav-icon">▤</span><span data-t="orders">الطلبات</span><span class="badge">{{ $pendingOrders ?? 0 }}</span></a>
-            <a href="{{ route('admin.customers.index') }}"><span class="nav-icon">♙</span><span data-t="customers">العملاء</span></a>
+            <div class="nav-title">المبيعات</div>
+            <a href="{{ route('admin.orders.index') }}">
+                <span class="nav-icon">📋</span><span>الطلبات</span>
+                @if(($pendingOrders ?? 0) > 0)<span class="badge">{{ $pendingOrders }}</span>@endif
+            </a>
+            <a class="important" href="{{ route('admin.pos.index') }}">
+                <span class="nav-icon">🖥</span><span>نقطة البيع POS</span>
+            </a>
+            <a href="{{ route('admin.pos.shifts.index') }}">
+                <span class="nav-icon">◷</span><span>ورديات الكاشير</span>
+            </a>
+            <a href="{{ route('admin.returns.index') }}">
+                <span class="nav-icon">↩</span><span>المرتجعات</span>
+            </a>
+            <a href="{{ route('admin.reports.index') }}">
+                <span class="nav-icon">▥</span><span>تقارير المبيعات</span>
+            </a>
+            <a href="{{ route('admin.sales.summary') }}">
+                <span class="nav-icon">◉</span><span>ملخص الحساب</span>
+            </a>
         </div>
 
+        {{-- ══ المشتريات ══ --}}
         <div class="nav-group">
-            <div class="nav-title" data-t="sales">المبيعات</div>
-            <a href="{{ route('admin.reports.index') }}"><span class="nav-icon">▥</span><span data-t="salesList">المبيعات</span></a>
-            <a href="{{ route('admin.sales.summary') }}"><span class="nav-icon">◉</span><span data-t="accountSummary">ملخص الحساب</span></a>
-            <a class="important" href="{{ route('admin.pos.index') }}"><span class="nav-icon">▰</span><span data-t="pos">نقطة البيع POS</span></a>
-            <a href="{{ route('admin.pos.shifts.index') }}"><span class="nav-icon">◷</span><span data-t="shifts">ورديات الكاشير</span></a>
+            <div class="nav-title">المشتريات</div>
+            <a href="{{ route('admin.purchases.index') }}">
+                <span class="nav-icon">🧾</span><span>أوامر الشراء</span>
+            </a>
+            <a href="{{ route('admin.suppliers.index') }}">
+                <span class="nav-icon">🏭</span><span>الموردون</span>
+            </a>
+        </div>
+
+        {{-- ══ المخزون ══ --}}
+        <div class="nav-group">
+            <div class="nav-title">المخزون</div>
+            <a href="{{ route('admin.inventory.index') }}">
+                <span class="nav-icon">▦</span><span>نظرة عامة على المخزون</span>
+            </a>
+            <a href="{{ route('admin.inventory.stock.management') }}">
+                <span class="nav-icon">▣</span><span>إدارة المخزون</span>
+            </a>
+            <a href="{{ route('admin.inventory.warehouses.index') }}">
+                <span class="nav-icon">🏬</span><span>المخازن / المستودعات</span>
+            </a>
+            <a href="{{ route('admin.inventory.transfers.index') }}">
+                <span class="nav-icon">⇄</span><span>التحويل بين المخازن</span>
+            </a>
+            <a href="{{ route('admin.inventory.counts.index') }}">
+                <span class="nav-icon">✓</span><span>الجرد</span>
+            </a>
+            <a href="{{ route('admin.inventory.alerts.index') }}">
+                <span class="nav-icon">🔔</span><span>تنبيهات إعادة الطلب</span>
+            </a>
+            <a href="{{ route('admin.inventory.damaged.index') }}">
+                <span class="nav-icon">⚠</span><span>الإتلاف والإهلاك</span>
+            </a>
+            <a href="{{ route('admin.inventory.samples.index') }}">
+                <span class="nav-icon">◇</span><span>العينات</span>
+            </a>
+            @if(app()->routesAreCached() || \Illuminate\Support\Facades\Route::has('admin.inventory.supplier-returns.index'))
+            <a href="{{ route('admin.inventory.supplier-returns.index') }}">
+                <span class="nav-icon">↪</span><span>مرتجعات للمورد</span>
+            </a>
+            @endif
+        </div>
+
+        {{-- ══ المنتجات ══ --}}
+        <div class="nav-group">
+            <div class="nav-title">المنتجات</div>
+            <a href="{{ route('admin.products.create') }}">
+                <span class="nav-icon">＋</span><span>إضافة منتج</span>
+            </a>
+            <a href="{{ route('admin.products.manage') }}">
+                <span class="nav-icon">✎</span><span>تعديل المنتجات</span>
+            </a>
+            <a href="{{ route('admin.products.import.form') }}">
+                <span class="nav-icon">⇧</span><span>استيراد المنتجات</span>
+            </a>
+            <a href="{{ route('admin.product-badges.index') }}">
+                <span class="nav-icon">◆</span><span>وسوم المنتجات</span>
+            </a>
+            <a href="{{ route('admin.products.discounts.index') }}">
+                <span class="nav-icon">٪</span><span>التخفيضات</span>
+            </a>
+            @php($pendingReservationsCount = \App\Models\ProductReservation::where('status', 'pending_approval')->count())
+            <a href="{{ route('admin.product-reservations.index') }}">
+                <span class="nav-icon">🔖</span><span>حجوزات المنتجات</span>
+                @if($pendingReservationsCount > 0)
+                    <span class="badge">{{ $pendingReservationsCount }}</span>
+                @endif
+            </a>
+        </div>
+
+        {{-- ══ العملاء ══ --}}
+        <div class="nav-group">
+            <div class="nav-title">العملاء</div>
+            <a href="{{ route('admin.customers.index') }}">
+                <span class="nav-icon">♙</span><span>العملاء</span>
+            </a>
         </div>
 
         @if($isAdmin)
+        {{-- ══ التسويق ══ --}}
         <div class="nav-group">
-            <div class="nav-title" data-t="marketingGroup">التسويق والعملاء</div>
-            <a href="{{ route('admin.marketing.index') }}"><span class="nav-icon">✦</span><span data-t="marketing">التسويق</span></a>
-            <a href="{{ route('admin.coupons.index') }}"><span class="nav-icon">%</span><span data-t="coupons">الكوبونات</span></a>
-            <a href="{{ route('admin.products.discounts.index') }}"><span class="nav-icon">٪</span><span>التخفيضات</span></a>
-            <a href="{{ route('admin.marketing.loyalty.index') }}"><span class="nav-icon">★</span><span data-t="points">نقاط لمسة</span></a>
-            <a href="{{ route('admin.marketing.gift-cards.index') }}"><span class="nav-icon">◇</span><span data-t="giftCards">بطاقات الهدايا</span></a>
-            <a href="{{ route('admin.marketing.bundles.index') }}"><span class="nav-icon">⊞</span><span data-t="bundles">الباقات</span></a>
+            <div class="nav-title">التسويق</div>
+            <a href="{{ route('admin.marketing.index') }}">
+                <span class="nav-icon">✦</span><span>حملات التسويق</span>
+            </a>
+            <a href="{{ route('admin.coupons.index') }}">
+                <span class="nav-icon">%</span><span>الكوبونات</span>
+            </a>
+            <a href="{{ route('admin.marketing.loyalty.index') }}">
+                <span class="nav-icon">★</span><span>نقاط لمسة</span>
+            </a>
+            <a href="{{ route('admin.marketing.gift-cards.index') }}">
+                <span class="nav-icon">🎁</span><span>بطاقات الهدايا</span>
+            </a>
+            <a href="{{ route('admin.marketing.bundles.index') }}">
+                <span class="nav-icon">⊞</span><span>الباقات</span>
+            </a>
         </div>
 
+        {{-- ══ الحسابات والمالية ══ --}}
         <div class="nav-group">
-            <div class="nav-title" data-t="accountsGroup">الحسابات والمالية</div>
-            <a href="{{ route('admin.finance.index') }}"><span class="nav-icon">◉</span><span data-t="accounts">الحسابات والمالية</span></a>
-<a href="{{ route('admin.finance.transfers.index') }}"><span class="icon">⇄</span><span>تحويل بين الحسابات</span></a>
-
-            <a href="{{ route('admin.cash-registers.index') }}"><span class="nav-icon">▣</span><span data-t="cashRegisters">الخزائن</span></a>
-            <a href="{{ route('admin.expenses.index') }}"><span class="nav-icon">−</span><span data-t="expenses">المصروفات</span></a>
-            <a href="{{ route('admin.finance.employees.index') }}"><span class="nav-icon">♟</span><span data-t="employees">الموظفون</span></a>
-            <a href="{{ route('admin.finance.payroll.index') }}"><span class="nav-icon">≡</span><span data-t="payroll">مسير الرواتب</span></a>
+            <div class="nav-title">الحسابات والمالية</div>
+            <a href="{{ route('admin.finance.index') }}">
+                <span class="nav-icon">◉</span><span>الحسابات والمالية</span>
+            </a>
+            <a href="{{ route('admin.finance.transfers.index') }}">
+                <span class="nav-icon">⇄</span><span>تحويل بين الحسابات</span>
+            </a>
+            <a href="{{ route('admin.cash-registers.index') }}">
+                <span class="nav-icon">▣</span><span>الخزائن</span>
+            </a>
+            <a href="{{ route('admin.expenses.index') }}">
+                <span class="nav-icon">−</span><span>المصروفات</span>
+            </a>
+            <a href="{{ route('admin.finance.employees.index') }}">
+                <span class="nav-icon">♟</span><span>الموظفون</span>
+            </a>
+            <a href="{{ route('admin.finance.payroll.index') }}">
+                <span class="nav-icon">≡</span><span>مسير الرواتب</span>
+            </a>
         </div>
 
+        {{-- ══ الإعدادات والإدارة ══ --}}
         <div class="nav-group">
-            <div class="nav-title" data-t="adminTools">الإدارة والتقارير</div>
-            <a href="{{ route('admin.reports.index') }}"><span class="nav-icon">▥</span><span data-t="reports">التقارير</span></a>
-            <a href="{{ route('admin.ops.index') }}"><span class="icon">◎</span><span>مركز التشغيل</span></a>
-<a href="{{ route('admin.settings.index') }}"><span class="nav-icon">⚙</span><span data-t="settings">الإعدادات</span></a>
+            <div class="nav-title">الإعدادات والإدارة</div>
+            <a href="{{ route('admin.settings.index') }}">
+                <span class="nav-icon">⚙</span><span>الإعدادات</span>
+            </a>
+            <a href="{{ route('admin.shipping.index') }}">
+                <span class="nav-icon">🚚</span><span>الشحن والتوصيل</span>
+            </a>
+            <a href="{{ route('admin.staff.index') }}">
+                <span class="nav-icon">👤</span><span>موظفو المتجر</span>
+            </a>
+            <a href="{{ route('admin.approvals.index') }}">
+                <span class="nav-icon">✅</span><span>الموافقات</span>
+            </a>
+            <a href="{{ route('admin.security.index') }}">
+                <span class="nav-icon">🔒</span><span>الأمان</span>
+            </a>
+            <a href="{{ route('admin.ops.index') }}">
+                <span class="nav-icon">◎</span><span>مركز التشغيل</span>
+            </a>
+            <a href="{{ route('admin.health.index') }}">
+                <span class="nav-icon">💚</span><span>صحة النظام</span>
+            </a>
+            <a href="{{ route('admin.backups.index') }}">
+                <span class="nav-icon">💾</span><span>النسخ الاحتياطي</span>
+            </a>
         </div>
         @endif
 
         <div class="sidebar-bottom">
-            <a href="{{ url('/') }}" target="_blank" rel="noopener"><span class="nav-icon">↗</span><span data-t="viewStore">عرض المتجر</span></a>
+            <a href="{{ url('/') }}" target="_blank" rel="noopener">
+                <span class="nav-icon">↗</span><span>عرض المتجر</span>
+            </a>
         </div>
     </nav>
 </aside>
