@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\PosHeldSale;
 use App\Models\PosSale;
 use App\Models\PosShift;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\PosCashDrawerService;
 use App\Services\PosHeldSaleService;
@@ -14,6 +17,8 @@ use App\Services\PosReturnService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PosOperationsController extends Controller
@@ -394,5 +399,167 @@ class PosOperationsController extends Controller
             ->where('status', 'open')
             ->latest('opened_at')
             ->firstOrFail();
+    }
+
+    /* ═══════════════════════════════════════════════════════
+     | POS Quick Inventory
+     ═══════════════════════════════════════════════════════ */
+
+    /**
+     * بحث سريع عن المتغيرات (للإضافة للمخزون من POS).
+     */
+    public function searchVariants(Request $request): JsonResponse
+    {
+        $q = trim((string) ($request->input('q', '')));
+
+        $variants = ProductVariant::query()
+            ->with('product')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('sku', 'like', '%' . $q . '%')
+                        ->orWhereHas('product', function ($p) use ($q) {
+                            $p->where('name_ar', 'like', '%' . $q . '%')
+                                ->orWhere('name_en', 'like', '%' . $q . '%');
+                        });
+                });
+            })
+            ->orderBy('id', 'desc')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'variants' => $variants->map(fn ($v) => [
+                'id'    => $v->id,
+                'name'  => ($v->product->name_ar ?? 'منتج')
+                    . ($v->color_name_ar ? ' — ' . $v->color_name_ar : '')
+                    . ($v->size         ? ' / ' . $v->size            : ''),
+                'sku'   => $v->sku,
+                'stock' => (int) $v->stock_quantity,
+                'price' => (float) $v->getRawOriginal('price'),
+            ]),
+        ]);
+    }
+
+    /**
+     * إضافة منتج جديد سريع من نقطة البيع.
+     */
+    public function quickAddProduct(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name_ar'       => ['required', 'string', 'max:200'],
+            'price'         => ['required', 'numeric', 'min:0'],
+            'stock_quantity' => ['required', 'integer', 'min:0'],
+            'sku'           => ['nullable', 'string', 'max:100'],
+            'cost_price'    => ['nullable', 'numeric', 'min:0'],
+            'category_id'   => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $baseSlug = Str::slug($data['name_ar']);
+            $slug     = $baseSlug ?: 'product';
+            // ضمان عدم التكرار
+            $suffix = 1;
+            while (Product::where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $suffix++;
+            }
+
+            $product = Product::create([
+                'name_ar'     => $data['name_ar'],
+                'price'       => $data['price'],
+                'cost_price'  => $data['cost_price'] ?? null,
+                'category_id' => $data['category_id'] ?? null,
+                'is_active'   => true,
+                'slug'        => $slug,
+            ]);
+
+            $qty     = (int) $data['stock_quantity'];
+            $variant = ProductVariant::create([
+                'product_id'     => $product->id,
+                'sku'            => $data['sku'] ?: null,
+                'price'          => $data['price'],
+                'stock_quantity' => $qty,
+                'is_active'      => true,
+            ]);
+
+            if ($qty > 0) {
+                StockMovement::create([
+                    'product_variant_id' => $variant->id,
+                    'type'               => 'in',
+                    'quantity'           => $qty,
+                    'quantity_before'    => 0,
+                    'quantity_after'     => $qty,
+                    'reference'          => 'POS Quick Add',
+                    'notes'              => 'إضافة سريعة من نقطة البيع',
+                    'user_id'            => auth()->id(),
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إضافة المنتج بنجاح.',
+                'variant' => [
+                    'id'           => $variant->id,
+                    'name'         => $product->name_ar,
+                    'sku'          => $variant->sku ?? '',
+                    'price'        => (float) $data['price'],
+                    'stock_quantity' => $qty,
+                    'search_text'  => mb_strtolower(
+                        $product->name_ar . ' ' . ($variant->sku ?? '')
+                    ),
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * إضافة مخزون لمتغير موجود من نقطة البيع.
+     */
+    public function quickRestock(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'quantity'   => ['required', 'integer', 'min:1', 'max:99999'],
+            'notes'      => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $variant = ProductVariant::findOrFail($data['variant_id']);
+        $before  = (int) $variant->stock_quantity;
+        $after   = $before + $data['quantity'];
+
+        DB::beginTransaction();
+        try {
+            $variant->update(['stock_quantity' => $after]);
+
+            StockMovement::create([
+                'product_variant_id' => $variant->id,
+                'type'               => 'in',
+                'quantity'           => $data['quantity'],
+                'quantity_before'    => $before,
+                'quantity_after'     => $after,
+                'reference'          => 'POS Restock',
+                'notes'              => $data['notes'] ?: 'إضافة مخزون من نقطة البيع',
+                'user_id'            => auth()->id(),
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success'    => true,
+                'message'    => 'تمت إضافة ' . $data['quantity'] . ' للمخزون.',
+                'variant_id' => $variant->id,
+                'new_stock'  => $after,
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
     }
 }

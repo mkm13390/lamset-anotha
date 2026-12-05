@@ -1,584 +1,181 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>{{ $product->name_ar ?? 'تفاصيل المنتج' }} | لمسة أنوثة</title>
-
-    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($product->description_ar ?? ''), 155) }}">
-
-    <link rel="icon" href="{{ asset('images/logo.jpeg') }}">
-
-    <style>
-        *{box-sizing:border-box;margin:0;padding:0}
-        :root{
-            --red:#e21b23;
-            --red-dark:#b91018;
-            --bg:#f4f5f7;
-            --card:#ffffff;
-            --text:#171717;
-            --muted:#777;
-            --border:#e2e4e7;
-            --green:#14804a;
-            --orange:#e88900;
-            --shadow:0 10px 32px rgba(0,0,0,.08);
-        }
-
-        body.dark{
-            --bg:#101010;
-            --card:#191919;
-            --text:#f5f5f5;
-            --muted:#aaa;
-            --border:#303030;
-            --shadow:0 14px 40px rgba(0,0,0,.35);
-        }
-
-        body{
-            font-family:Arial,"Segoe UI",sans-serif;
-            background:var(--bg);
-            color:var(--text);
-            min-height:100vh;
-        }
-
-        a{
-            color:inherit;
-            text-decoration:none;
-        }
-
-        button,select{
-            font:inherit;
-        }
-
-        .topbar{
-            position:sticky;
-            top:0;
-            z-index:50;
-            background:var(--card);
-            border-bottom:1px solid var(--border);
-        }
-
-        .nav{
-            width:min(1180px,94%);
-            margin:auto;
-            min-height:76px;
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            gap:18px;
-        }
-
-        .brand{
-            display:flex;
-            align-items:center;
-            gap:12px;
-        }
-
-        .brand img{
-            width:122px;
-            height:58px;
-            object-fit:contain;
-        }
-
-        .nav-links{
-            display:flex;
-            align-items:center;
-            gap:16px;
-            font-size:14px;
-        }
-
-        .nav-tools{
-            display:flex;
-            gap:8px;
-        }
-
-        .tool{
-            height:40px;
-            padding:0 12px;
-            border:1px solid var(--border);
-            border-radius:9px;
-            background:var(--card);
-            color:var(--text);
-            cursor:pointer;
-        }
-
-        .container{
-            width:min(1180px,94%);
-            margin:24px auto 60px;
-        }
-
-        .breadcrumb{
-            display:flex;
-            gap:8px;
-            align-items:center;
-            color:var(--muted);
-            font-size:13px;
-            margin-bottom:18px;
-            flex-wrap:wrap;
-        }
-
-        .product-layout{
-            display:grid;
-            grid-template-columns:1.05fr .95fr;
-            gap:26px;
-            align-items:start;
-        }
-
-        .gallery,
-        .details{
-            background:var(--card);
-            border:1px solid var(--border);
-            border-radius:18px;
-            box-shadow:var(--shadow);
-        }
-
-        .gallery{
-            padding:18px;
-        }
-
-        .main-image{
-            width:100%;
-            aspect-ratio:1/1;
-            background:var(--bg);
-            border-radius:14px;
-            overflow:hidden;
-            display:grid;
-            place-items:center;
-            position:relative;
-        }
-
-        .main-image img{
-            width:100%;
-            height:100%;
-            object-fit:cover;
-        }
-
-        .placeholder{
-            color:var(--muted);
-            font-size:64px;
-        }
-
-        .product-badge-stack{
-            position:absolute;
-            z-index:3;
-            display:flex;
-            flex-direction:column;
-            gap:8px;
-            max-width:calc(100% - 28px);
-            pointer-events:none;
-        }
-
-        .product-badge-stack--top-right{top:14px;right:14px;align-items:flex-end}
-        .product-badge-stack--top-left{top:14px;left:14px;align-items:flex-start}
-        .product-badge-stack--bottom-right{bottom:14px;right:14px;align-items:flex-end}
-        .product-badge-stack--bottom-left{bottom:14px;left:14px;align-items:flex-start}
-
-        .product-custom-badge{
-            display:inline-flex;
-            align-items:center;
-            gap:5px;
-            padding:7px 11px;
-            font-size:12px;
-            font-weight:700;
-            line-height:1.2;
-            box-shadow:0 5px 16px rgba(0,0,0,.16);
-        }
-
-        .product-custom-badge--pill{border-radius:999px}
-        .product-custom-badge--rounded{border-radius:10px}
-        .product-custom-badge--square{border-radius:0}
-        .product-custom-badge--corner{border-radius:13px 2px 13px 2px}
-        .product-custom-badge--ribbon{
-            border-radius:4px;
-            padding-inline:19px;
-            clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%,9% 50%);
-        }
-        .product-custom-badge--slanted{
-            border-radius:4px;
-            padding-inline:17px;
-            clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);
-        }
-        .product-custom-badge--hexagon{
-            padding-inline:19px;
-            clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);
-        }
-        .product-custom-badge--burst{
-            min-width:82px;
-            min-height:58px;
-            justify-content:center;
-            text-align:center;
-            clip-path:polygon(50% 0,61% 18%,79% 7%,82% 29%,100% 34%,86% 50%,100% 66%,82% 71%,79% 93%,61% 82%,50% 100%,39% 82%,21% 93%,18% 71%,0 66%,14% 50%,0 34%,18% 29%,21% 7%,39% 18%);
-        }
-        .product-custom-badge--ticket{
-            border-radius:7px;
-            padding-inline:17px;
-            clip-path:polygon(0 0,100% 0,100% 35%,94% 50%,100% 65%,100% 100%,0 100%,0 65%,6% 50%,0 35%);
-        }
-        .product-custom-badge--outline{
-            border:2px solid currentColor;
-            border-radius:10px;
-            background:transparent!important;
-        }
-        .product-custom-badge[hidden]{display:none!important}
-
-        .thumbs{
-            margin-top:12px;
-            display:grid;
-            grid-template-columns:repeat(5,1fr);
-            gap:9px;
-        }
-
-        .thumb{
-            border:1px solid var(--border);
-            background:var(--card);
-            border-radius:10px;
-            overflow:hidden;
-            aspect-ratio:1/1;
-            cursor:pointer;
-        }
-
-        .thumb.active{
-            border:2px solid var(--red);
-        }
-
-        .thumb img{
-            width:100%;
-            height:100%;
-            object-fit:cover;
-        }
-
-        .details{
-            padding:24px;
-        }
-
-        .category{
-            color:var(--red);
-            font-size:13px;
-            margin-bottom:8px;
-        }
-
-        .title{
-            font-size:30px;
-            line-height:1.35;
-            margin-bottom:10px;
-        }
-
-        .sku{
-            color:var(--muted);
-            font-size:12px;
-            margin-bottom:18px;
-        }
-
-        .price-row{
-            display:flex;
-            align-items:end;
-            gap:11px;
-            flex-wrap:wrap;
-            margin-bottom:18px;
-        }
-
-        .price{
-            font-size:30px;
-            font-weight:700;
-            color:var(--red);
-        }
-
-        .compare{
-            color:var(--muted);
-            text-decoration:line-through;
-            font-size:16px;
-        }
-
-        .badge{
-            padding:6px 10px;
-            border-radius:20px;
-            font-size:11px;
-            background:rgba(226,27,35,.1);
-            color:var(--red);
-        }
-
-        .description{
-            line-height:1.9;
-            color:var(--muted);
-            font-size:14px;
-            padding:16px 0;
-            border-top:1px solid var(--border);
-            border-bottom:1px solid var(--border);
-        }
-
-        .option-block{
-            margin-top:18px;
-        }
-
-        .option-title{
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            margin-bottom:10px;
-            font-size:13px;
-            font-weight:700;
-        }
-
-        .choices{
-            display:flex;
-            gap:8px;
-            flex-wrap:wrap;
-        }
-
-        .choice{
-            min-width:46px;
-            height:42px;
-            padding:0 12px;
-            border:1px solid var(--border);
-            border-radius:9px;
-            background:var(--card);
-            color:var(--text);
-            cursor:pointer;
-        }
-
-        .choice.active{
-            border-color:var(--red);
-            background:var(--red);
-            color:#fff;
-        }
-
-        .choice.disabled{
-            opacity:.35;
-            cursor:not-allowed;
-            text-decoration:line-through;
-        }
-
-        .color-choice{
-            display:flex;
-            align-items:center;
-            gap:9px;
-            min-height:48px;
-            padding:5px 12px 5px 8px;
-        }
-
-        .dot{
-            width:22px;
-            height:22px;
-            border-radius:50%;
-            border:1px solid var(--border);
-            display:inline-block;
-            flex:0 0 22px;
-        }
-
-        .color-thumb{
-            width:34px;
-            height:34px;
-            border-radius:50%;
-            object-fit:cover;
-            border:1px solid var(--border);
-            flex:0 0 34px;
-            background:var(--bg);
-        }
-
-        .selection-summary{
-            margin-top:14px;
-            padding:12px 14px;
-            border:1px dashed var(--border);
-            border-radius:10px;
-            color:var(--muted);
-            font-size:13px;
-        }
-
-        .purchase-form{margin-top:14px}
-        .qty-line{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
-        .qty-field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
-        .qty-field input{
-            width:96px;height:44px;padding:0 10px;border:1px solid var(--border);
-            border-radius:9px;background:var(--card);color:var(--text)
-        }
-
-        .stock-box{
-            margin-top:18px;
-            padding:13px 15px;
-            border-radius:10px;
-            background:var(--bg);
-            font-size:13px;
-        }
-
-        .stock-ok{color:var(--green)}
-        .stock-low{color:var(--orange)}
-        .stock-out{color:var(--red)}
-
-        .actions{
-            display:grid;
-            grid-template-columns:1fr auto;
-            gap:10px;
-            margin-top:18px;
-        }
-
-        .add-cart{
-            height:48px;
-            border:0;
-            border-radius:10px;
-            background:var(--red);
-            color:#fff;
-            font-weight:700;
-            cursor:pointer;
-        }
-
-        .add-cart:hover{
-            background:var(--red-dark);
-        }
-
-        .add-cart:disabled{
-            opacity:.45;
-            cursor:not-allowed;
-        }
-
-        .wish{
-            width:50px;
-            height:48px;
-            border:1px solid var(--border);
-            border-radius:10px;
-            background:var(--card);
-            color:var(--text);
-            font-size:20px;
-            cursor:pointer;
-        }
-
-        .message{
-            display:none;
-            margin-top:12px;
-            padding:12px;
-            border-radius:9px;
-            background:rgba(226,27,35,.08);
-            color:var(--red);
-            font-size:13px;
-        }
-
-        .info-grid{
-            display:grid;
-            grid-template-columns:repeat(3,1fr);
-            gap:10px;
-            margin-top:18px;
-        }
-
-        .info{
-            padding:13px;
-            background:var(--bg);
-            border-radius:10px;
-            text-align:center;
-            font-size:12px;
-            color:var(--muted);
-        }
-
-        .info strong{
-            display:block;
-            color:var(--text);
-            margin-bottom:5px;
-        }
-
-        .related-note{
-            margin-top:26px;
-            color:var(--muted);
-            font-size:13px;
-        }
-
-        @media(max-width:900px){
-            .product-layout{
-                grid-template-columns:1fr;
-            }
-
-            .nav-links{
-                display:none;
-            }
-        }
-
-        @media(max-width:560px){
-            .container{
-                width:92%;
-            }
-
-            .details,
-            .gallery{
-                padding:15px;
-            }
-
-            .title{
-                font-size:23px;
-            }
-
-            .price{
-                font-size:25px;
-            }
-
-            .thumbs{
-                grid-template-columns:repeat(4,1fr);
-            }
-
-            .info-grid{
-                grid-template-columns:1fr;
-            }
-        }
-
-        .reservation-btn{background:#14804a;color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer;min-height:46px}
-        .reservation-btn:disabled{opacity:.45;cursor:not-allowed}
-        .reservation-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:9999;align-items:center;justify-content:center;padding:16px}
-        .reservation-modal.open{display:flex}
-        .reservation-dialog{background:var(--card);color:var(--text);width:min(100%,460px);border-radius:18px;padding:22px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
-        .reservation-dialog h3{margin-bottom:14px}
-        .reservation-dialog label{display:block;margin:10px 0 5px;font-size:14px}
-        .reservation-dialog input{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)}
-        .reservation-dialog-actions{display:flex;gap:9px;margin-top:16px}
-        .reservation-dialog-actions button{flex:1;padding:12px;border:0;border-radius:9px;cursor:pointer;font-weight:700}
-        .reservation-submit{background:#14804a;color:#fff}
-        .reservation-cancel{background:var(--border);color:var(--text)}
-        .reservation-feedback{margin-top:12px;font-size:14px}
-    </style>
-@include('partials.national-day-theme')
-</head>
-
-<body>
-<header class="topbar">
-    <div class="nav">
-        <a class="brand" href="{{ url('/') }}">
-            <img src="{{ asset('images/logo.jpeg') }}" alt="لمسة أنوثة">
-        </a>
-
-        <nav class="nav-links">
-            <a href="{{ url('/') }}">الرئيسية</a>
-            <a href="{{ route('products.index') }}">المنتجات</a>
-            <a href="{{ route('account.index') }}">حسابي</a>
-            <a href="{{ route('cart.index') }}">السلة</a>
-        </nav>
-
-        <div class="nav-tools">
-            <button class="tool" id="theme">☾</button>
-            <button class="tool" id="language">English</button>
-        </div>
-    </div>
-</header>
-
-<main class="container">
-
-    <div class="breadcrumb">
-        <a href="{{ url('/') }}">الرئيسية</a>
-        <span>/</span>
-        <a href="{{ route('products.index') }}">المنتجات</a>
-
+@extends('layouts.store')
+
+@section('title', ($product->name_ar ?? 'المنتج') . ' | لمسة أنوثة')
+
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($product->description_ar ?? 'تفاصيل المنتج من لمسة أنوثة'), 155))
+
+@section('meta')
+    @if($product->images->first())
+        @php $ogImg = $product->images->firstWhere('is_primary', true) ?? $product->images->first(); @endphp
+        <meta property="og:image" content="{{ str_starts_with($ogImg->image ?? '', 'http') ? $ogImg->image : asset('storage/' . ltrim($ogImg->image ?? '', '/')) }}">
+    @endif
+    <meta property="og:title" content="{{ $product->name_ar ?? '' }}">
+    <meta property="og:type" content="product">
+@endsection
+
+@section('content')
+<style>
+/* ═══════════════════════════════════════
+   صفحة المنتج — Product Show Page
+   يستخدم متغيّرات --sf-* من نظام الثيم
+   ═══════════════════════════════════════ */
+
+.ps-wrap{width:min(1200px,94%);margin:0 auto;padding:24px 0 60px}
+
+/* Breadcrumb */
+.ps-crumb{display:flex;gap:6px;align-items:center;color:var(--sf-muted);font-size:13px;margin-bottom:20px;flex-wrap:wrap}
+.ps-crumb a:hover{color:var(--sf-primary)}
+.ps-crumb span{color:var(--sf-muted)}
+
+/* Product layout grid */
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+
+/* Gallery */
+.ps-gallery{position:sticky;top:90px}
+.ps-main-img{position:relative;border-radius:16px;overflow:hidden;background:var(--sf-surface-2);aspect-ratio:1;cursor:zoom-in}
+.ps-main-img img{width:100%;height:100%;object-fit:cover;transition:.3s ease}
+.ps-main-img:hover img{transform:scale(1.04)}
+.ps-placeholder{display:flex;align-items:center;justify-content:center;font-size:72px;color:var(--sf-muted);aspect-ratio:1;border-radius:16px;background:var(--sf-surface-2)}
+.ps-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.ps-thumb{border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;padding:0;background:var(--sf-surface-2);aspect-ratio:1;transition:.18s}
+.ps-thumb img{width:100%;height:100%;object-fit:cover}
+.ps-thumb.active,.ps-thumb:hover{border-color:var(--sf-primary)}
+
+/* Badge stack on image */
+.ps-badge-stack{position:absolute;display:flex;flex-direction:column;gap:4px;z-index:4}
+.ps-badge-stack--top-right{top:12px;inset-inline-end:12px;align-items:flex-end}
+.ps-badge-stack--top-left{top:12px;inset-inline-start:12px}
+.ps-badge-stack--bottom-right{bottom:12px;inset-inline-end:12px;align-items:flex-end}
+.ps-badge-stack--bottom-left{bottom:12px;inset-inline-start:12px}
+
+/* Lightbox */
+.ps-lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9000;align-items:center;justify-content:center;cursor:zoom-out}
+.ps-lightbox.open{display:flex}
+.ps-lightbox img{max-width:92vw;max-height:92vh;border-radius:12px;object-fit:contain}
+.ps-lightbox-close{position:fixed;top:18px;inset-inline-end:22px;font-size:32px;color:#fff;background:none;border:0;cursor:pointer;line-height:1;z-index:9001}
+
+/* Details panel */
+.ps-details{display:flex;flex-direction:column;gap:14px}
+.ps-category{font-size:12px;color:var(--sf-muted);text-transform:uppercase;letter-spacing:.06em}
+.ps-title{font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.3;margin:0}
+.ps-sku{font-size:12px;color:var(--sf-muted)}
+
+/* Price */
+.ps-price-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ps-price{font-size:clamp(24px,3vw,32px);font-weight:700;color:var(--sf-primary)}
+.ps-compare{font-size:18px;color:var(--sf-muted);text-decoration:line-through}
+.ps-badge-sale{padding:4px 10px;border-radius:20px;background:var(--sf-primary);color:#fff;font-size:11px;font-weight:700}
+.ps-badge-new{padding:4px 10px;border-radius:20px;background:var(--sf-success,#14804a);color:#fff;font-size:11px;font-weight:700}
+
+/* Description */
+.ps-desc{font-size:14px;line-height:1.75;color:var(--sf-muted);max-height:120px;overflow:hidden;position:relative;transition:.4s}
+.ps-desc.expanded{max-height:none}
+.ps-desc-toggle{font-size:13px;color:var(--sf-primary);background:none;border:0;cursor:pointer;padding:0}
+
+/* Options */
+.ps-option{display:flex;flex-direction:column;gap:8px}
+.ps-option-label{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.ps-option-label small{font-weight:400;color:var(--sf-primary)}
+.ps-choices{display:flex;flex-wrap:wrap;gap:8px}
+.ps-choice{padding:8px 16px;border:1.5px solid var(--sf-border);border-radius:9px;background:var(--sf-surface);color:var(--sf-text);font-size:13px;cursor:pointer;transition:.18s;line-height:1}
+.ps-choice:hover{border-color:var(--sf-primary);color:var(--sf-primary)}
+.ps-choice.active{border-color:var(--sf-primary);background:var(--sf-primary);color:#fff}
+.ps-choice.unavail{opacity:.38;cursor:not-allowed;border-style:dashed}
+
+/* Color swatches */
+.ps-color-choice{display:flex;align-items:center;gap:7px;padding:7px 12px}
+.ps-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);flex-shrink:0}
+.ps-color-thumb{width:28px;height:28px;border-radius:6px;object-fit:cover;flex-shrink:0}
+
+/* Selection summary */
+.ps-summary{font-size:13px;color:var(--sf-muted);min-height:1.2em}
+
+/* Stock status */
+.ps-stock{font-size:13px;padding:9px 14px;border-radius:9px;background:var(--sf-surface-2)}
+.ps-stock.ok{color:var(--sf-success,#14804a)}
+.ps-stock.low{color:var(--sf-warning,#e88900)}
+.ps-stock.out{color:var(--sf-danger,var(--sf-primary))}
+
+/* Quantity */
+.ps-qty-row{display:flex;align-items:center;gap:10px}
+.ps-qty-label{font-size:13px;font-weight:600;white-space:nowrap}
+.ps-qty-ctrl{display:flex;align-items:center;border:1.5px solid var(--sf-border);border-radius:10px;overflow:hidden}
+.ps-qty-ctrl button{width:38px;height:40px;border:0;background:var(--sf-surface-2);color:var(--sf-text);font-size:18px;cursor:pointer;transition:.15s}
+.ps-qty-ctrl button:hover{background:var(--sf-primary);color:#fff}
+.ps-qty-ctrl input{width:50px;height:40px;border:0;border-right:1.5px solid var(--sf-border);border-left:1.5px solid var(--sf-border);text-align:center;background:var(--sf-surface);color:var(--sf-text);font-size:14px;font-weight:600;-moz-appearance:textfield}
+.ps-qty-ctrl input::-webkit-outer-spin-button,.ps-qty-ctrl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* Actions */
+.ps-actions{display:flex;gap:10px}
+.ps-btn-cart{flex:1;height:50px;border:0;border-radius:12px;background:var(--sf-primary);color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.ps-btn-cart:hover{opacity:.88}
+.ps-btn-cart:disabled{opacity:.4;cursor:not-allowed}
+.ps-btn-wish{width:50px;height:50px;border:1.5px solid var(--sf-border);border-radius:12px;background:var(--sf-surface);color:var(--sf-text);font-size:20px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center}
+.ps-btn-wish:hover,.ps-btn-wish.active{border-color:var(--sf-primary);color:var(--sf-primary)}
+.ps-btn-wish.active{background:color-mix(in srgb,var(--sf-primary) 10%,transparent)}
+.ps-btn-reserve{flex:1;height:50px;border:0;border-radius:12px;background:var(--sf-success,#14804a);color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.ps-btn-reserve:hover{opacity:.88}
+.ps-btn-reserve:disabled{opacity:.4;cursor:not-allowed}
+
+/* Feedback message */
+.ps-msg{display:none;padding:11px 14px;border-radius:9px;font-size:13px;margin-top:4px}
+.ps-msg.error{background:color-mix(in srgb,var(--sf-primary) 10%,transparent);color:var(--sf-primary);display:block}
+.ps-msg.success{background:color-mix(in srgb,var(--sf-success,#14804a) 12%,transparent);color:var(--sf-success,#14804a);display:block}
+
+/* Trust badges */
+.ps-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.ps-trust-item{padding:12px;background:var(--sf-surface-2);border-radius:10px;text-align:center;font-size:12px;color:var(--sf-muted)}
+.ps-trust-item strong{display:block;color:var(--sf-text);margin-bottom:4px;font-size:13px}
+.ps-trust-item span{font-size:20px;display:block;margin-bottom:5px}
+
+/* Reservation modal */
+.ps-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:8000;align-items:center;justify-content:center;padding:16px}
+.ps-modal.open{display:flex}
+.ps-modal-box{background:var(--sf-surface);color:var(--sf-text);width:min(100%,460px);border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
+.ps-modal-box h3{margin:0 0 16px;font-size:18px}
+.ps-modal-field{margin-bottom:12px}
+.ps-modal-field label{display:block;font-size:13px;margin-bottom:6px;font-weight:500}
+.ps-modal-field input{width:100%;padding:11px 14px;border:1.5px solid var(--sf-border);border-radius:9px;background:var(--sf-surface-2);color:var(--sf-text);font-size:14px;outline:0;transition:.15s}
+.ps-modal-field input:focus{border-color:var(--sf-primary)}
+.ps-modal-actions{display:flex;gap:9px;margin-top:16px}
+.ps-modal-actions button{flex:1;padding:12px;border:0;border-radius:9px;cursor:pointer;font-weight:700;font-size:14px}
+.ps-modal-submit{background:var(--sf-success,#14804a);color:#fff}
+.ps-modal-cancel{background:var(--sf-surface-2);color:var(--sf-text)}
+.ps-modal-feedback{margin-top:10px;font-size:14px;min-height:1.4em}
+
+@media(max-width:860px){
+    .ps-grid{grid-template-columns:1fr}
+    .ps-gallery{position:static}
+}
+@media(max-width:520px){
+    .ps-thumbs{grid-template-columns:repeat(4,1fr)}
+    .ps-trust{grid-template-columns:1fr}
+}
+</style>
+
+<div class="ps-wrap">
+
+    {{-- ─── Breadcrumb ─────────────────────────────────── --}}
+    <nav class="ps-crumb" aria-label="مسار التنقل">
+        <a href="{{ url('/') }}" data-i18n-ar="الرئيسية" data-i18n-en="Home">الرئيسية</a>
+        <span>‹</span>
+        <a href="{{ route('products.index') }}" data-i18n-ar="المنتجات" data-i18n-en="Products">المنتجات</a>
         @if($product->category)
-            <span>/</span>
+            <span>‹</span>
             <span>{{ $product->category->name_ar ?? '' }}</span>
         @endif
+        <span>‹</span>
+        <span>{{ $product->name_ar ?? '' }}</span>
+    </nav>
 
-        <span>/</span>
-        <span>{{ $product->name_ar ?? 'المنتج' }}</span>
-    </div>
+    {{-- ─── Product Grid ────────────────────────────────── --}}
+    <div class="ps-grid">
 
-    <section class="product-layout">
-
-        <div class="gallery">
-
+        {{-- Gallery --}}
+        <div class="ps-gallery">
             @php
                 $mainImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
-
                 $imagePath = null;
-
                 if ($mainImage && !empty($mainImage->image)) {
                     $imagePath = str_starts_with($mainImage->image, 'http')
                         ? $mainImage->image
@@ -586,66 +183,32 @@
                 }
             @endphp
 
-            <div class="main-image" id="mainImageBox">
+            <div class="ps-main-img" id="psMainImageBox" @if($imagePath) onclick="psOpenLightbox('{{ $imagePath }}')" @endif>
                 @if($imagePath)
-                    <img id="mainImage" src="{{ $imagePath }}" alt="{{ $product->name_ar }}" onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
+                    <img id="psMainImg" src="{{ $imagePath }}" alt="{{ $product->name_ar }}"
+                         onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
                 @else
-                    <div class="placeholder">🛍️</div>
+                    <div class="ps-placeholder">🛍️</div>
                 @endif
 
+                {{-- Custom product badges --}}
                 @php
                     $badgeAssignments = collect($productBadgeAssignments ?? []);
-                    $badgePositions = [
-                        'top_right',
-                        'top_left',
-                        'bottom_right',
-                        'bottom_left',
-                    ];
+                    $badgePositions = ['top_right','top_left','bottom_right','bottom_left'];
                 @endphp
-
-                @foreach($badgePositions as $badgePosition)
-                    @php
-                        $positionAssignments = $badgeAssignments
-                            ->filter(function ($assignment) use ($badgePosition) {
-                                return $assignment->badge
-                                    && $assignment->badge->position === $badgePosition;
-                            });
-                    @endphp
-
-                    @if($positionAssignments->isNotEmpty())
-                        <div class="product-badge-stack product-badge-stack--{{ str_replace('_', '-', $badgePosition) }}">
-                            @foreach($positionAssignments as $assignment)
-                                @php
-                                    $customBadge = $assignment->badge;
-                                    $badgeShape = in_array(
-                                        $customBadge->shape,
-                                        [
-                                            'pill',
-                                            'rounded',
-                                            'square',
-                                            'corner',
-                                            'ribbon',
-                                            'slanted',
-                                            'hexagon',
-                                            'burst',
-                                            'ticket',
-                                            'outline',
-                                        ],
-                                        true
-                                    ) ? $customBadge->shape : 'pill';
-                                @endphp
-
-                                <span
-                                    class="product-custom-badge product-custom-badge--{{ $badgeShape }}"
-                                    data-product-badge
-                                    data-variant-id="{{ $assignment->product_variant_id ?? '' }}"
-                                    style="background-color:{{ $customBadge->background_color }};color:{{ $customBadge->text_color }}"
-                                    @if($assignment->product_variant_id) hidden @endif
-                                >
-                                    @if(!empty($customBadge->icon))
-                                        <span>{{ $customBadge->icon }}</span>
-                                    @endif
-                                    <span>{{ $customBadge->name_ar }}</span>
+                @foreach($badgePositions as $bp)
+                    @php $posAsgn = $badgeAssignments->filter(fn($a) => $a->badge && $a->badge->position === $bp); @endphp
+                    @if($posAsgn->isNotEmpty())
+                        <div class="ps-badge-stack ps-badge-stack--{{ str_replace('_','-',$bp) }}">
+                            @foreach($posAsgn as $asgn)
+                                @php $b = $asgn->badge; $bShape = in_array($b->shape,['pill','rounded','square','corner','ribbon','slanted','hexagon','burst','ticket','outline'],true) ? $b->shape : 'pill'; @endphp
+                                <span class="product-custom-badge product-custom-badge--{{ $bShape }}"
+                                      data-product-badge
+                                      data-variant-id="{{ $asgn->product_variant_id ?? '' }}"
+                                      style="background-color:{{ $b->background_color }};color:{{ $b->text_color }}"
+                                      @if($asgn->product_variant_id) hidden @endif>
+                                    @if(!empty($b->icon))<span>{{ $b->icon }}</span>@endif
+                                    <span>{{ $b->name_ar }}</span>
                                 </span>
                             @endforeach
                         </div>
@@ -654,113 +217,79 @@
             </div>
 
             @if($product->images->count() > 1)
-                <div class="thumbs">
-                    @foreach($product->images as $index => $image)
-                        @php
-                            $thumbPath = str_starts_with($image->image ?? '', 'http')
-                                ? $image->image
-                                : asset('storage/' . ltrim($image->image ?? '', '/'));
-                        @endphp
-
-                        @if(!empty($image->image))
-                            <button
-                                class="thumb {{ $index === 0 ? 'active' : '' }}"
-                                type="button"
-                                data-image="{{ $thumbPath }}"
-                            >
-                                <img src="{{ $thumbPath }}" alt="{{ $product->name_ar }}" onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
+                <div class="ps-thumbs">
+                    @foreach($product->images as $idx => $img)
+                        @if(!empty($img->image))
+                            @php $tp = str_starts_with($img->image,'http') ? $img->image : asset('storage/'.ltrim($img->image,'/')); @endphp
+                            <button class="ps-thumb {{ $idx===0?'active':'' }}" type="button"
+                                    data-image="{{ $tp }}"
+                                    onclick="psSwitchImage(this,'{{ $tp }}')">
+                                <img src="{{ $tp }}" alt="{{ $product->name_ar }}"
+                                     onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
                             </button>
                         @endif
                     @endforeach
                 </div>
             @endif
-
         </div>
 
-        <div class="details">
+        {{-- Details --}}
+        <div class="ps-details">
 
             @if($product->category)
-                <div class="category">
-                    {{ $product->category->name_ar ?? '' }}
-                </div>
+                <p class="ps-category">{{ $product->category->name_ar ?? '' }}</p>
             @endif
 
-            <h1 class="title" id="productName">
-                {{ $product->name_ar ?? '' }}
-            </h1>
+            <h1 class="ps-title" id="psProductName">{{ $product->name_ar ?? '' }}</h1>
 
-            <div class="sku">SKU: <span id="displaySku">{{ $product->sku ?? '-' }}</span></div>
+            <p class="ps-sku">SKU: <span id="psSku">{{ $product->sku ?? '—' }}</span></p>
 
-            <div class="price-row">
-                <div class="price" id="displayPrice" data-omr-price="{{ $product->price ?? 0 }}"></div>
-
+            {{-- Price --}}
+            <div class="ps-price-row">
+                <span class="ps-price" id="psPrice" data-omr-price="{{ $product->price ?? 0 }}"></span>
                 @if(!empty($product->compare_price) && $product->compare_price > $product->price)
-                    <div class="compare" data-omr-price="{{ $product->compare_price }}"></div>
-
-                    <span class="badge">خصم</span>
+                    <span class="ps-compare" data-omr-price="{{ $product->compare_price }}"></span>
+                    <span class="ps-badge-sale">خصم</span>
                 @endif
-
-                @if(!empty($product->is_new))
-                    <span class="badge">جديد</span>
-                @endif
-
-                @if(!empty($product->is_featured))
-                    <span class="badge">مميز</span>
-                @endif
+                @if(!empty($product->is_new))<span class="ps-badge-new">جديد</span>@endif
             </div>
 
-            <div class="description" id="productDescription">
-                {!! nl2br(e($product->description_ar ?? '')) !!}
-            </div>
+            {{-- Description --}}
+            @if(!empty($product->description_ar))
+                <div class="ps-desc" id="psDesc">
+                    {!! nl2br(e($product->description_ar)) !!}
+                </div>
+                <button class="ps-desc-toggle" id="psDescToggle" onclick="psToggleDesc()">عرض المزيد ↓</button>
+            @endif
 
+            {{-- Variants --}}
             @php
-                $activeVariants = $product->variants
-                    ->where('is_active', true)
-                    ->values();
-
-                $colors = $activeVariants
-                    ->filter(fn($v) => !empty($v->color_name_ar))
-                    ->unique('color_name_ar')
-                    ->values();
-
-                $sizes = $activeVariants
-                    ->filter(fn($v) => !empty($v->size))
-                    ->pluck('size')
-                    ->unique()
-                    ->values();
+                $activeVariants = $product->variants->where('is_active', true)->values();
+                $colors = $activeVariants->filter(fn($v)=>!empty($v->color_name_ar))->unique('color_name_ar')->values();
+                $sizes  = $activeVariants->filter(fn($v)=>!empty($v->size))->pluck('size')->unique()->values();
             @endphp
 
             @if($colors->count())
-                <div class="option-block">
-                    <div class="option-title">
-                        <span>اللون</span>
-                        <small id="selectedColorLabel"></small>
+                <div class="ps-option">
+                    <div class="ps-option-label">
+                        <span data-i18n-ar="اللون" data-i18n-en="Color">اللون</span>
+                        <small id="psColorLabel"></small>
                     </div>
-
-                    <div class="choices" id="colorChoices">
+                    <div class="ps-choices" id="psColorChoices">
                         @foreach($colors as $color)
-                            <button
-                                type="button"
-                                class="choice color-choice"
-                                data-color="{{ $color->color_name_ar }}"
-                            >
-                                @php
-                                    $colorImage = $color->image ?? null;
-                                    $colorImageUrl = $colorImage
-                                        ? (str_starts_with($colorImage, 'http')
-                                            ? $colorImage
-                                            : asset('storage/' . ltrim($colorImage, '/')))
-                                        : null;
-                                @endphp
-
-                                @if($colorImageUrl)
-                                    <img class="color-thumb" src="{{ $colorImageUrl }}" alt="{{ $color->color_name_ar }}" onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
+                            @php
+                                $ci = $color->image ?? null;
+                                $ciUrl = $ci ? (str_starts_with($ci,'http') ? $ci : asset('storage/'.ltrim($ci,'/'))) : null;
+                            @endphp
+                            <button type="button" class="ps-choice ps-color-choice" data-color="{{ $color->color_name_ar }}">
+                                @if($ciUrl)
+                                    <img class="ps-color-thumb" src="{{ $ciUrl }}" alt="{{ $color->color_name_ar }}"
+                                         onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
                                 @elseif(!empty($color->color_code))
-                                    <span class="dot" style="background:{{ $color->color_code }}"></span>
+                                    <span class="ps-dot" style="background:{{ $color->color_code }}"></span>
                                 @else
-                                    <span class="dot" style="background:#d8d8d8"></span>
+                                    <span class="ps-dot" style="background:#d8d8d8"></span>
                                 @endif
-
                                 <span>{{ $color->color_name_ar }}</span>
                             </button>
                         @endforeach
@@ -769,405 +298,362 @@
             @endif
 
             @if($sizes->count())
-                <div class="option-block">
-                    <div class="option-title">
-                        <span>المقاس</span>
-                        <small id="selectedSizeLabel"></small>
+                <div class="ps-option">
+                    <div class="ps-option-label">
+                        <span data-i18n-ar="المقاس" data-i18n-en="Size">المقاس</span>
+                        <small id="psSizeLabel"></small>
                     </div>
-
-                    <div class="choices" id="sizeChoices">
+                    <div class="ps-choices" id="psSizeChoices">
                         @foreach($sizes as $size)
-                            <button
-                                type="button"
-                                class="choice"
-                                data-size="{{ $size }}"
-                            >
-                                {{ $size }}
-                            </button>
+                            <button type="button" class="ps-choice" data-size="{{ $size }}">{{ $size }}</button>
                         @endforeach
                     </div>
                 </div>
             @endif
 
-            <div class="selection-summary" id="selectionSummary">
-                اختاري اللون والمقاس المطلوبين.
-            </div>
+            <p class="ps-summary" id="psSummary">اختاري الخيارات المتاحة.</p>
 
-            <div class="stock-box" id="stockBox">
-                اختاري اللون والمقاس لمعرفة التوفر.
-            </div>
+            <div class="ps-stock" id="psStock">اختاري اللون والمقاس لمعرفة التوفر.</div>
 
-            <form class="purchase-form" method="POST" action="{{ route('cart.add') }}" id="addToCartForm">
+            {{-- Quantity + Actions --}}
+            <form id="psForm" novalidate>
                 @csrf
-                <input type="hidden" name="product_variant_id" id="selectedVariantId" value="">
+                <input type="hidden" id="psVariantId" name="product_variant_id" value="">
+                <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
-                <div class="qty-line">
-                    <div class="qty-field">
-                        <label for="quantityInput">الكمية</label>
-                        <input type="number" name="quantity" id="quantityInput" value="1" min="1">
+                <div class="ps-qty-row" style="margin-bottom:12px">
+                    <span class="ps-qty-label" data-i18n-ar="الكمية" data-i18n-en="Qty">الكمية</span>
+                    <div class="ps-qty-ctrl">
+                        <button type="button" onclick="psQtyChange(-1)" aria-label="تقليل">−</button>
+                        <input type="number" id="psQty" name="quantity" value="1" min="1" max="99" readonly>
+                        <button type="button" onclick="psQtyChange(1)" aria-label="زيادة">+</button>
                     </div>
                 </div>
 
-                <div class="actions">
-                    <button class="add-cart" id="addToCart" type="submit" disabled>
-                        أضيفي للسلة
+                <div class="ps-actions">
+                    <button class="ps-btn-cart" id="psAddCart" type="button" disabled onclick="psAddToCart()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8V6a5 5 0 0 1 10 0v2h2a1 1 0 0 1 1 1l-1 11a1 1 0 0 1-1 .9H6A1 1 0 0 1 5 20L4 9a1 1 0 0 1 1-1h2Z"/></svg>
+                        <span data-i18n-ar="أضيفي للسلة" data-i18n-en="Add to cart">أضيفي للسلة</span>
                     </button>
 
                     @if(config('storefront.storefront.enable_product_reservations', false))
-                        <button class="reservation-btn" id="openReservation" type="button" disabled>احجزي المنتج</button>
+                        <button class="ps-btn-reserve" id="psReserveBtn" type="button" disabled onclick="psOpenModal()">
+                            <span data-i18n-ar="احجزي المنتج" data-i18n-en="Reserve">احجزي المنتج</span>
+                        </button>
                     @endif
 
-                    <button class="wish" id="wishlistButton" type="button" title="المفضلة">
-                        ♡
+                    <button class="ps-btn-wish {{ auth()->check() && (auth()->user()->wishlists()->where('product_id',$product->id)->exists()) ? 'active' : '' }}"
+                            id="psWishBtn" type="button" onclick="psToggleWish()"
+                            aria-label="{{ auth()->check() && (auth()->user()->wishlists()->where('product_id',$product->id)->exists()) ? 'إزالة من المفضلة' : 'إضافة للمفضلة' }}">
+                        {{ auth()->check() && (auth()->user()->wishlists()->where('product_id',$product->id)->exists()) ? '♥' : '♡' }}
                     </button>
                 </div>
+
+                <div class="ps-msg" id="psMsg" role="status" aria-live="polite"></div>
             </form>
 
-            <div class="message" id="message"></div>
-
-            @if(config('storefront.storefront.enable_product_reservations', false))
-                <div class="reservation-modal" id="reservationModal" aria-hidden="true">
-                    <div class="reservation-dialog" role="dialog" aria-modal="true" aria-labelledby="reservationTitle">
-                        <h3 id="reservationTitle">طلب حجز المنتج</h3>
-                        <p class="muted">سيتم إرسال طلبك للإدارة لمراجعته وتأكيده.</p>
-                        <label for="reservationCustomerName">الاسم الكامل</label>
-                        <input id="reservationCustomerName" maxlength="200" autocomplete="name" required>
-                        <label for="reservationCustomerPhone">رقم الجوال</label>
-                        <input id="reservationCustomerPhone" maxlength="30" autocomplete="tel" inputmode="tel" required>
-                        <label for="reservationCustomerEmail">البريد الإلكتروني (اختياري)</label>
-                        <input id="reservationCustomerEmail" type="email" maxlength="255" autocomplete="email">
-                        <div class="reservation-dialog-actions">
-                            <button type="button" class="reservation-cancel" id="closeReservation">إغلاق</button>
-                            <button type="button" class="reservation-submit" id="submitReservation">إرسال طلب الحجز</button>
-                        </div>
-                        <div class="reservation-feedback" id="reservationFeedback" role="status"></div>
-                    </div>
-                </div>
-            @endif
-
-            <div class="info-grid">
-                <div class="info">
-                    <strong>الدفع</strong>
-                    خيارات دفع متعددة
-                </div>
-
-                <div class="info">
-                    <strong>الشحن</strong>
-                    حسب المحافظة والمنطقة
-                </div>
-
-                <div class="info">
-                    <strong>الاستبدال</strong>
-                    حسب سياسة المتجر
-                </div>
+            {{-- Trust --}}
+            <div class="ps-trust">
+                <div class="ps-trust-item"><span>🔒</span><strong data-i18n-ar="دفع آمن" data-i18n-en="Secure">دفع آمن</strong><span style="font-size:12px" data-i18n-ar="تشفير كامل" data-i18n-en="Fully encrypted">تشفير كامل</span></div>
+                <div class="ps-trust-item"><span>🚚</span><strong data-i18n-ar="توصيل سريع" data-i18n-en="Fast delivery">توصيل سريع</strong><span style="font-size:12px" data-i18n-ar="لجميع المحافظات" data-i18n-en="All governorates">لجميع المحافظات</span></div>
+                <div class="ps-trust-item"><span>↩️</span><strong data-i18n-ar="الاستبدال" data-i18n-en="Returns">الاستبدال</strong><span style="font-size:12px" data-i18n-ar="حسب سياسة المتجر" data-i18n-en="Per store policy">حسب سياسة المتجر</span></div>
             </div>
 
+        </div>{{-- /details --}}
+    </div>{{-- /grid --}}
+
+</div>{{-- /wrap --}}
+
+{{-- Lightbox --}}
+<div class="ps-lightbox" id="psLightbox" onclick="psCloseLightbox()">
+    <button class="ps-lightbox-close" onclick="psCloseLightbox()" aria-label="إغلاق">✕</button>
+    <img id="psLightboxImg" src="" alt="{{ $product->name_ar }}" onclick="event.stopPropagation()">
+</div>
+
+{{-- Reservation Modal --}}
+@if(config('storefront.storefront.enable_product_reservations', false))
+<div class="ps-modal" id="psModal" aria-hidden="true" onclick="if(event.target===this)psCloseModal()">
+    <div class="ps-modal-box" role="dialog" aria-modal="true" aria-labelledby="psModalTitle">
+        <h3 id="psModalTitle" data-i18n-ar="طلب حجز المنتج" data-i18n-en="Reserve Product">طلب حجز المنتج</h3>
+        <p style="font-size:13px;color:var(--sf-muted);margin-bottom:16px" data-i18n-ar="سيتم إرسال طلبك للإدارة لمراجعته وتأكيده." data-i18n-en="Your request will be reviewed and confirmed by our team.">سيتم إرسال طلبك للإدارة لمراجعته وتأكيده.</p>
+        <div class="ps-modal-field">
+            <label for="psResName" data-i18n-ar="الاسم الكامل" data-i18n-en="Full name">الاسم الكامل</label>
+            <input id="psResName" maxlength="200" autocomplete="name" required placeholder="الاسم الكامل">
         </div>
+        <div class="ps-modal-field">
+            <label for="psResPhone" data-i18n-ar="رقم الجوال" data-i18n-en="Phone number">رقم الجوال</label>
+            <input id="psResPhone" maxlength="30" autocomplete="tel" inputmode="tel" required placeholder="+968 9X XXX XXX">
+        </div>
+        <div class="ps-modal-field">
+            <label for="psResEmail" data-i18n-ar="البريد الإلكتروني (اختياري)" data-i18n-en="Email (optional)">البريد الإلكتروني (اختياري)</label>
+            <input id="psResEmail" type="email" maxlength="255" autocomplete="email" placeholder="example@email.com">
+        </div>
+        <div class="ps-modal-actions">
+            <button type="button" class="ps-modal-cancel" onclick="psCloseModal()" data-i18n-ar="إغلاق" data-i18n-en="Cancel">إغلاق</button>
+            <button type="button" class="ps-modal-submit" id="psResSubmit" onclick="psSubmitReservation()" data-i18n-ar="إرسال طلب الحجز" data-i18n-en="Send reservation">إرسال طلب الحجز</button>
+        </div>
+        <div class="ps-modal-feedback" id="psResFeedback" role="status" aria-live="polite"></div>
+    </div>
+</div>
+@endif
 
-    </section>
+@endsection
 
-
-</main>
-
+@push('scripts')
 @php
-    /*
-     * تجهيز البيانات خارج @json يمنع Blade من تفسير أقواس
-     * الـ Closure بصورة خاطئة وإظهار خطأ Unclosed '['.
-     */
-    $variantPayload = $activeVariants
-        ->map(function ($variant) {
-            $variantImageUrl = null;
-
-            if (!empty($variant->image)) {
-                $variantImageUrl = str_starts_with($variant->image, 'http')
-                    ? $variant->image
-                    : asset('storage/' . ltrim($variant->image, '/'));
-            }
-
-            return [
-                'id' => $variant->id,
-                'color' => $variant->color_name_ar,
-                'size' => $variant->size,
-                'stock' => (int) ($variant->stock_quantity ?? 0),
-                'price' => $variant->price,
-                'sku' => $variant->sku,
-                'image' => $variantImageUrl,
-            ];
-        })
-        ->values()
-        ->all();
+    $variantPayload = $activeVariants->map(function ($v) {
+        $img = null;
+        if (!empty($v->image)) {
+            $img = str_starts_with($v->image, 'http') ? $v->image : asset('storage/' . ltrim($v->image, '/'));
+        }
+        return ['id'=>$v->id,'color'=>$v->color_name_ar,'size'=>$v->size,'stock'=>(int)($v->stock_quantity??0),'price'=>$v->price,'sku'=>$v->sku,'image'=>$img];
+    })->values()->all();
 @endphp
-
 <script>
-    const variants = {!! json_encode(
-        $variantPayload,
-        JSON_UNESCAPED_UNICODE
-        | JSON_UNESCAPED_SLASHES
-        | JSON_HEX_TAG
-        | JSON_HEX_AMP
-        | JSON_HEX_APOS
-        | JSON_HEX_QUOT
-    ) !!};
+(function(){
+    const variants   = {!! json_encode($variantPayload, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!};
+    const productId  = @json($product->id);
+    const basePrice  = Number(@json((float)($product->price ?? 0)));
+    const hasVars    = variants.length > 0;
+    const cartUrl    = @json(route('cart.add'));
+    const wishUrl    = @json(route('account.wishlist.toggle', $product->id));
+    const resUrl     = @json(config('storefront.storefront.enable_product_reservations', false) ? route('product-reservations.store') : '');
+    const csrf       = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-    let selectedColor = null;
-    let selectedSize = null;
-    let selectedVariant = null;
+    let selColor = null, selSize = null, selVariant = null;
+    const colorBtns = [...document.querySelectorAll('[data-color]')];
+    const sizeBtns  = [...document.querySelectorAll('[data-size]')];
+    const badges    = [...document.querySelectorAll('[data-product-badge]')];
 
-    const colorButtons = [...document.querySelectorAll('[data-color]')];
-    const sizeButtons = [...document.querySelectorAll('[data-size]')];
+    // ── UI refs ──
+    const $stock    = document.getElementById('psStock');
+    const $addCart  = document.getElementById('psAddCart');
+    const $varId    = document.getElementById('psVariantId');
+    const $qty      = document.getElementById('psQty');
+    const $price    = document.getElementById('psPrice');
+    const $sku      = document.getElementById('psSku');
+    const $summary  = document.getElementById('psSummary');
+    const $msg      = document.getElementById('psMsg');
+    const $reserveBtn = document.getElementById('psReserveBtn');
+    const $wishBtn  = document.getElementById('psWishBtn');
 
-    const stockBox = document.getElementById('stockBox');
-    const addToCart = document.getElementById('addToCart');
-    const message = document.getElementById('message');
-    const selectedVariantId = document.getElementById('selectedVariantId');
-    const quantityInput = document.getElementById('quantityInput');
-    const displayPrice = document.getElementById('displayPrice');
-    const displaySku = document.getElementById('displaySku');
-    const selectionSummary = document.getElementById('selectionSummary');
-    const productBadges = [...document.querySelectorAll('[data-product-badge]')];
-    const reservationButton = document.getElementById('openReservation');
-    const reservationModal = document.getElementById('reservationModal');
-    const hasVariants = variants.length > 0;
-    const productId = @json($product->id);
-    const productName = @json($product->name_ar ?? '');
-    const baseProductPrice = Number(@json((float) ($product->price ?? 0)));
+    // ── Qty controls ──
+    window.psQtyChange = (d) => {
+        const v = Math.max(1, Math.min(99, parseInt($qty.value||1) + d));
+        $qty.value = v;
+    };
 
-    function openReservationModal() {
-        if (!reservationModal) return;
-        reservationModal.classList.add('open');
-        reservationModal.setAttribute('aria-hidden', 'false');
-        document.getElementById('reservationFeedback').textContent = '';
-    }
-    function closeReservationModal() {
-        if (!reservationModal) return;
-        reservationModal.classList.remove('open');
-        reservationModal.setAttribute('aria-hidden', 'true');
-    }
-    if (reservationButton) reservationButton.addEventListener('click', openReservationModal);
-    if (document.getElementById('closeReservation')) document.getElementById('closeReservation').addEventListener('click', closeReservationModal);
-    if (reservationModal) reservationModal.addEventListener('click', e => { if (e.target === reservationModal) closeReservationModal(); });
+    // ── Thumbnail switch ──
+    window.psSwitchImage = (btn, src) => {
+        document.querySelectorAll('.ps-thumb').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const img = document.getElementById('psMainImg');
+        if (img) { img.src = src; img.onclick = () => psOpenLightbox(src); }
+    };
 
-    async function submitProductReservation() {
-        const feedback = document.getElementById('reservationFeedback');
-        const submit = document.getElementById('submitReservation');
-        const name = document.getElementById('reservationCustomerName').value.trim();
-        const phone = document.getElementById('reservationCustomerPhone').value.trim();
-        const email = document.getElementById('reservationCustomerEmail').value.trim();
-        const quantity = Math.max(1, Number(quantityInput.value || 1));
-        if (!name || !phone) { feedback.textContent = 'يرجى إدخال الاسم ورقم الجوال.'; return; }
-        if (hasVariants && !selectedVariant) { feedback.textContent = 'يرجى اختيار اللون والمقاس أولاً.'; return; }
-        if (selectedVariant && quantity > Number(selectedVariant.stock || 0)) { feedback.textContent = 'الكمية المطلوبة غير متوفرة.'; return; }
-        submit.disabled = true;
-        feedback.textContent = 'جارٍ إرسال طلب الحجز…';
-        try {
-            const response = await fetch(@json(route('product-reservations.store')), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
-                body: JSON.stringify({ product_id: productId, product_variant_id: selectedVariant?.id || null, quantity, customer_name: name, customer_phone: phone, customer_email: email || null })
-            });
-            const result = await response.json();
-            if (!response.ok) {
-                const errors = result.errors ? Object.values(result.errors).flat().join(' ') : (result.message || 'تعذر إرسال الحجز.');
-                throw new Error(errors);
-            }
-            feedback.textContent = `تم استلام طلبك. رقم الحجز: ${result.reservation_number}`;
-            submit.textContent = 'تم الإرسال';
-        } catch (error) {
-            feedback.textContent = error.message || 'حدث خطأ، يرجى المحاولة مرة أخرى.';
-            submit.disabled = false;
-        }
-    }
-    if (document.getElementById('submitReservation')) document.getElementById('submitReservation').addEventListener('click', submitProductReservation);
+    // ── Lightbox ──
+    window.psOpenLightbox = (src) => {
+        const lb = document.getElementById('psLightbox');
+        if (!lb) return;
+        document.getElementById('psLightboxImg').src = src;
+        lb.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.psCloseLightbox = () => {
+        document.getElementById('psLightbox')?.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { psCloseLightbox(); psCloseModal?.(); } });
 
-    function updateProductBadges(variantId = null) {
-        productBadges.forEach(badge => {
-            const badgeVariantId = badge.dataset.variantId || '';
-            badge.hidden = badgeVariantId !== ''
-                && String(badgeVariantId) !== String(variantId ?? '');
+    // ── Description toggle ──
+    window.psToggleDesc = () => {
+        const d = document.getElementById('psDesc');
+        const t = document.getElementById('psDescToggle');
+        const exp = d.classList.toggle('expanded');
+        t.textContent = exp ? 'إخفاء ↑' : 'عرض المزيد ↓';
+    };
+
+    // ── Badge visibility ──
+    function updateBadges(varId) {
+        badges.forEach(b => {
+            const bvid = b.dataset.variantId || '';
+            b.hidden = bvid !== '' && String(bvid) !== String(varId ?? '');
         });
     }
 
+    // ── Variant logic ──
     function findVariant() {
-        const needsColor = colorButtons.length > 0;
-        const needsSize = sizeButtons.length > 0;
-
-        if ((needsColor && selectedColor === null) || (needsSize && selectedSize === null)) {
-            selectedVariant = null;
-            updateAvailability();
-            return;
+        const needColor = colorBtns.length > 0;
+        const needSize  = sizeBtns.length > 0;
+        if ((needColor && !selColor) || (needSize && !selSize)) {
+            selVariant = null; updateAvail(); return;
         }
-
-        selectedVariant = variants.find(v => {
-            const colorMatches = !needsColor || v.color === selectedColor;
-            const sizeMatches = !needsSize || String(v.size) === String(selectedSize);
-            return colorMatches && sizeMatches;
+        selVariant = variants.find(v => {
+            const cm = !needColor || v.color === selColor;
+            const sm = !needSize  || String(v.size) === String(selSize);
+            return cm && sm;
         }) || null;
-
-        updateAvailability();
+        updateAvail();
     }
 
-    function updateAvailability() {
-        if (!selectedVariant) {
-            updateProductBadges(null);
-            stockBox.className = 'stock-box';
-            stockBox.textContent = 'اختاري الخيارات المتاحة لمعرفة التوفر.';
-            addToCart.disabled = true;
-            if (reservationButton) reservationButton.disabled = hasVariants || baseProductPrice <= 0;
-            selectedVariantId.value = '';
-            selectionSummary.textContent = 'اختاري اللون والمقاس المطلوبين.';
+    function updateAvail() {
+        if (!selVariant) {
+            updateBadges(null);
+            $stock.className = 'ps-stock';
+            $stock.textContent = 'اختاري الخيارات لمعرفة التوفر.';
+            $addCart.disabled = true;
+            if ($reserveBtn) $reserveBtn.disabled = true;
+            $varId.value = '';
+            $summary.textContent = 'اختاري اللون والمقاس المطلوبين.';
             return;
         }
-
-        const stock = Number(selectedVariant.stock || 0);
-        const price = Number(selectedVariant.price ?? {{ (float)($product->price ?? 0) }});
-
-        updateProductBadges(selectedVariant.id);
-
-        selectedVariantId.value = selectedVariant.id;
-        quantityInput.max = Math.max(stock, 1);
-        displayPrice.dataset.omrPrice = price;
-        displaySku.textContent = selectedVariant.sku || '{{ $product->sku ?? '-' }}';
-
+        const stock = Number(selVariant.stock || 0);
+        const price = Number(selVariant.price ?? basePrice);
+        updateBadges(selVariant.id);
+        $varId.value = selVariant.id;
+        $qty.max = Math.max(stock, 1);
+        if ($price) $price.dataset.omrPrice = price;
+        if ($sku) $sku.textContent = selVariant.sku || '—';
         const parts = [];
-        if (selectedVariant.color) parts.push('اللون: ' + selectedVariant.color);
-        if (selectedVariant.size) parts.push('المقاس: ' + selectedVariant.size);
-        selectionSummary.textContent = parts.length ? 'تم اختيار ' + parts.join(' • ') : 'تم اختيار المنتج';
-
-        if (selectedVariant.image) {
-            const image = document.getElementById('mainImage');
-            if (image) image.src = selectedVariant.image;
+        if (selVariant.color) parts.push('اللون: ' + selVariant.color);
+        if (selVariant.size)  parts.push('المقاس: ' + selVariant.size);
+        $summary.textContent = parts.length ? 'تم اختيار ' + parts.join(' • ') : 'تم اختيار المنتج';
+        if (selVariant.image) {
+            const img = document.getElementById('psMainImg');
+            if (img) { img.src = selVariant.image; img.onclick = () => psOpenLightbox(selVariant.image); }
         }
-
         if (stock <= 0) {
-            stockBox.className = 'stock-box stock-out';
-            stockBox.textContent = 'هذا الخيار نافد من المخزون.';
-            addToCart.disabled = true;
-            if (reservationButton) reservationButton.disabled = true;
+            $stock.className = 'ps-stock out'; $stock.textContent = 'هذا الخيار نافد من المخزون.';
+            $addCart.disabled = true; if ($reserveBtn) $reserveBtn.disabled = true;
         } else if (stock <= 5) {
-            stockBox.className = 'stock-box stock-low';
-            stockBox.textContent = `متبقي ${stock} فقط.`;
-            addToCart.disabled = false;
-            if (reservationButton) reservationButton.disabled = false;
+            $stock.className = 'ps-stock low'; $stock.textContent = `متبقي ${stock} قطعة فقط!`;
+            $addCart.disabled = false; if ($reserveBtn) $reserveBtn.disabled = false;
         } else {
-            stockBox.className = 'stock-box stock-ok';
-            stockBox.textContent = 'متوفر في المخزون.';
-            addToCart.disabled = false;
-            if (reservationButton) reservationButton.disabled = false;
+            $stock.className = 'ps-stock ok'; $stock.textContent = 'متوفر في المخزون ✓';
+            $addCart.disabled = false; if ($reserveBtn) $reserveBtn.disabled = false;
         }
+        // Trigger OMR symbol refresh if available
+        if (window.renderOmrPrices) window.renderOmrPrices();
     }
 
-    colorButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            colorButtons.forEach(b => b.classList.remove('active'));
-            button.classList.add('active');
-
-            selectedColor = button.dataset.color;
-            document.getElementById('selectedColorLabel').textContent = selectedColor;
-
-            refreshSizeAvailability();
-            findVariant();
-        });
-    });
-
-    sizeButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            if (button.classList.contains('disabled')) return;
-
-            sizeButtons.forEach(b => b.classList.remove('active'));
-            button.classList.add('active');
-
-            selectedSize = button.dataset.size;
-            document.getElementById('selectedSizeLabel').textContent = selectedSize;
-
-            findVariant();
-        });
-    });
-
-    function refreshSizeAvailability() {
-        sizeButtons.forEach(button => {
-            const size = button.dataset.size;
-
-            const matching = variants.some(v => {
-                const colorMatches = selectedColor === null || v.color === selectedColor;
-
-                return colorMatches
-                    && String(v.size) === String(size)
-                    && Number(v.stock || 0) > 0;
+    function refreshSizeAvail() {
+        sizeBtns.forEach(btn => {
+            const sz = btn.dataset.size;
+            const avail = variants.some(v => {
+                const cm = selColor === null || v.color === selColor;
+                return cm && String(v.size) === String(sz) && Number(v.stock||0) > 0;
             });
-
-            button.classList.toggle('disabled', !matching);
-
-            if (!matching && button.classList.contains('active')) {
-                button.classList.remove('active');
-                selectedSize = null;
+            btn.classList.toggle('unavail', !avail);
+            if (!avail && btn.classList.contains('active')) {
+                btn.classList.remove('active'); selSize = null;
             }
         });
     }
 
-    document.querySelectorAll('.thumb').forEach(button => {
-        button.addEventListener('click', () => {
-            document.querySelectorAll('.thumb').forEach(b => b.classList.remove('active'));
-            button.classList.add('active');
+    colorBtns.forEach(btn => btn.addEventListener('click', () => {
+        colorBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active');
+        selColor = btn.dataset.color;
+        const lbl = document.getElementById('psColorLabel'); if (lbl) lbl.textContent = selColor;
+        refreshSizeAvail(); findVariant();
+    }));
+    sizeBtns.forEach(btn => btn.addEventListener('click', () => {
+        if (btn.classList.contains('unavail')) return;
+        sizeBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active');
+        selSize = btn.dataset.size;
+        const lbl = document.getElementById('psSizeLabel'); if (lbl) lbl.textContent = selSize;
+        findVariant();
+    }));
 
-            const image = document.getElementById('mainImage');
+    // Auto-select if only one option
+    if (colorBtns.length === 1) colorBtns[0].click();
+    if (sizeBtns.length === 1 && !sizeBtns[0].classList.contains('unavail')) sizeBtns[0].click();
+    if (!hasVars && variants.length === 1) { selVariant = variants[0]; updateAvail(); }
+    if (!hasVars && variants.length === 0 && $reserveBtn && basePrice > 0) $reserveBtn.disabled = false;
 
-            if (image) {
-                image.src = button.dataset.image;
-            }
-        });
-    });
-
-    document.getElementById('addToCartForm').addEventListener('submit', (event) => {
-        if (!selectedVariant || Number(selectedVariant.stock || 0) <= 0) {
-            event.preventDefault();
-            message.style.display = 'block';
-            message.textContent = 'اختاري اللون والمقاس المتوفرين أولًا.';
+    // ── AJAX Add to Cart ──
+    window.psAddToCart = async () => {
+        if (!selVariant || Number(selVariant.stock||0) <= 0) {
+            showMsg('اختاري الخيارات المتاحة أولاً.', 'error'); return;
         }
-    });
+        const qty = parseInt($qty.value || 1);
+        $addCart.disabled = true;
+        $addCart.querySelector('span').textContent = '…';
+        try {
+            const res = await fetch(cartUrl, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},
+                body: JSON.stringify({product_variant_id: selVariant.id, quantity: qty})
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'تعذرت الإضافة.');
+            showMsg('تمت الإضافة للسلة ✓', 'success');
+            // Update cart count in the layout header
+            document.querySelectorAll('[data-cart-count]').forEach(el => {
+                el.textContent = data.cart_count ?? (parseInt(el.textContent||0) + qty);
+            });
+        } catch(e) {
+            showMsg(e.message || 'تعذرت الإضافة، حاولي مرة أخرى.', 'error');
+        } finally {
+            $addCart.disabled = false;
+            $addCart.querySelector('span').textContent = window.StorefrontConfig?.language === 'en' ? 'Add to cart' : 'أضيفي للسلة';
+        }
+    };
 
-    document.getElementById('wishlistButton').addEventListener('click', function () {
-        this.textContent = this.textContent === '♡' ? '♥' : '♡';
-
-        message.style.display = 'block';
-        message.textContent = 'سيتم ربط المفضلة بحساب العميل في مرحلة الحساب والمفضلة.';
-    });
-
-    let theme = localStorage.siteTheme || 'light';
-
-    function applyTheme() {
-        document.body.classList.toggle('dark', theme === 'dark');
-        document.getElementById('theme').textContent = theme === 'dark' ? '☀' : '☾';
+    function showMsg(text, type) {
+        $msg.textContent = text;
+        $msg.className = `ps-msg ${type}`;
+        clearTimeout(window._psMsgTimer);
+        window._psMsgTimer = setTimeout(() => { $msg.className = 'ps-msg'; $msg.textContent = ''; }, 4000);
     }
 
-    document.getElementById('theme').addEventListener('click', () => {
-        theme = theme === 'dark' ? 'light' : 'dark';
-        localStorage.siteTheme = theme;
-        applyTheme();
-    });
+    // ── Wishlist toggle ──
+    window.psToggleWish = async () => {
+        try {
+            const res = await fetch(wishUrl, {
+                method: 'POST',
+                headers: {'Accept':'application/json','X-CSRF-TOKEN':csrf,'Content-Type':'application/json'}
+            });
+            if (res.status === 401) { location.href = @json(route('login')); return; }
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || '');
+            const inWish = data.in_wishlist ?? false;
+            $wishBtn.classList.toggle('active', inWish);
+            $wishBtn.textContent = inWish ? '♥' : '♡';
+            $wishBtn.setAttribute('aria-label', inWish ? 'إزالة من المفضلة' : 'إضافة للمفضلة');
+        } catch(e) {
+            if (e.message) showMsg(e.message, 'error');
+        }
+    };
 
-    document.getElementById('language').addEventListener('click', () => {
-        alert('سيتم ربط النصوص الإنجليزية الكاملة ببيانات المنتج في مرحلة توحيد الترجمة.');
-    });
+    // ── Reservation Modal ──
+    window.psOpenModal  = () => { const m = document.getElementById('psModal'); if (m) { m.classList.add('open'); m.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; } };
+    window.psCloseModal = () => { const m = document.getElementById('psModal'); if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden','true'); document.body.style.overflow=''; } };
 
-    applyTheme();
+    window.psSubmitReservation = async () => {
+        const fb = document.getElementById('psResFeedback');
+        const sub = document.getElementById('psResSubmit');
+        const name = document.getElementById('psResName')?.value.trim();
+        const phone = document.getElementById('psResPhone')?.value.trim();
+        const email = document.getElementById('psResEmail')?.value.trim();
+        const qty = Math.max(1, parseInt($qty.value || 1));
+        if (!name || !phone) { fb.textContent = 'يرجى إدخال الاسم ورقم الجوال.'; return; }
+        if (hasVars && !selVariant) { fb.textContent = 'يرجى اختيار الخيارات أولاً.'; return; }
+        sub.disabled = true; fb.textContent = 'جارٍ إرسال الطلب…';
+        try {
+            const res = await fetch(resUrl, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},
+                body: JSON.stringify({product_id:productId,product_variant_id:selVariant?.id||null,quantity:qty,customer_name:name,customer_phone:phone,customer_email:email||null})
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(Object.values(data.errors||{}).flat().join(' ') || data.message || 'تعذر الإرسال.');
+            fb.textContent = `تم استلام طلبك. رقم الحجز: ${data.reservation_number}`;
+            sub.textContent = 'تم الإرسال ✓';
+        } catch(e) { fb.textContent = e.message || 'خطأ، حاولي مرة أخرى.'; sub.disabled = false; }
+    };
 
-    if (colorButtons.length === 1) {
-        colorButtons[0].click();
-    }
-
-    if (sizeButtons.length === 1 && !sizeButtons[0].classList.contains('disabled')) {
-        sizeButtons[0].click();
-    }
-
-    if (colorButtons.length === 0 && sizeButtons.length === 0 && variants.length === 0 && reservationButton && baseProductPrice > 0) {
-        reservationButton.disabled = false;
-    }
-
-    if (colorButtons.length === 0 && sizeButtons.length === 0 && variants.length === 1) {
-        selectedVariant = variants[0];
-        updateAvailability();
-    }
+    // Initial price render
+    if (window.renderOmrPrices) window.renderOmrPrices();
+})();
 </script>
-
-</body>
-</html>
+@endpush

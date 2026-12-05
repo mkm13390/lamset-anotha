@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\StockTransferController;
 use App\Http\Controllers\Admin\StockCountController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PosController;
+use App\Http\Controllers\Admin\PosGatewayController;
 use App\Http\Controllers\Admin\PosOperationsController;
 use App\Http\Controllers\Admin\PosShiftController;
 use App\Http\Controllers\Admin\ProductImportController;
@@ -156,12 +157,20 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
         );
     }
 
+    // on_sale filter
+    if ($request->boolean('on_sale')) {
+        $query->whereHas('variants', fn ($q) =>
+            $q->where('is_on_sale', true)->where('is_active', true)
+        );
+    }
+
     match ($request->query('sort')) {
-        'price_low' => $query->orderBy('price'),
+        'price_low'  => $query->orderBy('price'),
         'price_high' => $query->orderByDesc('price'),
-        'oldest' => $query->oldest(),
-        'newest' => $query->newArrivals()->orderByDesc('published_at'),
-        default => $query->latest(),
+        'oldest'     => $query->oldest(),
+        // removed the 30-day newArrivals() scope so the page always shows results
+        'newest'     => $query->orderByDesc('created_at'),
+        default      => $query->latest(),
     };
 
     $products = $query
@@ -215,6 +224,36 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
         )
     );
 })->name('products.index');
+
+// ── صفحة التخفيضات ────────────────────────────────────────
+Route::get('/sale', function (\Illuminate\Http\Request $request) {
+    $query = \App\Models\Product::with(['images', 'category', 'variants'])
+        ->where('is_active', true)
+        ->whereHas('variants', fn ($q) =>
+            $q->where('is_on_sale', true)->where('is_active', true)
+        );
+
+    match ($request->query('sort')) {
+        'price_low'  => $query->orderBy('price'),
+        'price_high' => $query->orderByDesc('price'),
+        default      => $query->latest(),
+    };
+
+    $products = $query->paginate(20)->withQueryString();
+
+    $productBadgeAssignments = \App\Models\ProductBadgeAssignment::query()
+        ->with('badge')
+        ->whereIn('product_id', $products->getCollection()->pluck('id'))
+        ->where('is_active', true)
+        ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+        ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
+        ->whereHas('badge', fn ($q) => $q->where('is_active', true)->where('show_on_card', true))
+        ->get()
+        ->sortByDesc(fn ($a) => $a->badge?->priority ?? 0)
+        ->groupBy('product_id');
+
+    return view('products.sale', compact('products', 'productBadgeAssignments'));
+})->name('sale.index');
 
 Route::get('/products/{product}', function (\App\Models\Product $product) {
     abort_unless($product->is_active, 404);
@@ -381,20 +420,14 @@ Route::post(
     '/payments/thawani/webhook',
     [ThawaniPaymentController::class, 'webhook']
 )
-    ->withoutMiddleware([
-        \App\Http\Middleware\VerifyCsrfToken::class,
-        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
-    ])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.thawani.webhook');
 
 Route::post(
     '/payments/bank-muscat/response',
     [BankMuscatPaymentController::class, 'response']
 )
-    ->withoutMiddleware([
-        \App\Http\Middleware\VerifyCsrfToken::class,
-        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
-    ])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.bank_muscat.response');
 
 
@@ -1124,6 +1157,55 @@ Route::get(
 
     /*
     |--------------------------------------------------------------------------
+    | POS Quick Inventory (إضافة منتج / مخزون من نقطة البيع)
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/admin/pos/variants/search',
+        [PosOperationsController::class, 'searchVariants']
+    )->name('admin.pos.variants.search');
+
+    Route::post(
+        '/admin/pos/quick-add-product',
+        [PosOperationsController::class, 'quickAddProduct']
+    )->name('admin.pos.products.quick-add');
+
+    Route::post(
+        '/admin/pos/quick-restock',
+        [PosOperationsController::class, 'quickRestock']
+    )->name('admin.pos.products.restock');
+
+    /*
+    |--------------------------------------------------------------------------
+    | POS Payment Gateway (Thawani QR + بنك مسقط يدوي)
+    |--------------------------------------------------------------------------
+    */
+
+    // Thawani
+    Route::post(
+        '/admin/pos/payment/thawani/session',
+        [PosGatewayController::class, 'thawaniCreateSession']
+    )->name('admin.pos.payment.thawani.session');
+
+    Route::get(
+        '/admin/pos/payment/thawani/check/{sessionId}',
+        [PosGatewayController::class, 'thawaniCheckStatus']
+    )->name('admin.pos.payment.thawani.check');
+
+    Route::get(
+        '/admin/pos/payment/thawani/callback',
+        [PosGatewayController::class, 'thawaniCallback']
+    )->name('admin.pos.payment.thawani.callback');
+
+    // بنك مسقط — إدخال يدوي لرمز الموافقة
+    Route::post(
+        '/admin/pos/payment/terminal/manual-approve',
+        [PosGatewayController::class, 'terminalManualApprove']
+    )->name('admin.pos.payment.terminal.manual');
+
+    /*
+    |--------------------------------------------------------------------------
     | POS Shifts
     |--------------------------------------------------------------------------
     */
@@ -1815,15 +1897,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::post('/shopping-assistant', \App\Http\Controllers\ShoppingAssistantController::class)
     ->middleware('throttle:10,1')->name('shopping-assistant.ask');
 
-Route::get('/admin/international-shipping',
-    [\App\Http\Controllers\Admin\InternationalShippingController::class, 'index'])->name('admin.international-shipping.index');
-Route::post('/admin/international-shipping',
-    [\App\Http\Controllers\Admin\InternationalShippingController::class, 'update'])->name('admin.international-shipping.update');
+// International shipping & gift options — admin only
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/international-shipping',
+        [\App\Http\Controllers\Admin\InternationalShippingController::class, 'index'])->name('admin.international-shipping.index');
+    Route::post('/admin/international-shipping',
+        [\App\Http\Controllers\Admin\InternationalShippingController::class, 'update'])->name('admin.international-shipping.update');
 
-Route::get('/admin/gift-options',
-    [\App\Http\Controllers\Admin\GiftOptionsController::class, 'index'])->name('admin.gift-options.index');
-Route::post('/admin/gift-options',
-    [\App\Http\Controllers\Admin\GiftOptionsController::class, 'update'])->name('admin.gift-options.update');
+    Route::get('/admin/gift-options',
+        [\App\Http\Controllers\Admin\GiftOptionsController::class, 'index'])->name('admin.gift-options.index');
+    Route::post('/admin/gift-options',
+        [\App\Http\Controllers\Admin\GiftOptionsController::class, 'update'])->name('admin.gift-options.update');
+});
 
 use App\Http\Controllers\ProductReservationController as StorefrontProductReservationController;
 
@@ -1851,6 +1936,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 });
 
 
-Route::delete('/admin/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('admin.products.destroy');
-Route::get('/admin/inventory/export/excel', [App\Http\Controllers\Admin\InventoryController::class, 'exportExcel'])->name('admin.inventory.export.excel');
-Route::get('/admin/inventory/export/pdf', [App\Http\Controllers\Admin\InventoryController::class, 'exportPdf'])->name('admin.inventory.export.pdf');
+// Product delete & inventory exports — admin/staff only
+Route::middleware(['auth', 'role:admin,staff'])->group(function () {
+    Route::delete('/admin/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::get('/admin/inventory/export/excel', [App\Http\Controllers\Admin\InventoryController::class, 'exportExcel'])->name('admin.inventory.export.excel');
+    Route::get('/admin/inventory/export/pdf', [App\Http\Controllers\Admin\InventoryController::class, 'exportPdf'])->name('admin.inventory.export.pdf');
+});

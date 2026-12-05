@@ -6,437 +6,324 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>نقطة البيع | لمسة أنوثة</title>
     <link rel="icon" href="{{ asset('images/logo.jpeg') }}">
-    <style>
+
+<style>
 /* ════════════════════════════════════════════════════
-   LAMSA POS — Professional Design System
+   LAMSA POS — Purple Professional Design (v9)
    ════════════════════════════════════════════════════ */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-    --red:#C8232B;
-    --navy:#0F1D2E;
-    --navy2:#1B2E45;
-    --bg:#F1F4F8;
+    --purple:#6D28D9;
+    --purple2:#4F46E5;
+    --purple3:#7C3AED;
+    --navy:#1E1033;
+    --navy2:#2D1B5E;
+    --bg:#F5F3FF;
     --card:#FFFFFF;
-    --text:#1A202C;
-    --muted:#6B7A8D;
-    --border:#E2E8F0;
-    --shadow:0 1px 8px rgba(15,29,46,.07);
-    --shadow-md:0 4px 18px rgba(15,29,46,.1);
+    --text:#1A0533;
+    --muted:#6B6B8D;
+    --border:#DDD6FE;
+    --shadow:0 1px 8px rgba(109,40,217,.07);
+    --shadow-md:0 4px 18px rgba(109,40,217,.12);
+    --cash:#16A34A;--cash-bg:#DCFCE7;--cash-border:#86EFAC;
+    --card-pay:#2563EB;--card-bg:#DBEAFE;--card-border:#93C5FD;
+    --transfer:#7C3AED;--transfer-bg:#EDE9FE;--transfer-border:#C4B5FD;
+    --mixed:#EA580C;--mixed-bg:#FFEDD5;--mixed-border:#FED7AA;
 }
 body.dark{
-    --bg:#0D1117;--card:#161B22;--text:#E6EDF3;
-    --muted:#8B949E;--border:#21262D;
+    --bg:#0D0A1A;--card:#160D2A;--text:#E8E0F5;
+    --muted:#9080B0;--border:#2D1B5E;
     --shadow:0 1px 8px rgba(0,0,0,.35);
     --shadow-md:0 4px 18px rgba(0,0,0,.45);
 }
-body{
-    font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
-    background:var(--bg);color:var(--text);
-}
+body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit}
 
-/* ── Layout ─────────────────────────────────────────── */
+/* Layout */
 .app{min-height:100vh;display:grid;grid-template-columns:230px 1fr}
 
-/* ── Sidebar ──────────────────────────────────────── */
-.side{
-    background:var(--navy);color:#EEF2F7;
-    padding:0;position:sticky;top:0;height:100vh;
-    overflow-y:auto;display:flex;flex-direction:column;
-}
-.logo{
-    padding:16px;display:flex;align-items:center;justify-content:center;
-    border-bottom:1px solid rgba(255,255,255,.07);
-    margin-bottom:8px;flex-shrink:0;
-}
+/* Sidebar */
+.side{background:var(--navy);color:#EEF2F7;padding:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.logo{padding:16px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:8px;flex-shrink:0}
 .logo img{width:160px;height:66px;object-fit:contain}
 .nav{padding:0 10px 20px;flex:1}
-.nav a{
-    display:flex;align-items:center;gap:9px;padding:10px 11px;
-    border-radius:8px;margin:1px 0;font-size:13px;
-    color:rgba(238,242,247,.72);transition:background .15s,color .15s;
-}
+.nav a{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:8px;margin:1px 0;font-size:13px;color:rgba(238,242,247,.72);transition:background .15s,color .15s}
 .nav a:hover{background:rgba(255,255,255,.07);color:#EEF2F7}
-.nav a.active{background:var(--red);color:#fff;font-weight:600}
+.nav a.active{background:var(--purple);color:#fff;font-weight:600}
 
-/* ── Top bar ───────────────────────────────────────── */
+/* Top bar */
 .main{min-width:0;display:flex;flex-direction:column}
-.top{
-    height:60px;padding:0 20px;
-    display:flex;align-items:center;justify-content:space-between;
-    background:var(--card);border-bottom:1px solid var(--border);
-    position:sticky;top:0;z-index:100;flex-shrink:0;
-    box-shadow:var(--shadow);
-}
+.top{height:60px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-shrink:0;box-shadow:var(--shadow)}
 .top h1{font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px}
-.pos-wordmark{
-    font-size:10px;letter-spacing:1.6px;text-transform:uppercase;
-    background:var(--navy);color:#fff;border-radius:7px;
-    padding:5px 9px;direction:ltr;font-weight:700;
-}
+.pos-wordmark{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;background:var(--purple);color:#fff;border-radius:7px;padding:5px 9px;direction:ltr;font-weight:700}
 .tools{display:flex;gap:7px}
 .tool{
-    height:36px;padding:0 11px;
-    border:1px solid var(--border);border-radius:8px;
-    background:var(--card);color:var(--text);cursor:pointer;font-size:14px;
-    transition:background .15s;
+    height:38px;padding:0 12px;
+    border:1.5px solid var(--border);border-radius:10px;
+    background:var(--card);color:var(--text);cursor:pointer;font-size:14px;font-weight:700;
+    box-shadow:0 3px 0 rgba(0,0,0,.1),0 1px 4px rgba(0,0,0,.06);
+    transform:translateY(0);
+    transition:transform .08s,box-shadow .08s,background .1s;
 }
-.tool:hover{background:var(--bg)}
+.tool:hover{background:var(--bg);transform:translateY(-1px);box-shadow:0 4px 0 rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.08)}
+.tool:active{transform:translateY(2px)!important;box-shadow:0 1px 0 rgba(0,0,0,.08)!important}
 
-/* ── Content ───────────────────────────────────────── */
+/* Content */
 .content{padding:14px 18px 60px;flex:1}
 
-/* ── Notices ──────────────────────────────────────── */
+/* Notices */
 .notice{padding:10px 13px;border-radius:9px;margin-bottom:12px;font-size:13px}
 .notice.success{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
 .notice.error{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
 
-/* ── Shift strip ──────────────────────────────────── */
-.shift-strip{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:10px;padding:9px 14px;margin-bottom:12px;
-    border-radius:10px;border:1px solid var(--border);
-    background:var(--card);box-shadow:var(--shadow);
-}
+/* Shift strip */
+.shift-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)}
 .shift-strip.open{border-color:#A7F3D0;background:#F0FDF4}
 .shift-strip.closed{border-color:#FECACA;background:#FFF1F2}
 body.dark .shift-strip.open{background:#0A1F14;border-color:#166534}
 body.dark .shift-strip.closed{background:#1F0A0A;border-color:#991B1B}
 .shift-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
-.shift-badge{
-    display:inline-flex;align-items:center;gap:5px;
-    padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;
-}
+.shift-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}
 .shift-badge.open{background:#D1FAE5;color:#065F46}
 .shift-badge.closed{background:#FEE2E2;color:#991B1B}
-.shift-link{
-    height:34px;padding:0 12px;display:inline-flex;align-items:center;
-    border-radius:8px;background:var(--navy);color:#fff;font-size:12px;font-weight:600;
-    transition:opacity .15s;
-}
+.shift-link{height:34px;padding:0 12px;display:inline-flex;align-items:center;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:600;transition:opacity .15s}
 .shift-link:hover{opacity:.85}
 
-/* ── POS lock ─────────────────────────────────────── */
-.pos-lock{
-    padding:28px;text-align:center;
-    border:1px solid #FECACA;background:#FFF1F2;color:#991B1B;
-    border-radius:14px;margin-bottom:16px;
-}
+/* POS lock */
+.pos-lock{padding:28px;text-align:center;border:1px solid #FECACA;background:#FFF1F2;color:#991B1B;border-radius:14px;margin-bottom:16px}
 body.dark .pos-lock{background:#2B1113;border-color:#7F1D1D;color:#FCA5A5}
 .pos-lock h2{margin-bottom:8px;font-size:18px;font-weight:800}
 .pos-lock p{font-size:13px;line-height:1.75;margin-bottom:14px}
-.pos-lock a{
-    display:inline-flex;align-items:center;height:40px;padding:0 16px;
-    border-radius:8px;background:var(--red);color:#fff;font-weight:700;
-    transition:opacity .15s;
-}
+.pos-lock a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;background:var(--purple);color:#fff;font-weight:700;transition:opacity .15s}
 .pos-lock a:hover{opacity:.9}
 
-/* ── Shortcut bar ─────────────────────────────────── */
-.shortcut-bar{
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:7px;margin-bottom:12px;
-}
+/* ════ SHORTCUT BAR — 3D COLORFUL BUTTONS ════════════ */
+.shortcut-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .shortcut{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:4px;padding:8px 5px;min-height:62px;
-    border:1px solid var(--border);border-radius:11px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:10px 5px;min-height:76px;
+    border:1.5px solid var(--border);border-radius:14px;
     background:var(--card);color:var(--text);
-    font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3;
-    transition:border-color .12s,background .12s,box-shadow .12s;
+    font-size:11px;font-weight:800;cursor:pointer;text-align:center;line-height:1.3;
+    position:relative;overflow:hidden;
+    box-shadow:0 5px 0 rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.07);
+    transform:translateY(0);
+    transition:transform .08s cubic-bezier(.4,0,.2,1),box-shadow .08s cubic-bezier(.4,0,.2,1),background .12s;
 }
-.shortcut:hover{
-    border-color:var(--red);background:#FFF5F5;
-    box-shadow:0 2px 8px rgba(200,35,43,.12);
+.shortcut::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:48%;
+    background:linear-gradient(180deg,rgba(255,255,255,.24) 0%,transparent 100%);
+    pointer-events:none;border-radius:12px 12px 0 0;
 }
+.shortcut:hover{transform:translateY(-2px);box-shadow:0 7px 0 rgba(0,0,0,.14),0 4px 14px rgba(0,0,0,.12)}
+.shortcut:active{transform:translateY(4px)!important;box-shadow:0 1px 0 rgba(0,0,0,.1)!important}
 .pos-ico{
     display:flex;align-items:center;justify-content:center;
-    width:30px;height:30px;border-radius:8px;
-    background:#EEF2F7;color:var(--navy);font-size:17px;line-height:1;
+    width:38px;height:38px;border-radius:11px;
+    background:#EDE9FE;color:var(--purple);
+    font-size:22px;line-height:1;
     transition:background .12s;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.55);
 }
-body.dark .pos-ico{background:#21262D;color:#E6EDF3}
-.shortcut[data-shortcut-action="complete"]{
-    background:var(--navy);color:#fff;border-color:var(--navy);
-}
-.shortcut[data-shortcut-action="complete"]:hover{
-    background:var(--navy2);border-color:var(--navy2);box-shadow:none;
-}
-.shortcut[data-shortcut-action="complete"] .pos-ico{background:rgba(255,255,255,.12);color:#fff}
-.shortcut[data-shortcut-action="hold"],
-.shortcut[data-shortcut-action="held"]{border-color:#86EFAC;background:#F0FDF4;color:#065F46}
-.shortcut[data-shortcut-action="hold"] .pos-ico,
-.shortcut[data-shortcut-action="held"] .pos-ico{background:#A7F3D0;color:#065F46}
+body.dark .pos-ico{background:#2D1B5E;color:#A78BFA;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+/* Individual shortcut colors */
+.shortcut[data-shortcut-action="search"]{border-color:#BFDBFE}
+.shortcut[data-shortcut-action="search"] .pos-ico{background:#DBEAFE;color:#1D4ED8}
+.shortcut[data-shortcut-action="barcode"]{border-color:#A5B4FC}
+.shortcut[data-shortcut-action="barcode"] .pos-ico{background:#E0E7FF;color:#4338CA}
+.shortcut[data-shortcut-action="hold"]{border-color:#FDE68A;background:#FFFEF5}
+.shortcut[data-shortcut-action="hold"] .pos-ico{background:#FEF3C7;color:#D97706}
+.shortcut[data-shortcut-action="held"]{border-color:#A7F3D0;background:#F0FDF8}
+.shortcut[data-shortcut-action="held"] .pos-ico{background:#D1FAE5;color:#059669}
+.shortcut[data-shortcut-action="customer"]{border-color:#99F6E4}
+.shortcut[data-shortcut-action="customer"] .pos-ico{background:#CCFBF1;color:#0D9488}
+.shortcut[data-shortcut-action="discount"]{border-color:#FED7AA}
+.shortcut[data-shortcut-action="discount"] .pos-ico{background:#FFEDD5;color:#EA580C}
+.shortcut[data-shortcut-action="history"]{border-color:#DDD6FE}
+.shortcut[data-shortcut-action="history"] .pos-ico{background:#EDE9FE;color:#7C3AED}
+.shortcut[data-shortcut-action="print"]{border-color:#CBD5E1}
+.shortcut[data-shortcut-action="print"] .pos-ico{background:#F1F5F9;color:#475569}
+.shortcut[data-shortcut-action="new"]{border-color:#C4B5FD}
+.shortcut[data-shortcut-action="new"] .pos-ico{background:#EDE9FE;color:var(--purple)}
+.shortcut[data-shortcut-action="return"]{border-color:#FECACA}
+.shortcut[data-shortcut-action="return"] .pos-ico{background:#FEE2E2;color:#DC2626}
+.shortcut[data-shortcut-action="exchange"]{border-color:#BAE6FD}
+.shortcut[data-shortcut-action="exchange"] .pos-ico{background:#E0F2FE;color:#0284C7}
+.shortcut[data-shortcut-action="drawer"]{border-color:#D9F99D}
+.shortcut[data-shortcut-action="drawer"] .pos-ico{background:#ECFCCB;color:#65A30D}
+/* Complete — always purple 3D */
+.shortcut[data-shortcut-action="complete"]{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 5px 0 rgba(79,46,120,.7),0 2px 10px rgba(109,40,217,.25)}
+.shortcut[data-shortcut-action="complete"]:hover{background:var(--purple2);border-color:var(--purple2);box-shadow:0 7px 0 rgba(79,46,120,.7),0 4px 16px rgba(109,40,217,.3)}
+.shortcut[data-shortcut-action="complete"]:active{box-shadow:0 1px 0 rgba(79,46,120,.6)!important}
+.shortcut[data-shortcut-action="complete"] .pos-ico{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.3)}
+/* Dark mode — reset individual light backgrounds */
+body.dark .shortcut:not([data-shortcut-action="complete"]){background:var(--card);border-color:var(--border)}
 
-/* ── POS grid ─────────────────────────────────────── */
-.pos-grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;align-items:start}
+/* POS grid */
+.pos-grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:14px;align-items:start}
 
-/* ── Cards ────────────────────────────────────────── */
-.card{
-    background:var(--card);border:1px solid var(--border);
-    border-radius:14px;box-shadow:var(--shadow);
-    overflow:hidden;
-}
-.card-head{
-    padding:13px 16px;border-bottom:1px solid var(--border);
-    display:flex;align-items:center;justify-content:space-between;
-}
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .card-head h2{font-size:16px;font-weight:800}
 .card-head p{font-size:11px;color:var(--muted);margin-top:3px}
 .pos-heading-mark{font-size:11px;font-weight:500;color:var(--muted)}
 
-/* ── Catalog ──────────────────────────────────────── */
+/* Catalog */
 .lamsa-catalog{display:flex;flex-direction:column;min-width:0;overflow:hidden}
 
-/* ── Search wrap ──────────────────────────────────── */
-.search-wrap{
-    padding:11px 14px;
-    display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:9px;
-    border-bottom:1px solid var(--border);background:var(--card);
-}
-.search-wrap input,.search-wrap select{
-    height:42px;padding:0 11px;
-    border:1.5px solid var(--border);border-radius:9px;
-    background:var(--bg);color:var(--text);
-    outline:none;font-size:13px;transition:border-color .15s,box-shadow .15s;
-}
-.search-wrap input:focus,.search-wrap select:focus{
-    border-color:var(--red);box-shadow:0 0 0 3px rgba(200,35,43,.08);
-}
+/* Search — prominent barcode bar */
+.search-wrap{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:9px;border-bottom:1px solid var(--border);background:var(--card)}
+.search-wrap input{height:48px;padding:0 16px;border:2.5px solid var(--purple);border-radius:12px;background:var(--bg);color:var(--text);outline:none;font-size:14px;font-weight:600;transition:border-color .15s,box-shadow .15s;box-shadow:0 0 0 4px rgba(109,40,217,.08)}
+.search-wrap input:focus{border-color:var(--purple2);box-shadow:0 0 0 5px rgba(79,70,229,.14)}
+.search-wrap input::placeholder{font-weight:400;color:var(--muted)}
+.search-wrap select{height:48px;padding:0 11px;border:1.5px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);outline:none;font-size:13px;transition:border-color .15s}
+.search-wrap select:focus{border-color:var(--purple)}
 
-/* ── Product grid ─────────────────────────────────── */
-.products,#products{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:11px;padding:14px;background:var(--bg);
-}
+/* Product grid */
+.products,#products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;background:var(--bg);align-items:start}
 
-/* ── Product card ─────────────────────────────────── */
-.product{
-    display:flex;flex-direction:column;min-width:0;
-    border:1.5px solid var(--border);border-radius:13px;
-    overflow:hidden;background:var(--card);
-    transition:box-shadow .15s,transform .15s,border-color .15s;
-}
-.product:hover{
-    box-shadow:0 8px 24px rgba(15,29,46,.12);
-    transform:translateY(-2px);border-color:#CBD5E1;
-}
-.product-image{
-    height:140px;min-height:140px;flex-shrink:0;
-    background:linear-gradient(145deg,#EEF2F7 0%,#E2E8F0 100%);
-    display:grid;place-items:center;overflow:hidden;
-    border-bottom:1px solid var(--border);position:relative;
-}
-body.dark .product-image{background:linear-gradient(145deg,#1A2535 0%,#141E2B 100%)}
-.product-image img{
-    width:100%;height:100%;
-    object-fit:contain;padding:6px;
-    transition:transform .2s;
-}
-.product:hover .product-image img{transform:scale(1.04)}
-.img-placeholder{
-    display:flex;flex-direction:column;align-items:center;gap:6px;
-    color:var(--muted);
-}
-.img-placeholder .ico{font-size:38px;opacity:.45;line-height:1}
-.img-placeholder .lbl{
-    font-size:10px;font-weight:600;text-align:center;
-    max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    opacity:.6;
-}
+/* Product card */
+.product{display:flex;flex-direction:column;min-width:0;border:1.5px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card);transition:box-shadow .15s,transform .15s,border-color .15s}
+.product:hover{box-shadow:0 10px 28px rgba(109,40,217,.18);transform:translateY(-3px);border-color:#C4B5FD}
+.product-image{width:100%;min-height:120px;max-height:300px;flex-shrink:0;background:linear-gradient(145deg,#F5F3FF 0%,#EDE9FE 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--border);position:relative}
+body.dark .product-image{background:linear-gradient(145deg,#1A0F2E 0%,#2D1B5E 100%)}
+.product-image img{width:100%;height:auto;max-height:300px;object-fit:contain;display:block;transition:transform .2s}
+.product:hover .product-image img{transform:scale(1.05)}
+.img-placeholder{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted)}
+.img-placeholder .ico{font-size:42px;opacity:.45;line-height:1}
+.img-placeholder .lbl{font-size:10px;font-weight:600;text-align:center;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
 .product-body{display:flex;flex-direction:column;flex:1;padding:10px;gap:5px}
-.product-body h3{
-    font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;margin:0;
-}
+.product-body h3{font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;margin:0}
 .meta{font-size:11px;color:var(--muted);line-height:1.6;display:none}
 .lamsa-variants{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}
-.lamsa-variant{
-    min-width:30px;min-height:30px;padding:4px 7px;
-    border-radius:7px;border:1.5px solid var(--border);
-    background:var(--bg);color:var(--text);
-    font-size:11px;font-weight:700;cursor:pointer;
-    transition:background .12s,border-color .12s;
-}
-.lamsa-variant:hover:not(:disabled){border-color:var(--red);background:#FFF5F5}
-.lamsa-variant.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lamsa-variant{min-width:30px;min-height:30px;padding:4px 7px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;transition:background .12s,border-color .12s}
+.lamsa-variant:hover:not(:disabled){border-color:var(--purple);background:#EDE9FE}
+.lamsa-variant.active{background:var(--purple);color:#fff;border-color:var(--purple)}
 .lamsa-variant:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .lamsa-stock{font-size:10px;color:var(--muted);margin:0;font-weight:500}
-.product-row{
-    display:flex;flex-direction:column;align-items:stretch;gap:5px;
-    margin-top:auto;padding-top:8px;border-top:1px solid var(--border);
-}
-.price{font-size:15px;font-weight:900;color:var(--text);white-space:nowrap}
-.add{
-    display:block;width:100%;height:38px;border:0;border-radius:9px;
-    background:var(--navy);color:#fff;font-size:12px;font-weight:800;cursor:pointer;
-    transition:background .15s,transform .1s;
-}
-.add:not(:disabled):hover{background:var(--red)}
+.product-row{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)}
+.price{font-size:16px;font-weight:900;color:var(--purple);white-space:nowrap}
+.add{display:block;width:100%;height:40px;border:0;border-radius:9px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,transform .1s}
+.add:not(:disabled):hover{background:var(--purple2)}
 .add:not(:disabled):active{transform:scale(.97)}
 .add:disabled{background:#BFC4CB;cursor:not-allowed;opacity:.7}
 .empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}
 
-/* ── Checkout panel ───────────────────────────────── */
-.cart-panel,.lamsa-checkout{
-    position:sticky;top:76px;min-width:0;
-    max-height:calc(100dvh - 90px);overflow-y:auto;
-}
-.lamsa-checkout>.card-head{
-    background:var(--navy);color:#fff;
-    border-radius:0;position:sticky;top:0;z-index:1;
-    border-bottom:1px solid rgba(255,255,255,.1);
-}
+/* Checkout panel */
+.cart-panel,.lamsa-checkout{position:sticky;top:76px;min-width:0;max-height:calc(100dvh - 90px);overflow-y:auto}
+.lamsa-checkout>.card-head{background:var(--navy);color:#fff;border-radius:0;position:sticky;top:0;z-index:1;border-bottom:1px solid rgba(255,255,255,.1)}
 .lamsa-checkout>.card-head h2{color:#fff;font-size:16px}
-.lamsa-checkout>.card-head p{color:#94A3B8}
-.lamsa-checkout>.card-head .pos-heading-mark{color:#94A3B8}
+.lamsa-checkout>.card-head p{color:#C4B5FD}
+.lamsa-checkout>.card-head .pos-heading-mark{color:#C4B5FD}
 .pos-drawer-close{display:none}
 
-/* V8 cart actions */
-.v8-cart-actions{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:6px;padding:9px 10px 5px;direction:rtl;
-    background:var(--bg);border-bottom:1px solid var(--border);
-}
+/* ════ V8 CART ACTIONS — 3D MINI BUTTONS ════════════ */
+.v8-cart-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:9px 10px 7px;direction:rtl;background:var(--bg);border-bottom:1px solid var(--border)}
 .v8-cart-actions button{
     display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
-    border:1px solid var(--border);background:var(--card);color:var(--text);
-    border-radius:10px;padding:7px 3px;min-height:50px;
-    font-size:11px;font-weight:700;cursor:pointer;transition:background .12s,border-color .12s;
+    border:1.5px solid var(--border);background:var(--card);color:var(--text);
+    border-radius:11px;padding:7px 3px;min-height:56px;font-size:11px;font-weight:800;cursor:pointer;
+    position:relative;overflow:hidden;
+    box-shadow:0 4px 0 rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.06);
+    transform:translateY(0);
+    transition:transform .08s cubic-bezier(.4,0,.2,1),box-shadow .08s;
 }
-.v8-cart-actions button:hover{border-color:var(--red);background:#FFF5F5}
-.v8-cart-actions button span{font-size:18px;line-height:1.1}
-.v8-cart-actions button[data-shortcut-action="hold"],
-.v8-cart-actions button[data-shortcut-action="held"]{
-    background:#F0FDF4;border-color:#A7F3D0;color:#065F46;
+.v8-cart-actions button::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:46%;
+    background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,transparent 100%);
+    pointer-events:none;border-radius:9px 9px 0 0;
 }
+.v8-cart-actions button:hover{transform:translateY(-1px);box-shadow:0 5px 0 rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.1)}
+.v8-cart-actions button:active{transform:translateY(3px)!important;box-shadow:0 1px 0 rgba(0,0,0,.08)!important}
+.v8-cart-actions button span{font-size:22px;line-height:1.1}
+.v8-cart-actions button[data-shortcut-action="hold"]{background:#FFFEF5;border-color:#FDE68A;color:#D97706}
+.v8-cart-actions button[data-shortcut-action="held"]{background:#F0FDF8;border-color:#A7F3D0;color:#059669}
+.v8-cart-actions button[data-shortcut-action="return"]{background:#FFF5F5;border-color:#FECACA;color:#DC2626}
+.v8-cart-actions button[data-shortcut-action="new"]{background:#F5F3FF;border-color:#C4B5FD;color:var(--purple)}
+body.dark .v8-cart-actions button:not([data-shortcut-action="hold"]):not([data-shortcut-action="held"]):not([data-shortcut-action="return"]):not([data-shortcut-action="new"]){background:var(--card);border-color:var(--border)}
 
 /* Cart items */
-.cart-items{
-    display:flex;flex-direction:column;gap:6px;
-    padding:8px 10px;max-height:230px;overflow-y:auto;
-    background:#F8FAFB;
-}
-body.dark .cart-items{background:#0D1117}
+.cart-items{display:flex;flex-direction:column;gap:6px;padding:8px 10px;max-height:230px;overflow-y:auto;background:#F8F5FF}
+body.dark .cart-items{background:#0D0A1A}
 .cart-empty{text-align:center;padding:28px 15px;color:var(--muted);font-size:13px}
-.cart-item{
-    display:grid;grid-template-columns:minmax(0,1fr) auto;
-    align-items:center;gap:8px;padding:9px 10px;
-    border:1px solid var(--border);border-radius:11px;
-    background:var(--card);min-height:0;
-}
-.cart-item.selected-cart-item{
-    outline:2px solid var(--red);outline-offset:-1px;
-    box-shadow:0 0 0 4px rgba(200,35,43,.08);
-}
+.cart-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--border);border-radius:11px;background:var(--card);min-height:0}
+.cart-item.selected-cart-item{outline:2px solid var(--purple);outline-offset:-1px;box-shadow:0 0 0 4px rgba(109,40,217,.1)}
 .cart-item h4{font-size:13px;font-weight:800;line-height:1.3;margin:0 0 2px}
 .cart-item small{font-size:10px;color:var(--muted);display:block;line-height:1.3;overflow-wrap:anywhere}
-.cart-item-total{font-size:13px;font-weight:900;color:var(--red);margin-top:3px}
-.ci-orig{font-size:10px;color:var(--muted);text-decoration:line-through;margin-top:2px}
-.ci-disc-row{display:flex;align-items:center;gap:5px;margin-top:5px}
-.ci-disc{
-    width:80px;height:28px;padding:0 7px;
-    border:1px solid var(--border);border-radius:7px;
-    background:var(--bg);color:var(--text);font-size:12px;outline:0;
-    transition:border-color .12s;
-}
-.ci-disc:focus{border-color:var(--red)}
-.ci-disc-label{font-size:10px;color:var(--muted);white-space:nowrap}
-.ci-disc-badge{
-    font-size:10px;padding:2px 6px;border-radius:5px;
-    background:rgba(200,35,43,.1);color:var(--red);font-weight:700;
-}
+.cart-item-total{font-size:13px;font-weight:900;color:var(--purple);margin-top:3px}
 .qty{display:flex;align-items:center;gap:5px}
-.qty button{
-    width:30px;height:30px;border:1px solid var(--border);border-radius:7px;
-    background:var(--card);color:var(--text);cursor:pointer;font-size:16px;
-    transition:background .12s;
-}
+.qty button{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);cursor:pointer;font-size:16px;transition:background .12s}
 .qty button:hover{background:var(--bg)}
 .qty span{min-width:24px;text-align:center;font-size:12px;font-weight:800}
-.remove{
-    margin-top:4px;width:100%;border:0;background:none;
-    color:var(--red);cursor:pointer;font-size:10px;
-}
+.remove{margin-top:4px;width:100%;border:0;background:none;color:var(--purple);cursor:pointer;font-size:10px}
 
 /* Checkout form */
 .checkout-form{display:flex;flex-direction:column;gap:7px;padding:10px 11px}
 .field{display:grid;gap:4px;min-width:0}
 .field label{font-size:11px;color:var(--muted);font-weight:600}
-.field input,.field select,.field textarea{
-    width:100%;padding:0 10px;
-    border:1.5px solid var(--border);border-radius:8px;
-    background:var(--bg);color:var(--text);outline:0;transition:border-color .12s;
-}
+.field input,.field select,.field textarea{width:100%;padding:0 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);outline:0;transition:border-color .12s}
 .field input,.field select{height:38px}
-.field input:focus,.field select:focus{border-color:var(--red)}
+.field input:focus,.field select:focus{border-color:var(--purple)}
 .field textarea{min-height:50px;max-height:70px;padding:8px 10px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
 /* Register readonly */
-.register-readonly{
-    min-height:38px;display:flex;align-items:center;justify-content:space-between;
-    gap:8px;padding:0 10px;border:1.5px solid var(--border);border-radius:8px;
-    background:var(--bg);font-size:12px;
-}
+.register-readonly{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);font-size:12px}
 
-/* Payment methods */
-.v8-payment-methods{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:6px;direction:rtl;
-}
+/* ════ PAYMENT METHODS — COLORFUL 3D BUTTONS ════════ */
+.v8-payment-methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;direction:rtl}
 .v8-method{
-    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:4px;padding:10px 3px;min-height:70px;
-    background:var(--bg);border:2px solid var(--border);border-radius:11px;
-    color:var(--text);font:inherit;font-size:11px;font-weight:700;cursor:pointer;
-    transition:background .12s,border-color .12s;
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:12px 4px;min-height:86px;border:2.5px solid transparent;border-radius:14px;
+    color:inherit;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+    position:relative;overflow:hidden;
+    box-shadow:0 5px 0 rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.06);
+    transform:translateY(0);
+    transition:transform .08s cubic-bezier(.4,0,.2,1),box-shadow .08s,background .12s;
 }
-.v8-method:hover{border-color:var(--muted)}
-.v8-method[aria-pressed="true"]{background:#EBF4FF;border-color:#2563EB;color:#1D4ED8}
-.v8-method-icon{font-size:22px;line-height:1.2}
-.v8-native-method-field{
-    position:absolute!important;width:1px!important;height:1px!important;
-    padding:0!important;margin:-1px!important;overflow:hidden!important;
-    clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+.v8-method::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:46%;
+    background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,transparent 100%);
+    pointer-events:none;border-radius:12px 12px 0 0;
 }
+.v8-method:hover{transform:translateY(-2px);box-shadow:0 7px 0 rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.1)}
+.v8-method:active{transform:translateY(4px)!important;box-shadow:0 1px 0 rgba(0,0,0,.08)!important}
+.v8-method-icon{display:flex;align-items:center;justify-content:center;line-height:1}
+.v8-method-icon svg{width:34px;height:34px;transition:transform .12s}
+/* Cash — green */
+.v8-method[data-method="cash"]{background:var(--cash-bg);border-color:var(--cash-border);color:var(--cash)}
+.v8-method[data-method="cash"][aria-pressed="true"]{background:var(--cash);border-color:var(--cash);color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.35)}
+/* Card — blue */
+.v8-method[data-method="card"]{background:var(--card-bg);border-color:var(--card-border);color:var(--card-pay)}
+.v8-method[data-method="card"][aria-pressed="true"]{background:var(--card-pay);border-color:var(--card-pay);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+/* Transfer — purple */
+.v8-method[data-method="transfer"]{background:var(--transfer-bg);border-color:var(--transfer-border);color:var(--transfer)}
+.v8-method[data-method="transfer"][aria-pressed="true"]{background:var(--transfer);border-color:var(--transfer);color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+/* Mixed — orange */
+.v8-method[data-method="mixed"]{background:var(--mixed-bg);border-color:var(--mixed-border);color:var(--mixed)}
+.v8-method[data-method="mixed"][aria-pressed="true"]{background:var(--mixed);border-color:var(--mixed);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,.35)}
+
+.v8-native-method-field{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
 /* Payment box */
-.payment-box{
-    border:1px solid var(--border);border-radius:11px;
-    padding:10px;background:var(--bg);display:grid;gap:9px;
-}
+.payment-box{border:1px solid var(--border);border-radius:11px;padding:10px;background:var(--bg);display:grid;gap:9px}
 .payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .payment-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .small-help{color:var(--muted);font-size:12px;line-height:1.6}
-.change-box{
-    padding:9px 12px;border-radius:10px;border:1px dashed var(--border);
-    display:flex;justify-content:space-between;align-items:center;font-weight:700;
-}
-.terminal-note{
-    font-size:11px;padding:7px 9px;
-    border:1px dashed var(--border);border-radius:9px;color:var(--muted);
-}
-.action-panel{
-    border:1px solid var(--border);border-radius:12px;
-    padding:11px;background:var(--bg);display:grid;gap:9px;
-}
+.change-box{padding:9px 12px;border-radius:10px;border:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.terminal-note{font-size:11px;padding:7px 9px;border:1px dashed var(--border);border-radius:9px;color:var(--muted)}
+.action-panel{border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--bg);display:grid;gap:9px}
 
-/* V8 Totals */
-.v8-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;direction:rtl}
-.v8-total-card{
-    min-width:0;padding:12px 10px;border-radius:12px;border:1px solid;
-    display:flex;flex-direction:column;gap:6px;
-}
+/* ════ V8 TOTALS — ALWAYS VISIBLE, LARGE NUMBERS ════ */
+.v8-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;direction:rtl;margin:4px 0}
+.v8-total-card{min-width:0;padding:14px 12px;border-radius:14px;border:1.5px solid;display:flex;flex-direction:column;gap:7px}
 .v8-total-card>span{font-size:11px;font-weight:700}
-.v8-total-card strong{
-    display:block;white-space:nowrap;direction:ltr;text-align:right;
-    font-size:clamp(20px,4.5vw,28px);line-height:1.15;font-weight:900;
-    font-variant-numeric:tabular-nums;
-}
+.v8-total-card strong{display:block;white-space:nowrap;direction:ltr;text-align:right;font-size:clamp(22px,4.5vw,30px);line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums}
 .v8-total-card small{font-size:11px;font-weight:700}
 .v8-order{grid-column:1/-1;background:var(--navy);border-color:var(--navy);color:#fff}
-.v8-order strong{font-size:clamp(28px,6vw,36px);color:#fff}
+.v8-order strong{font-size:clamp(32px,7vw,42px);color:#A78BFA}
 .v8-paid{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
 .v8-balance{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}
 .v8-balance.v8-change{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
@@ -447,24 +334,28 @@ body.dark .v8-balance{background:#1F0A00;border-color:#9A3412;color:#FED7AA}
 .summary{border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
 .line{display:flex;justify-content:space-between;padding:5px 0;color:var(--muted);font-size:12px}
 .line strong{color:var(--text)}
-.line.total{
-    border-top:2px solid var(--border);margin-top:5px;
-    padding-top:10px;font-size:14px;font-weight:800;
-}
-.line.total strong{color:var(--navy);font-size:17px}
-.line.disc-line{color:var(--red)}
+.line.total{border-top:2px solid var(--border);margin-top:5px;padding-top:10px;font-size:14px;font-weight:800}
+.line.total strong{color:var(--purple);font-size:17px}
+.line.disc-line{color:var(--purple)}
 
-/* Pay button */
+/* ════ PAY BUTTON — BIG GREEN 3D ════════════════════ */
 .pay{
-    width:100%;height:50px;border:0;border-radius:11px;
-    background:var(--navy);color:#fff;cursor:pointer;
-    font-size:15px;font-weight:900;margin-top:5px;
-    transition:background .15s,transform .1s;
-    letter-spacing:.3px;
+    width:100%;height:60px;border:0;border-radius:14px;
+    background:linear-gradient(180deg,#22C55E 0%,#16A34A 50%,#15803D 100%);
+    color:#fff;cursor:pointer;font-size:17px;font-weight:900;margin-top:7px;letter-spacing:.5px;
+    position:relative;overflow:hidden;
+    box-shadow:0 7px 0 #14532D,0 10px 24px rgba(22,163,74,.35);
+    transform:translateY(0);
+    transition:transform .08s cubic-bezier(.4,0,.2,1),box-shadow .08s,filter .1s;
 }
-.pay:not(:disabled):hover{background:var(--red)}
-.pay:not(:disabled):active{transform:scale(.99)}
-.pay:disabled{opacity:.45;cursor:not-allowed}
+.pay::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:50%;
+    background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,transparent 100%);
+    pointer-events:none;border-radius:13px 13px 0 0;
+}
+.pay:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 9px 0 #14532D,0 14px 28px rgba(22,163,74,.4)}
+.pay:not(:disabled):active{transform:translateY(5px)!important;box-shadow:0 2px 0 #14532D,0 4px 10px rgba(22,163,74,.2)!important}
+.pay:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 
 /* Recent sales */
 .recent{margin-top:14px}
@@ -475,49 +366,20 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
 tr:last-child td{border-bottom:0}
 
 /* Modals */
-.modal-backdrop{
-    position:fixed;inset:0;z-index:9998;
-    background:rgba(0,0,0,.5);backdrop-filter:blur(2px);
-    display:none;align-items:center;justify-content:center;padding:16px;
-}
+.modal-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:16px}
 .modal-backdrop.show{display:flex}
-.pos-modal{
-    width:min(720px,100%);max-height:88vh;overflow-y:auto;
-    background:var(--card);border:1px solid var(--border);
-    border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:16px;
-}
-.modal-head{
-    display:flex;justify-content:space-between;align-items:center;
-    gap:12px;margin-bottom:12px;
-}
+.pos-modal{width:min(720px,100%);max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:16px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .modal-head h3{margin:0;font-size:16px;font-weight:800}
-.modal-close{
-    border:1px solid var(--border);background:var(--bg);color:var(--text);
-    border-radius:9px;padding:6px 11px;cursor:pointer;
-}
+.modal-close{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;padding:6px 11px;cursor:pointer}
 .modal-list{display:grid;gap:7px}
-.modal-item{
-    border:1px solid var(--border);border-radius:11px;padding:10px;
-    display:flex;gap:10px;justify-content:space-between;align-items:center;
-}
-.modal-item button{
-    border:0;border-radius:8px;padding:7px 12px;cursor:pointer;
-    background:var(--navy);color:#fff;font-weight:700;font:inherit;
-}
+.modal-item{border:1px solid var(--border);border-radius:11px;padding:10px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.modal-item button{border:0;border-radius:8px;padding:7px 12px;cursor:pointer;background:var(--purple);color:#fff;font-weight:700;font:inherit}
 .toolbar-mini{display:flex;gap:7px;flex-wrap:wrap}
-.toolbar-mini button{
-    border:1px solid var(--border);background:var(--bg);color:var(--text);
-    border-radius:9px;padding:7px 11px;cursor:pointer;font:inherit;
-}
+.toolbar-mini button{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;padding:7px 11px;cursor:pointer;font:inherit}
 
 /* Toast */
-.toast-pos{
-    position:fixed;z-index:10000;left:18px;bottom:18px;
-    min-width:220px;max-width:400px;
-    background:var(--navy);color:#fff;border-radius:11px;
-    padding:11px 14px;display:none;
-    box-shadow:0 14px 40px rgba(0,0,0,.2);font-size:13px;
-}
+.toast-pos{position:fixed;z-index:10000;left:18px;bottom:18px;min-width:220px;max-width:400px;background:var(--navy);color:#fff;border-radius:11px;padding:11px 14px;display:none;box-shadow:0 14px 40px rgba(0,0,0,.2);font-size:13px}
 .toast-pos.show{display:block}
 
 /* Mobile cart dock */
@@ -525,13 +387,11 @@ tr:last-child td{border-bottom:0}
 
 /* Responsive */
 @media(min-width:1440px){
-    .pos-grid{grid-template-columns:minmax(0,1fr) 400px}
+    .pos-grid{grid-template-columns:minmax(0,1fr) 420px}
     .products,#products{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:1800px){.products,#products{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:1150px){
-    .products,#products{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+@media(max-width:1150px){.products,#products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:950px){
     .app{grid-template-columns:1fr}.side{display:none}
     .pos-grid{grid-template-columns:1fr}
@@ -545,42 +405,15 @@ tr:last-child td{border-bottom:0}
     .shift-info .muted{display:none}
     .shortcut-bar{display:none}
     .products,#products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
-    .product-image{height:110px;min-height:110px}
-    #lamSaCartDock{
-        position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));
-        left:10px;right:10px;z-index:9997;
-        display:flex;align-items:center;justify-content:space-between;gap:12px;
-        background:var(--navy);color:#fff;
-        border:1px solid #3A4D5F;border-radius:13px;
-        padding:10px 14px;min-height:52px;
-        box-shadow:0 8px 28px rgba(0,0,0,.3);
-        font-size:13px;font-weight:800;cursor:pointer;
-    }
+    .product-image{min-height:100px;max-height:220px}
+    #lamSaCartDock{position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));left:10px;right:10px;z-index:9997;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;border:1px solid #3A2060;border-radius:13px;padding:10px 14px;min-height:52px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:13px;font-weight:800;cursor:pointer}
     .pos-dock-title{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-    .pos-dock-title small{font-size:10px;color:#C2D0DB;font-weight:500}
-    .lamsa-checkout{
-        position:fixed!important;top:0!important;right:0!important;
-        bottom:0!important;left:auto!important;
-        width:min(440px,100vw)!important;max-width:none!important;
-        max-height:100dvh!important;z-index:10000!important;
-        overflow-y:auto!important;visibility:hidden!important;
-        transform:translateX(105%)!important;
-        transition:transform .23s ease,visibility .23s ease!important;
-        border-radius:16px 0 0 16px!important;
-        box-shadow:-12px 0 40px rgba(0,0,0,.25)!important;
-    }
+    .pos-dock-title small{font-size:10px;color:#C4B5FD;font-weight:500}
+    .lamsa-checkout{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(440px,100vw)!important;max-width:none!important;max-height:100dvh!important;z-index:10000!important;overflow-y:auto!important;visibility:hidden!important;transform:translateX(105%)!important;transition:transform .23s ease,visibility .23s ease!important;border-radius:16px 0 0 16px!important;box-shadow:-12px 0 40px rgba(0,0,0,.25)!important}
     body.lamsa-cart-open{overflow:hidden}
-    body.lamsa-cart-open::before{
-        content:'';position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);
-    }
-    body.lamsa-cart-open .lamsa-checkout{
-        visibility:visible!important;transform:translateX(0)!important;
-    }
-    .pos-drawer-close{
-        display:block;position:sticky;top:0;z-index:2;width:100%;
-        padding:12px;border:0;background:#E9EDF1;color:var(--navy);
-        font-weight:800;text-align:right;cursor:pointer;
-    }
+    body.lamsa-cart-open::before{content:'';position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55)}
+    body.lamsa-cart-open .lamsa-checkout{visibility:visible!important;transform:translateX(0)!important}
+    .pos-drawer-close{display:block;position:sticky;top:0;z-index:2;width:100%;padding:12px;border:0;background:#1E1033;color:#fff;font-weight:800;text-align:right;cursor:pointer}
     .v8-payment-methods{grid-template-columns:repeat(2,minmax(0,1fr))}
     .payment-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -590,7 +423,220 @@ tr:last-child td{border-bottom:0}
     .v8-totals{grid-template-columns:1fr}
     .v8-order{grid-column:auto}
 }
-    </style>
+
+/* ════ THEME-MODERN — ذهبي داكن ════════════════════ */
+body.theme-modern{
+    --purple:#C8A456;--purple2:#B8942E;--purple3:#D4AF5A;
+    --navy:#1A2535;--navy2:#243448;
+    --bg:#F4F5F6;--card:#FFF;--text:#1A2535;--muted:#7c8792;--border:#e5e9ed;
+    --shadow:0 2px 10px rgba(20,30,45,.06);--shadow-md:0 6px 20px rgba(20,30,45,.1);
+    background:var(--bg);
+}
+body.theme-modern.dark{--bg:#10161e;--card:#19222c;--text:#eef2f6;--muted:#a1adb9;--border:#303d4a}
+body.theme-modern .side{background:#111d2a}
+body.theme-modern .nav a.active{background:var(--purple);color:#fff}
+body.theme-modern .pos-wordmark{background:var(--navy);color:#fff}
+body.theme-modern .shift-link{background:var(--navy)}
+body.theme-modern .shortcut:hover{background:#FFF8E8;border-color:var(--purple)}
+body.theme-modern .pos-ico{background:#FFF3D0;color:var(--purple)}
+body.theme-modern .shortcut[data-shortcut-action="complete"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+body.theme-modern .shortcut[data-shortcut-action="complete"] .pos-ico{background:rgba(255,255,255,.15);color:#fff}
+body.theme-modern .lamsa-checkout>.card-head{background:var(--navy)}
+body.theme-modern .product-image{background:linear-gradient(145deg,#f8f4e8 0%,#f0e9d2 100%)}
+body.theme-modern .price{color:var(--purple)}
+body.theme-modern .add{background:var(--navy)}
+body.theme-modern .add:not(:disabled):hover{background:var(--purple)}
+body.theme-modern .lamsa-variant.active{background:var(--navy);border-color:var(--navy)}
+body.theme-modern .cart-item-total{color:var(--purple)}
+body.theme-modern .remove{color:var(--purple)}
+body.theme-modern .v8-order{background:var(--navy);border-color:var(--navy)}
+body.theme-modern .line.total strong{color:var(--navy)}
+body.theme-modern .modal-item button{background:var(--navy)}
+body.theme-modern .toast-pos{background:var(--navy)}
+body.theme-modern #lamSaCartDock{background:var(--navy);border-color:#2c3e50}
+body.theme-modern .pos-drawer-close{background:var(--navy);color:#fff}
+/* Payment buttons — golden theme */
+body.theme-modern .v8-method[data-method="cash"][aria-pressed="true"],body.theme-modern .v8-method[data-method="card"][aria-pressed="true"],body.theme-modern .v8-method[data-method="transfer"][aria-pressed="true"],body.theme-modern .v8-method[data-method="mixed"][aria-pressed="true"]{box-shadow:0 6px 16px rgba(26,37,53,.2)}
+body.theme-modern .pay{background:linear-gradient(135deg,#16A34A 0%,#15803D 100%)}
+
+/* ════ THEME-VIVID — ألوان حية مشرقة ════════════════ */
+body.theme-vivid{
+    --purple:#4338CA;--purple2:#3730A3;--purple3:#6366F1;
+    --navy:#0F172A;--navy2:#1E293B;
+    --bg:#F0F9FF;--card:#FFF;--text:#0F172A;--muted:#64748B;--border:#BAE6FD;
+    --shadow:0 2px 10px rgba(15,23,42,.06);
+    background:var(--bg);
+}
+body.theme-vivid .side{background:#0F172A}
+body.theme-vivid .nav a.active{background:#4338CA;box-shadow:0 6px 16px rgba(67,56,202,.35)}
+body.theme-vivid .pos-wordmark{background:#4338CA}
+body.theme-vivid .shift-link{background:#4338CA}
+body.theme-vivid .shortcut:hover{background:#EEF2FF;border-color:#4338CA}
+body.theme-vivid .pos-ico{background:#E0E7FF;color:#4338CA}
+body.theme-vivid .shortcut[data-shortcut-action="complete"]{background:#4338CA;border-color:#4338CA}
+body.theme-vivid .shortcut[data-shortcut-action="complete"] .pos-ico{background:rgba(255,255,255,.18);color:#fff}
+body.theme-vivid .lamsa-checkout>.card-head{background:#0F172A}
+body.theme-vivid .product-image{background:linear-gradient(145deg,#EFF6FF 0%,#DBEAFE 100%)}
+body.theme-vivid .product:hover{border-color:#93C5FD;box-shadow:0 10px 28px rgba(37,99,235,.18)}
+body.theme-vivid .price{color:#4338CA}
+body.theme-vivid .add{background:#4338CA}
+body.theme-vivid .add:not(:disabled):hover{background:#3730A3}
+body.theme-vivid .lamsa-variant.active{background:#4338CA;border-color:#4338CA}
+body.theme-vivid .cart-items{background:#EFF6FF}
+body.theme-vivid .cart-item.selected-cart-item{outline-color:#4338CA;box-shadow:0 0 0 4px rgba(67,56,202,.1)}
+body.theme-vivid .cart-item-total{color:#4338CA}
+body.theme-vivid .remove{color:#4338CA}
+body.theme-vivid .v8-order{background:#0F172A;border-color:#0F172A}
+body.theme-vivid .v8-order strong{color:#A5B4FC}
+body.theme-vivid .line.total strong{color:#4338CA}
+body.theme-vivid .modal-item button{background:#4338CA}
+body.theme-vivid .toast-pos{background:#0F172A}
+body.theme-vivid #lamSaCartDock{background:#0F172A;border-color:#1E293B}
+body.theme-vivid .pos-drawer-close{background:#0F172A;color:#fff}
+body.theme-vivid .pay{background:linear-gradient(135deg,#16A34A 0%,#15803D 100%)}
+
+/* ════ أزرار الإضافة السريعة (منتج / مخزون) ═════════ */
+.pos-quick-btn{
+    height:34px;padding:0 11px;
+    border:1.5px solid var(--border);border-radius:9px;
+    background:var(--card);color:var(--text);cursor:pointer;
+    font-size:11px;font-weight:800;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    box-shadow:0 3px 0 rgba(0,0,0,.1),0 1px 4px rgba(0,0,0,.05);
+    transform:translateY(0);
+    transition:transform .08s,box-shadow .08s;
+}
+.pos-quick-btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.08)}
+.pos-quick-btn:active{transform:translateY(2px)!important;box-shadow:0 1px 0 rgba(0,0,0,.08)!important}
+.pos-quick-btn--product{background:#EDE9FE;border-color:#C4B5FD;color:var(--purple)}
+.pos-quick-btn--restock{background:#DCFCE7;border-color:#86EFAC;color:#166534}
+.card-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-head-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Quick modals */
+.qm-grid{display:grid;gap:11px}
+.qm-search-results{max-height:190px;overflow-y:auto;display:grid;gap:5px;margin-top:4px}
+.qm-selected{padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;display:none}
+.qm-selected h4{font-size:13px;font-weight:800;margin:0 0 3px}
+.qm-selected small{font-size:11px;color:var(--muted)}
+.btn-submit-green{
+    width:100%;height:50px;border:0;border-radius:12px;
+    background:linear-gradient(180deg,#22C55E 0%,#16A34A 60%,#15803D 100%);
+    color:#fff;cursor:pointer;font-size:14px;font-weight:900;
+    box-shadow:0 5px 0 #14532D,0 8px 18px rgba(22,163,74,.3);
+    transform:translateY(0);transition:transform .08s,box-shadow .08s;
+}
+.btn-submit-green:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 0 #14532D,0 10px 22px rgba(22,163,74,.35)}
+.btn-submit-green:not(:disabled):active{transform:translateY(4px)!important;box-shadow:0 1px 0 #14532D!important}
+.btn-submit-green:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.form-error{color:#DC2626;font-size:12px;font-weight:600;padding:6px 0;display:none}
+
+/* ════ مودال الدفع البنكي ══════════════════════════ */
+#cardPayModal .pos-modal{max-width:480px;width:min(480px,96vw)}
+.cpay-header{text-align:center;padding:4px 0 12px}
+.cpay-header .cpay-amount{font-size:2rem;font-weight:900;color:var(--purple);direction:ltr}
+.cpay-header .cpay-label{font-size:.8rem;color:var(--muted);margin-top:2px}
+.cpay-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.cpay-tab{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:12px 8px;border:2.5px solid var(--border);border-radius:14px;
+    background:var(--card);cursor:pointer;transition:all .12s;
+    font-size:12px;font-weight:700;color:var(--muted);
+    position:relative;overflow:hidden;
+}
+.cpay-tab::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:46%;
+    background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,transparent 100%);
+    pointer-events:none;border-radius:12px 12px 0 0;
+}
+.cpay-tab:hover{transform:translateY(-2px);border-color:var(--purple);color:var(--text)}
+.cpay-tab.active{border-color:var(--purple);background:var(--purple-50,#F5F3FF);color:var(--purple)}
+.cpay-tab-icon{font-size:28px;line-height:1}
+.cpay-pane{display:none}
+.cpay-pane.active{display:block}
+.cpay-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 8px}
+#cpay-qr-canvas{background:#fff;border-radius:12px;padding:10px;border:2px solid var(--border)}
+.cpay-qr-status{
+    display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;
+    padding:7px 14px;border-radius:30px;background:#EFF6FF;color:#1D4ED8;
+}
+.cpay-qr-status.paid{background:#DCFCE7;color:#15803D}
+.cpay-qr-status.failed{background:#FEE2E2;color:#DC2626}
+.cpay-qr-timer{font-size:11px;color:var(--muted);direction:ltr}
+.cpay-qr-btn{
+    width:100%;height:46px;border:0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;
+    font-size:14px;font-weight:800;
+    box-shadow:0 5px 0 #1e3a8a,0 6px 16px rgba(37,99,235,.3);
+    transition:transform .08s,box-shadow .08s;
+}
+.cpay-qr-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #1e3a8a}
+.cpay-qr-btn:active:not(:disabled){transform:translateY(4px)!important;box-shadow:0 1px 0 #1e3a8a!important}
+.cpay-qr-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.cpay-link{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.cpay-link a{color:var(--purple);text-decoration:none}
+.cpay-manual-box{background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.cpay-manual-box .cpay-instr{font-size:13px;font-weight:700;margin-bottom:10px;text-align:center}
+.cpay-manual-box .cpay-amount-badge{
+    display:inline-block;background:var(--purple);color:#fff;
+    padding:4px 14px;border-radius:30px;font-size:1.1rem;font-weight:900;direction:ltr;margin-bottom:10px;
+}
+.cpay-manual-box .field{margin-bottom:10px}
+.cpay-manual-box .field label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.cpay-manual-box .field input,.cpay-manual-box .field select{
+    width:100%;height:40px;border:1.5px solid var(--border);border-radius:9px;
+    padding:0 10px;font-size:14px;font-weight:700;background:var(--card);color:var(--text);
+}
+.cpay-approve-btn{
+    width:100%;height:50px;border:0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#16A34A 0%,#15803D 100%);color:#fff;
+    font-size:14px;font-weight:900;
+    box-shadow:0 5px 0 #14532D,0 6px 16px rgba(22,163,74,.3);
+    transition:transform .08s,box-shadow .08s;
+}
+.cpay-approve-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #14532D}
+.cpay-approve-btn:active:not(:disabled){transform:translateY(4px)!important;box-shadow:0 1px 0 #14532D!important}
+.cpay-approve-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.cpay-err{color:#DC2626;font-size:12px;font-weight:600;padding:4px 0;display:none;text-align:center}
+
+/* ════ لوحة تخصيص الألوان ════════════════════════════ */
+#color-panel-btn{position:relative}
+.color-panel{
+    position:fixed;top:65px;left:16px;z-index:9990;
+    width:260px;background:var(--card);border:1px solid var(--border);
+    border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.18);
+    padding:16px;display:none;flex-direction:column;gap:12px;
+    direction:rtl;
+}
+.color-panel.show{display:flex}
+.color-panel-title{
+    font-size:14px;font-weight:800;color:var(--text);
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:10px;border-bottom:1px solid var(--border);
+}
+.color-panel-title button{
+    border:0;background:none;cursor:pointer;font-size:18px;color:var(--muted);
+}
+.color-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.color-row label{font-size:12px;font-weight:600;color:var(--muted);flex:1}
+.color-row input[type=color]{
+    width:40px;height:30px;border:2px solid var(--border);
+    border-radius:8px;cursor:pointer;padding:2px;background:var(--bg);
+}
+.color-presets{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+.color-preset{
+    width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;
+    transition:transform .12s,border-color .12s;flex-shrink:0;
+}
+.color-preset:hover{transform:scale(1.15);border-color:var(--text)}
+.color-panel-actions{display:flex;gap:8px;padding-top:4px}
+.color-panel-actions button{
+    flex:1;height:34px;border-radius:8px;border:0;cursor:pointer;
+    font-size:12px;font-weight:700;
+}
+.btn-reset{background:var(--bg);color:var(--muted);border:1px solid var(--border)!important}
+.btn-apply{background:var(--purple);color:#fff}
+</style>
 </head>
 
 <body>
@@ -603,28 +649,13 @@ tr:last-child td{border-bottom:0}
         </a>
 
         <nav class="nav">
-            <a href="{{ url('/admin') }}">⌂ لوحة التحكم</a>
-
-            <div style="padding:7px 10px 3px;color:#8899aa;font-size:10px;font-weight:700;letter-spacing:.3px">المبيعات</div>
-            <a href="{{ url('/admin/orders') }}">▤ الطلبات</a>
-            <a class="active" href="{{ route('admin.pos.index') }}">▰ نقطة البيع</a>
-            <a href="{{ url('/admin/reports') }}">▥ التقارير</a>
-
-            <div style="padding:7px 10px 3px;color:#8899aa;font-size:10px;font-weight:700;letter-spacing:.3px">المشتريات</div>
-            <a href="{{ route('admin.purchases.index') }}">🧾 أوامر الشراء</a>
-            <a href="{{ route('admin.suppliers.index') }}">♧ الموردون</a>
-
-            <div style="padding:7px 10px 3px;color:#8899aa;font-size:10px;font-weight:700;letter-spacing:.3px">المخزون</div>
-            <a href="{{ route('admin.inventory.index') }}">▦ المخزون</a>
-            <a href="{{ route('admin.inventory.alerts.index') }}">🔔 التنبيهات</a>
-
-            <div style="padding:7px 10px 3px;color:#8899aa;font-size:10px;font-weight:700;letter-spacing:.3px">المنتجات</div>
-            <a href="{{ url('/admin/products/manage') }}">✎ تعديل المنتجات</a>
-            <a href="{{ route('admin.products.create') }}">＋ إضافة منتج</a>
-
-            <div style="padding:7px 10px 3px;color:#8899aa;font-size:10px;font-weight:700;letter-spacing:.3px">أخرى</div>
-            <a href="{{ url('/admin/coupons') }}">٪ الكوبونات</a>
-            <a href="{{ route('admin.customers.index') }}">♙ العملاء</a>
+            <a href="{{ url('/admin') }}">🏠 لوحة التحكم</a>
+            <a href="{{ url('/admin/orders') }}">📦 الطلبات</a>
+            <a href="{{ url('/admin/products/import') }}">👕 المنتجات</a>
+            <a href="{{ url('/admin/coupons') }}">🎟️ الكوبونات</a>
+            <a class="active" href="{{ route('admin.pos.index') }}">🏪 نقطة البيع</a>
+            <a href="{{ route('admin.customers.index') }}">👥 العملاء</a>
+            <a href="{{ url('/admin/reports') }}">📊 التقارير</a>
         </nav>
     </aside>
 
@@ -634,9 +665,53 @@ tr:last-child td{border-bottom:0}
             <h1><span class="pos-wordmark">LAMSA / POS</span><span>نقطة البيع</span></h1>
 
             <div class="tools">
-                <button class="tool" id="theme" type="button">☾</button>
+                <button class="tool" id="color-panel-btn" type="button" title="تخصيص الألوان" style="min-width:38px;font-size:18px">🎨</button>
+                <button class="tool" id="design-switch" type="button" title="تبديل شكل نقطة البيع" style="min-width:54px;font-size:12px;font-weight:800;gap:4px">🎭 ثيم</button>
+                <button class="tool" id="theme" type="button" style="font-size:18px">☾</button>
             </div>
         </header>
+
+        <!-- لوحة تخصيص الألوان -->
+        <div class="color-panel" id="colorPanel">
+            <div class="color-panel-title">
+                <span>🎨 تخصيص الألوان</span>
+                <button onclick="document.getElementById('colorPanel').classList.remove('show')">✕</button>
+            </div>
+
+            <div class="color-row">
+                <label>اللون الأساسي</label>
+                <input type="color" id="cp-primary" value="#6D28D9">
+            </div>
+            <div class="color-row">
+                <label>الشريط الجانبي</label>
+                <input type="color" id="cp-sidebar" value="#1E1033">
+            </div>
+            <div class="color-row">
+                <label>الخلفية</label>
+                <input type="color" id="cp-bg" value="#F5F3FF">
+            </div>
+            <div class="color-row">
+                <label>البطاقات</label>
+                <input type="color" id="cp-card" value="#FFFFFF">
+            </div>
+
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:4px">ألوان جاهزة</div>
+            <div class="color-presets" id="colorPresets">
+                <div class="color-preset" style="background:#6D28D9" data-primary="#6D28D9" data-sidebar="#1E1033" data-bg="#F5F3FF" title="بنفسجي"></div>
+                <div class="color-preset" style="background:#0F172A" data-primary="#2563EB" data-sidebar="#0F172A" data-bg="#F0F9FF" title="أزرق داكن"></div>
+                <div class="color-preset" style="background:#065F46" data-primary="#059669" data-sidebar="#065F46" data-bg="#ECFDF5" title="أخضر"></div>
+                <div class="color-preset" style="background:#9D174D" data-primary="#BE185D" data-sidebar="#9D174D" data-bg="#FDF2F8" title="وردي"></div>
+                <div class="color-preset" style="background:#92400E" data-primary="#D97706" data-sidebar="#92400E" data-bg="#FFFBEB" title="ذهبي"></div>
+                <div class="color-preset" style="background:#1E3A5F" data-primary="#0369A1" data-sidebar="#1E3A5F" data-bg="#F0F8FF" title="بحري"></div>
+                <div class="color-preset" style="background:#3730A3" data-primary="#4F46E5" data-sidebar="#1E1B4B" data-bg="#EEF2FF" title="إنديغو"></div>
+                <div class="color-preset" style="background:#111827" data-primary="#6B7280" data-sidebar="#111827" data-bg="#F9FAFB" title="رمادي"></div>
+            </div>
+
+            <div class="color-panel-actions">
+                <button class="btn-reset" id="cp-reset">↺ افتراضي</button>
+                <button class="btn-apply" id="cp-apply">✓ تطبيق</button>
+            </div>
+        </div>
 
         <div class="content">
 
@@ -674,16 +749,18 @@ tr:last-child td{border-bottom:0}
                 </div>
 
                 <div class="shortcut-bar" aria-label="اختصارات الكاشير">
-                    <button class="shortcut" type="button" data-shortcut-action="search"><span class="pos-ico">⌕</span><span>بحث</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="barcode"><span class="pos-ico">▥</span><span>باركود</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="hold"><span class="pos-ico">▣</span><span>حجز الفاتورة</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="held"><span class="pos-ico">▤</span><span>المحجوزة</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="customer"><span class="pos-ico">♙</span><span>العملاء</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="discount"><span class="pos-ico">%</span><span>خصم</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="history"><span class="pos-ico">↺</span><span>السجل</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="print"><span class="pos-ico">▤</span><span>طباعة</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="new"><span class="pos-ico">＋</span><span>فاتورة جديدة</span></button>
-                    <button class="shortcut" type="button" data-shortcut-action="complete"><span class="pos-ico">✓</span><span>إتمام البيع</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="search"   title="F1 — بحث في المنتجات"><span class="pos-ico">🔍</span><span>بحث</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="barcode"  title="Ctrl+B — مسح باركود"><span class="pos-ico">📷</span><span>باركود</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="hold"     title="F3 — تعليق الفاتورة"><span class="pos-ico">📌</span><span>تعليق</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="held"     title="F4 — الفواتير المعلقة"><span class="pos-ico">📋</span><span>المعلقة</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="customer" title="F2 — اختيار عميل"><span class="pos-ico">👤</span><span>عميل</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="discount" title="F5 — خصم الفاتورة"><span class="pos-ico">🏷️</span><span>خصم</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="history"  title="Ctrl+H — سجل المبيعات"><span class="pos-ico">📜</span><span>السجل</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="return"   title="Ctrl+R — مرتجع"><span class="pos-ico">↩️</span><span>مرتجع</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="exchange" title="Ctrl+E — استبدال"><span class="pos-ico">🔄</span><span>استبدال</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="print"    title="F10 — طباعة آخر فاتورة"><span class="pos-ico">🖨️</span><span>طباعة</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="new"      title="F12 — فاتورة جديدة"><span class="pos-ico">🆕</span><span>جديد</span></button>
+                    <button class="shortcut" type="button" data-shortcut-action="complete" title="Ctrl+Enter — إتمام البيع"><span class="pos-ico">✅</span><span>إتمام</span></button>
                 </div>
             @else
                 <div class="pos-lock">
@@ -696,13 +773,22 @@ tr:last-child td{border-bottom:0}
                     </a>
                 </div>
             @endif
-
-            <div class="pos-grid" @if(!$openShift) style="opacity:.45;pointer-events:none" @endif>
+<div class="pos-grid" @if(!$openShift) style="opacity:.45;pointer-events:none" @endif>
 
                 <section class="card lamsa-catalog">
 
                     <div class="card-head">
-                        <h2>المنتجات <span class="pos-heading-mark">/ اختر وأضف</span></h2>
+                        <div class="card-head-row" style="width:100%">
+                            <h2>المنتجات <span class="pos-heading-mark">/ اختر وأضف</span></h2>
+                            <div class="card-head-actions">
+                                <button type="button" class="pos-quick-btn pos-quick-btn--product" id="btn-quick-add" title="إضافة منتج جديد للنظام">
+                                    🛍️ منتج جديد
+                                </button>
+                                <button type="button" class="pos-quick-btn pos-quick-btn--restock" id="btn-quick-restock" title="إضافة كمية لمنتج موجود">
+                                    📦 إضافة مخزون
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="search-wrap">
@@ -771,11 +857,16 @@ tr:last-child td{border-bottom:0}
                                             src="{{ $imagePath }}"
                                             alt="{{ $product->name_ar ?? 'منتج' }}"
                                             loading="lazy"
+                                            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
                                         >
+                                        <div class="img-placeholder" style="display:none">
+                                            <span class="ico">🛍️</span>
+                                            <span class="lbl">{{ Str::limit($product->name_ar ?? 'منتج', 18) }}</span>
+                                        </div>
                                     @else
                                         <div class="img-placeholder">
                                             <span class="ico">🛍️</span>
-                                            <span class="lbl">{{ mb_substr($product->name_ar ?? 'منتج', 0, 10) }}</span>
+                                            <span class="lbl">{{ Str::limit($product->name_ar ?? 'منتج', 18) }}</span>
                                         </div>
                                     @endif
                                 </div>
@@ -814,7 +905,7 @@ tr:last-child td{border-bottom:0}
                                             data-stock="{{ $stock }}"
                                             @disabled($stock <= 0)
                                         >
-                                            {{ $stock > 0 ? 'إضافة' : 'نفد' }}
+                                            إضافة
                                         </button>
                                     </div>
                                 </div>
@@ -843,12 +934,12 @@ tr:last-child td{border-bottom:0}
 
                     <!-- LAMSA V8: quick actions inside checkout -->
                     <nav class="v8-cart-actions" aria-label="اختصارات السلة">
-                        <button type="button" data-shortcut-action="hold"><span>▣</span> حجز</button>
-                        <button type="button" data-shortcut-action="held"><span>▤</span> المحجوزة</button>
-                        <button type="button" data-shortcut-action="customer"><span>♙</span> عميل</button>
-                        <button type="button" data-shortcut-action="discount"><span>٪</span> خصم</button>
-                        <button type="button" data-shortcut-action="new"><span>＋</span> جديد</button>
-                        <button type="button" data-shortcut-action="print"><span>▧</span> طباعة</button>
+                        <button type="button" data-shortcut-action="hold"     title="تعليق الفاتورة"><span>📌</span> تعليق</button>
+                        <button type="button" data-shortcut-action="held"     title="الفواتير المعلقة"><span>📋</span> المعلقة</button>
+                        <button type="button" data-shortcut-action="customer" title="اختيار عميل"><span>👤</span> عميل</button>
+                        <button type="button" data-shortcut-action="discount" title="خصم على الفاتورة"><span>🏷️</span> خصم</button>
+                        <button type="button" data-shortcut-action="return"   title="مرتجع من مبيعات سابقة"><span>↩️</span> مرتجع</button>
+                        <button type="button" data-shortcut-action="new"      title="فاتورة جديدة"><span>🆕</span> جديد</button>
                     </nav>
 
                     <div class="cart-items" id="cartItems" aria-live="polite">
@@ -930,10 +1021,82 @@ tr:last-child td{border-bottom:0}
 
                         <!-- LAMSA V8: accessible visual payment choices; native select remains authoritative -->
                         <div class="v8-payment-methods" role="group" aria-label="اختيار طريقة الدفع">
-                            <button type="button" class="v8-method" data-method="cash" aria-pressed="true"><span class="v8-method-icon">💵</span><b>نقدي</b></button>
-                            <button type="button" class="v8-method" data-method="card" aria-pressed="false"><span class="v8-method-icon">💳</span><b>بطاقة</b></button>
-                            <button type="button" class="v8-method" data-method="transfer" aria-pressed="false"><span class="v8-method-icon">⇄</span><b>تحويل</b></button>
-                            <button type="button" class="v8-method" data-method="mixed" aria-pressed="false"><span class="v8-method-icon">▦</span><b>مختلط</b></button>
+                            <!-- نقدي -->
+                            <button type="button" class="v8-method" data-method="cash" aria-pressed="true">
+                                <span class="v8-method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                        <!-- Back note -->
+                                        <rect x="4" y="4" width="18" height="11" rx="2" opacity=".35" stroke-width="1.4"/>
+                                        <!-- Front note -->
+                                        <rect x="2" y="8" width="18" height="11" rx="2"/>
+                                        <!-- Center oval -->
+                                        <ellipse cx="11" cy="13.5" rx="3" ry="2.5"/>
+                                        <!-- Corner marks -->
+                                        <circle cx="5.5" cy="10.5" r=".8" fill="currentColor" stroke="none"/>
+                                        <circle cx="16.5" cy="16.5" r=".8" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </span>
+                                <b>نقدي</b>
+                            </button>
+
+                            <!-- بطاقة -->
+                            <button type="button" class="v8-method" data-method="card" aria-pressed="false">
+                                <span class="v8-method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                        <!-- Card outline -->
+                                        <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+                                        <!-- Magnetic stripe -->
+                                        <path d="M2 10h20" stroke-width="3.5" stroke-opacity=".3"/>
+                                        <path d="M2 10h20"/>
+                                        <!-- Chip -->
+                                        <rect x="5" y="13" width="4" height="3" rx=".75"/>
+                                        <line x1="6.3" y1="13" x2="6.3" y2="16"/>
+                                        <line x1="7.7" y1="13" x2="7.7" y2="16"/>
+                                        <line x1="5" y1="14.5" x2="9" y2="14.5"/>
+                                        <!-- Card numbers -->
+                                        <circle cx="13"  cy="14.5" r=".9" fill="currentColor" stroke="none"/>
+                                        <circle cx="15.5" cy="14.5" r=".9" fill="currentColor" stroke="none"/>
+                                        <circle cx="18"  cy="14.5" r=".9" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </span>
+                                <b>بطاقة</b>
+                            </button>
+
+                            <!-- تحويل بنكي -->
+                            <button type="button" class="v8-method" data-method="transfer" aria-pressed="false">
+                                <span class="v8-method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                        <!-- Base -->
+                                        <path d="M3 21h18"/>
+                                        <!-- Columns -->
+                                        <path d="M5 10v11M9.5 10v11M14.5 10v11M19 10v11"/>
+                                        <!-- Roof -->
+                                        <path d="M3 10h18"/>
+                                        <path d="M12 3 2.5 10h19L12 3z"/>
+                                        <!-- Up/down arrows (transfer feel) -->
+                                        <path d="M22 15l2-2-2-2" stroke-width="1.4"/>
+                                    </svg>
+                                </span>
+                                <b>تحويل</b>
+                            </button>
+
+                            <!-- مختلط -->
+                            <button type="button" class="v8-method" data-method="mixed" aria-pressed="false">
+                                <span class="v8-method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                        <!-- Mini card top-left -->
+                                        <rect x="1" y="2" width="11" height="8" rx="1.5"/>
+                                        <line x1="1" y1="5.5" x2="12" y2="5.5"/>
+                                        <!-- Mini note bottom-right -->
+                                        <rect x="12" y="14" width="11" height="8" rx="1.5"/>
+                                        <ellipse cx="17.5" cy="18" rx="2" ry="1.5"/>
+                                        <!-- Connecting arrow -->
+                                        <path d="M13 10 17 14" stroke-dasharray="1.5 1.5"/>
+                                        <path d="M15.5 12.5 17 14l-2 .5"/>
+                                    </svg>
+                                </span>
+                                <b>مختلط</b>
+                            </button>
                         </div>
 
                         <div class="two">
@@ -1070,23 +1233,16 @@ tr:last-child td{border-bottom:0}
                         <div class="summary">
 
                             <div class="line">
-                                <span>المجموع قبل الخصم</span>
+                                <span>المجموع الفرعي</span>
                                 <strong>
                                     <span id="subtotal">0.000</span> <x-omr-symbol />
                                 </strong>
                             </div>
 
-                            <div class="line disc-line" id="lineDiscRow" style="display:none">
-                                <span>خصم الأصناف 🏷</span>
-                                <strong>
-                                    −<span id="lineDiscView">0.000</span> <x-omr-symbol />
-                                </strong>
-                            </div>
-
                             <div class="line">
-                                <span>خصم الطلب</span>
+                                <span>الخصم</span>
                                 <strong>
-                                    −<span id="discountView">0.000</span> <x-omr-symbol />
+                                    <span id="discountView">0.000</span> <x-omr-symbol />
                                 </strong>
                             </div>
 
@@ -1100,7 +1256,7 @@ tr:last-child td{border-bottom:0}
                         </div>
 
                         <button class="pay" id="submitSale" type="submit" disabled>
-                            حفظ عملية البيع
+                            💰 إتمام البيع
                         </button>
 
                     </form>
@@ -1192,10 +1348,17 @@ const routes = {
     hold: @json(route('admin.pos.held.store')),
     heldResumeBase: @json(url('/admin/pos/held-sales')),
     saleBase: @json(url('/admin/pos/sales')),
-    drawer: @json(route('admin.pos.drawer.open'))
+    drawer: @json(route('admin.pos.drawer.open')),
+    quickAdd: @json(route('admin.pos.products.quick-add')),
+    restock: @json(route('admin.pos.products.restock')),
+    variantsSearch: @json(route('admin.pos.variants.search')),
+    thawaniSession: @json(route('admin.pos.payment.thawani.session')),
+    thawaniCheck: @json(url('/admin/pos/payment/thawani/check')),
+    terminalManual: @json(route('admin.pos.payment.terminal.manual')),
 };
 
 let theme = localStorage.adminTheme || 'light';
+let posDesign = localStorage.posDesign || 'classic';
 const cart = new Map();
 let selectedCartId = null;
 let lastSaleId = @json(session('pos_last_sale_id'));
@@ -1210,6 +1373,116 @@ q('#theme').onclick = () => {
     localStorage.adminTheme = theme;
     applyTheme();
 };
+
+/* ══════════════════════════════════════════
+   لوحة تخصيص الألوان
+══════════════════════════════════════════ */
+const CP_DEFAULTS = {primary:'#6D28D9', sidebar:'#1E1033', bg:'#F5F3FF', card:'#FFFFFF'};
+
+function applyCustomColors(colors){
+    const root = document.documentElement;
+    root.style.setProperty('--purple',  colors.primary);
+    root.style.setProperty('--purple3', colors.primary);
+    root.style.setProperty('--navy',    colors.sidebar);
+    root.style.setProperty('--navy2',   colors.sidebar + 'CC');
+    root.style.setProperty('--bg',      colors.bg);
+    root.style.setProperty('--card',    colors.card);
+}
+
+function loadSavedColors(){
+    try {
+        const saved = JSON.parse(localStorage.posColors || '{}');
+        if (saved.primary) {
+            applyCustomColors(saved);
+            q('#cp-primary').value = saved.primary;
+            q('#cp-sidebar').value = saved.sidebar;
+            q('#cp-bg').value     = saved.bg;
+            q('#cp-card').value   = saved.card;
+        }
+    } catch(e){}
+}
+
+// فتح/إغلاق اللوحة
+q('#color-panel-btn').onclick = () => {
+    q('#colorPanel').classList.toggle('show');
+};
+
+// تطبيق فوري عند تغيير اللون
+['cp-primary','cp-sidebar','cp-bg','cp-card'].forEach(id => {
+    q('#' + id)?.addEventListener('input', () => {
+        applyCustomColors({
+            primary: q('#cp-primary').value,
+            sidebar: q('#cp-sidebar').value,
+            bg:      q('#cp-bg').value,
+            card:    q('#cp-card').value,
+        });
+    });
+});
+
+// الألوان الجاهزة (presets)
+qa('.color-preset').forEach(el => {
+    el.onclick = () => {
+        const c = {
+            primary: el.dataset.primary,
+            sidebar: el.dataset.sidebar,
+            bg:      el.dataset.bg,
+            card:    q('#cp-card').value
+        };
+        q('#cp-primary').value = c.primary;
+        q('#cp-sidebar').value = c.sidebar;
+        q('#cp-bg').value      = c.bg;
+        applyCustomColors(c);
+    };
+});
+
+// حفظ
+q('#cp-apply').onclick = () => {
+    const c = {
+        primary: q('#cp-primary').value,
+        sidebar: q('#cp-sidebar').value,
+        bg:      q('#cp-bg').value,
+        card:    q('#cp-card').value,
+    };
+    localStorage.posColors = JSON.stringify(c);
+    applyCustomColors(c);
+    q('#colorPanel').classList.remove('show');
+    toast('✅ تم حفظ الألوان!');
+};
+
+// إعادة تعيين
+q('#cp-reset').onclick = () => {
+    localStorage.removeItem('posColors');
+    q('#cp-primary').value = CP_DEFAULTS.primary;
+    q('#cp-sidebar').value = CP_DEFAULTS.sidebar;
+    q('#cp-bg').value      = CP_DEFAULTS.bg;
+    q('#cp-card').value    = CP_DEFAULTS.card;
+    applyCustomColors(CP_DEFAULTS);
+    toast('↺ تم إعادة الألوان الافتراضية');
+};
+
+// إغلاق عند الضغط خارج اللوحة
+document.addEventListener('click', e => {
+    if (!q('#colorPanel').contains(e.target) && e.target !== q('#color-panel-btn')) {
+        q('#colorPanel').classList.remove('show');
+    }
+});
+
+loadSavedColors();
+
+const posDesigns = ['classic', 'modern', 'vivid'];
+const posDesignNext = {classic: 'التحويل للتصميم الذهبي', modern: 'التحويل للتصميم الملوّن', vivid: 'التحويل للتصميم الجديد'};
+function applyPosDesign(){
+    document.body.classList.toggle('theme-modern', posDesign === 'modern');
+    document.body.classList.toggle('theme-vivid', posDesign === 'vivid');
+    q('#design-switch').title = posDesignNext[posDesign] || 'تبديل شكل نقطة البيع';
+}
+q('#design-switch').onclick = () => {
+    const i = posDesigns.indexOf(posDesign);
+    posDesign = posDesigns[(i + 1) % posDesigns.length];
+    localStorage.posDesign = posDesign;
+    applyPosDesign();
+};
+applyPosDesign();
 
 function toast(message){
     const el = q('#posToast');
@@ -1302,12 +1575,12 @@ function cartSubtotal(){
 }
 
 function currentTotal(){
-    const afterLineDisc = cartSubtotal();
-    const globalDisc = Math.min(
+    const subtotal = cartSubtotal();
+    const discount = Math.min(
         Math.max(Number(q('#discount').value || 0), 0),
-        afterLineDisc
+        subtotal
     );
-    return Number(Math.max(afterLineDisc - globalDisc, 0).toFixed(3));
+    return Number(Math.max(subtotal - discount, 0).toFixed(3));
 }
 
 function renderCart(){
@@ -1341,33 +1614,18 @@ function renderCart(){
         row.dataset.cartId = item.id;
 
         row.innerHTML = `
-            <div style="flex:1;min-width:0">
+            <div>
                 <h4>${escapeHtml(item.name)}</h4>
                 <small>
-                    ${item.sku ? 'SKU: ' + escapeHtml(item.sku) + ' · ' : ''}${money(item.price)} ر.ع للوحدة
-                </small>
-                ${Number(item.lineDiscount || 0) > 0
-                    ? `<div class="ci-orig">${money(gross)} ر.ع قبل الخصم</div>`
-                    : ''}
-                <div class="cart-item-total">${money(net)} ر.ع
+                    ${item.sku ? 'SKU: ' + escapeHtml(item.sku) + '<br>' : ''}
+                    ${money(item.price)} ر.ع للوحدة
                     ${Number(item.lineDiscount || 0) > 0
-                        ? `<span class="ci-disc-badge">خصم ${money(item.lineDiscount)}</span>`
+                        ? '<br>خصم الصنف: ' + money(item.lineDiscount) + ' ر.ع'
                         : ''}
-                </div>
-                <div class="ci-disc-row">
-                    <input class="ci-disc"
-                        type="number"
-                        data-disc-id="${item.id}"
-                        value="${Number(item.lineDiscount || 0).toFixed(3)}"
-                        min="0"
-                        max="${gross.toFixed(3)}"
-                        step="0.001"
-                        placeholder="0.000"
-                        aria-label="خصم الصنف">
-                    <span class="ci-disc-label">ر.ع خصم</span>
-                </div>
+                </small>
+                <div class="cart-item-total">${money(net)} ر.ع</div>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0">
+            <div>
                 <div class="qty">
                     <button type="button" data-action="plus" data-id="${item.id}">+</button>
                     <span>${item.quantity}</span>
@@ -1400,26 +1658,20 @@ function renderCart(){
         index++;
     });
 
+    const subtotal = cartSubtotal();
+    const discount = Math.min(
+        Math.max(Number(q('#discount').value || 0), 0),
+        subtotal
+    );
+    const total = Math.max(subtotal - discount, 0);
+
     q('#cartCount').textContent = totalQuantity + ' منتج';
+    q('#subtotal').textContent = money(subtotal);
+    q('#discountView').textContent = money(discount);
+    q('#total').textContent = money(total);
     q('#submitSale').disabled = cart.size === 0;
 
     bindCartButtons();
-    updateTotalsDisplay();
-}
-
-function updateTotalsDisplay(){
-    const rawSubtotal = [...cart.values()].reduce((s, i) => s + i.price * i.quantity, 0);
-    const lineDiscTotal = [...cart.values()].reduce((s, i) => s + Number(i.lineDiscount || 0), 0);
-    const afterLineDisc = Math.max(rawSubtotal - lineDiscTotal, 0);
-    const globalDisc = Math.min(Math.max(Number(q('#discount').value || 0), 0), afterLineDisc);
-    const total = Math.max(afterLineDisc - globalDisc, 0);
-
-    q('#subtotal').textContent = money(rawSubtotal);
-    q('#lineDiscView').textContent = money(lineDiscTotal);
-    q('#lineDiscRow').style.display = lineDiscTotal > 0 ? '' : 'none';
-    q('#discountView').textContent = money(globalDisc);
-    q('#total').textContent = money(total);
-
     updatePaymentUI();
 }
 
@@ -1444,39 +1696,6 @@ function bindCartButtons(){
             }
             renderCart();
         };
-    });
-
-    qa('.ci-disc').forEach(input => {
-        input.addEventListener('input', () => {
-            const id = String(input.dataset.discId);
-            if (!cart.has(id)) return;
-            const item = cart.get(id);
-            const max  = item.price * item.quantity;
-            const val  = Math.min(Math.max(Number(input.value) || 0, 0), max);
-            item.lineDiscount = Number(val.toFixed(3));
-
-            const row = input.closest('.cart-item');
-            if (row) {
-                const net      = Math.max(max - item.lineDiscount, 0);
-                const totalEl  = row.querySelector('.cart-item-total');
-                const origEl   = row.querySelector('.ci-orig');
-                if (totalEl) {
-                    totalEl.innerHTML = money(net) + ' ر.ع'
-                        + (item.lineDiscount > 0
-                            ? ` <span class="ci-disc-badge">خصم ${money(item.lineDiscount)}</span>`
-                            : '');
-                }
-                if (origEl) origEl.style.display = item.lineDiscount > 0 ? '' : 'none';
-            }
-            updateTotalsDisplay();
-        });
-
-        input.addEventListener('focus', () => {
-            input.select();
-            selectedCartId = String(input.dataset.discId);
-            qa('.cart-item').forEach(r => r.classList.remove('selected-cart-item'));
-            input.closest('.cart-item')?.classList.add('selected-cart-item');
-        });
     });
 }
 
@@ -2037,10 +2256,6 @@ function runShortcut(action){
         hold:holdCurrentSale,
         held:openHeld,
         discount:() => {
-            if (selectedCartId) {
-                const inp = q(`.ci-disc[data-disc-id="${selectedCartId}"]`);
-                if (inp) { inp.focus(); inp.select(); return; }
-            }
             q('#discount').focus();
             q('#discount').select();
         },
@@ -2186,6 +2401,10 @@ q('#customerQuery').addEventListener('input', () => {
     window.__customerSearch = setTimeout(searchCustomers, 250);
 });
 
+// تتبع حالة موافقة الدفع الإلكتروني
+let _cardApproved = false;
+let _thawaniPollTimer = null;
+
 q('#saleForm').onsubmit = event => {
     const hasOpenShift = @json((bool)$openShift);
 
@@ -2198,6 +2417,14 @@ q('#saleForm').onsubmit = event => {
     if (cart.size === 0) {
         event.preventDefault();
         alert('أضف منتجًا واحدًا على الأقل.');
+        return;
+    }
+
+    // ── اعتراض الدفع بالبطاقة ──────────────────────────
+    const method = q('#paymentMethod').value;
+    if (method === 'card' && !_cardApproved) {
+        event.preventDefault();
+        openCardPayModal();
         return;
     }
 
@@ -2222,6 +2449,219 @@ qa('.modal-backdrop').forEach(backdrop => {
 });
 
 q('#submitReturn').onclick = submitReturn;
+
+/* ════════════════════════════════════════════════════
+   إضافة منتج جديد سريع من POS
+════════════════════════════════════════════════════ */
+q('#btn-quick-add')?.addEventListener('click', () => {
+    q('#qa-name').value   = '';
+    q('#qa-price').value  = '';
+    q('#qa-stock').value  = '0';
+    q('#qa-sku').value    = '';
+    q('#qa-cost').value   = '';
+    q('#qa-category').value = '';
+    q('#qa-error').style.display = 'none';
+    q('#qa-submit').disabled    = false;
+    q('#qa-submit').textContent = '✅ حفظ المنتج';
+    showModal('quickAddModal');
+    setTimeout(() => q('#qa-name')?.focus(), 80);
+});
+
+q('#qa-submit')?.addEventListener('click', async () => {
+    const name  = q('#qa-name').value.trim();
+    const price = q('#qa-price').value;
+    const stock = q('#qa-stock').value;
+
+    q('#qa-error').style.display = 'none';
+    if (!name)                    { showQaError('اسم المنتج مطلوب'); return; }
+    if (price === '' || Number(price) < 0) { showQaError('السعر مطلوب'); return; }
+
+    try {
+        q('#qa-submit').disabled    = true;
+        q('#qa-submit').textContent = '⏳ جارٍ الحفظ...';
+
+        const data = await api(routes.quickAdd, {
+            method: 'POST',
+            body: JSON.stringify({
+                name_ar:        name,
+                price:          Number(price),
+                stock_quantity: Number(stock || 0),
+                sku:            q('#qa-sku').value.trim()  || null,
+                cost_price:     q('#qa-cost').value        ? Number(q('#qa-cost').value) : null,
+                category_id:    q('#qa-category').value    || null,
+            })
+        });
+
+        // أدرج بطاقة المنتج الجديد في الشبكة
+        const grid    = q('#products');
+        const emptyEl = grid.querySelector('.empty');
+        if (emptyEl) emptyEl.remove();
+
+        grid.insertAdjacentHTML('afterbegin', buildQuickProductCard(data.variant));
+
+        const addBtn = grid.firstElementChild?.querySelector('.add');
+        if (addBtn) addBtn.addEventListener('click', () => addButtonToCart(addBtn));
+
+        hideModal('quickAddModal');
+        toast('✅ ' + data.message);
+    } catch (e) {
+        showQaError(e.message);
+        q('#qa-submit').disabled    = false;
+        q('#qa-submit').textContent = '✅ حفظ المنتج';
+    }
+});
+
+function showQaError(msg) {
+    const el = q('#qa-error');
+    el.textContent  = '⚠ ' + msg;
+    el.style.display = 'block';
+}
+
+function buildQuickProductCard(v) {
+    const price = Number(v.price || 0).toFixed(3);
+    const stock = Number(v.stock_quantity || 0);
+    return `
+        <article class="product"
+            data-search="${escapeHtml(v.search_text)}"
+            data-sku="${escapeHtml((v.sku || '').toLowerCase())}"
+            data-stock="${stock}">
+            <div class="product-image">
+                <div class="img-placeholder">
+                    <div class="ico">🛍️</div>
+                    <div class="lbl">${escapeHtml(v.name)}</div>
+                </div>
+            </div>
+            <div class="product-body">
+                <h3>${escapeHtml(v.name)}</h3>
+                <div class="product-row">
+                    <span class="price">${price} ر.ع</span>
+                    <button class="add" type="button"
+                        data-id="${v.id}"
+                        data-name="${escapeHtml(v.name)}"
+                        data-sku="${escapeHtml(v.sku || '')}"
+                        data-price="${v.price}"
+                        data-stock="${stock}"
+                        ${stock <= 0 ? 'disabled' : ''}>إضافة</button>
+                </div>
+            </div>
+        </article>`;
+}
+
+/* ════════════════════════════════════════════════════
+   إضافة مخزون لمنتج موجود من POS
+════════════════════════════════════════════════════ */
+q('#btn-quick-restock')?.addEventListener('click', () => {
+    q('#rs-search').value  = '';
+    q('#rs-results').innerHTML = '';
+    q('#rs-selected-info').style.display = 'none';
+    q('#rs-variant-id').value = '';
+    q('#rs-qty').value   = '1';
+    q('#rs-notes').value = '';
+    q('#rs-submit').disabled    = true;
+    q('#rs-submit').textContent = '📦 إضافة للمخزون';
+    q('#rs-error').style.display = 'none';
+    showModal('quickRestockModal');
+    setTimeout(() => q('#rs-search')?.focus(), 80);
+});
+
+q('#rs-search')?.addEventListener('input', () => {
+    clearTimeout(window.__rsSearch);
+    window.__rsSearch = setTimeout(doRestockSearch, 260);
+});
+
+async function doRestockSearch() {
+    const val = q('#rs-search').value.trim();
+    const box = q('#rs-results');
+    if (!val) { box.innerHTML = ''; return; }
+
+    try {
+        const data = await api(routes.variantsSearch + '?q=' + encodeURIComponent(val));
+        box.innerHTML = '';
+
+        if (!data.variants.length) {
+            box.innerHTML = '<div class="empty">لا توجد نتائج.</div>';
+            return;
+        }
+
+        data.variants.forEach(v => {
+            const row = document.createElement('div');
+            row.className = 'modal-item';
+            row.innerHTML = `
+                <div>
+                    <strong>${escapeHtml(v.name)}</strong>
+                    <div class="small-help">
+                        ${v.sku ? 'SKU: ' + escapeHtml(v.sku) + ' &middot; ' : ''}
+                        المخزون الحالي: <strong>${v.stock}</strong>
+                        &middot; ${Number(v.price || 0).toFixed(3)} ر.ع
+                    </div>
+                </div>
+                <button type="button">اختيار</button>
+            `;
+            row.querySelector('button').addEventListener('click', () => selectRestockVariant(v));
+            box.appendChild(row);
+        });
+    } catch (e) { /* silent */ }
+}
+
+function selectRestockVariant(v) {
+    q('#rs-variant-id').value       = v.id;
+    q('#rs-selected-name').textContent  = v.name;
+    q('#rs-selected-stock').textContent = v.stock;
+    q('#rs-selected-info').style.display = 'block';
+    q('#rs-results').innerHTML = '';
+    q('#rs-search').value  = v.name;
+    q('#rs-submit').disabled = false;
+    q('#rs-qty').focus();
+    q('#rs-qty').select();
+}
+
+q('#rs-submit')?.addEventListener('click', async () => {
+    const variantId = q('#rs-variant-id').value;
+    const qty       = Number(q('#rs-qty').value || 0);
+
+    q('#rs-error').style.display = 'none';
+    if (!variantId) { showRsError('اختر منتجاً أولاً'); return; }
+    if (qty < 1)    { showRsError('الكمية يجب أن تكون 1 على الأقل'); return; }
+
+    try {
+        q('#rs-submit').disabled    = true;
+        q('#rs-submit').textContent = '⏳ جارٍ الحفظ...';
+
+        const data = await api(routes.restock, {
+            method: 'POST',
+            body: JSON.stringify({
+                variant_id: Number(variantId),
+                quantity:   qty,
+                notes:      q('#rs-notes').value.trim() || null,
+            })
+        });
+
+        updateProductCardStock(data.variant_id, data.new_stock);
+        hideModal('quickRestockModal');
+        toast('✅ ' + data.message);
+    } catch (e) {
+        showRsError(e.message);
+        q('#rs-submit').disabled    = false;
+        q('#rs-submit').textContent = '📦 إضافة للمخزون';
+    }
+});
+
+function showRsError(msg) {
+    const el = q('#rs-error');
+    el.textContent  = '⚠ ' + msg;
+    el.style.display = 'block';
+}
+
+function updateProductCardStock(variantId, newStock) {
+    const addBtn = document.querySelector(`.add[data-id="${variantId}"]`);
+    if (!addBtn) return;
+    const card = addBtn.closest('.product');
+    if (card) card.dataset.stock = newStock;
+    addBtn.dataset.stock = newStock;
+    addBtn.disabled      = newStock <= 0;
+    const stockEl = card?.querySelector('.lamsa-stock');
+    if (stockEl) stockEl.textContent = 'المخزون: ' + newStock;
+}
 
 function escapeHtml(value){
     return String(value ?? '')
@@ -2310,6 +2750,440 @@ renderCart();
     </div>
 </div>
 
+<!-- ══════════════════════════════════════════════════
+     مودال: إضافة منتج جديد سريع
+══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="quickAddModal">
+    <div class="pos-modal" style="max-width:500px;width:min(500px,100%)">
+        <div class="modal-head">
+            <h3>🛍️ إضافة منتج جديد</h3>
+            <button class="modal-close" type="button" data-modal-close="quickAddModal">إغلاق</button>
+        </div>
+
+        <div class="qm-grid">
+            <div class="field">
+                <label>اسم المنتج (بالعربي) <span style="color:#DC2626">*</span></label>
+                <input type="text" id="qa-name" placeholder="مثال: كريم ترطيب للوجه" autocomplete="off">
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>السعر (ر.ع) <span style="color:#DC2626">*</span></label>
+                    <input type="number" id="qa-price" min="0" step="0.001" placeholder="0.000">
+                </div>
+                <div class="field">
+                    <label>الكمية الافتتاحية</label>
+                    <input type="number" id="qa-stock" min="0" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>الباركود / SKU (اختياري)</label>
+                    <input type="text" id="qa-sku" placeholder="مثال: LM-00123" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label>سعر التكلفة (اختياري)</label>
+                    <input type="number" id="qa-cost" min="0" step="0.001" placeholder="0.000">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>التصنيف (اختياري)</label>
+                <select id="qa-category">
+                    <option value="">— بدون تصنيف —</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}">{{ $cat->name_ar }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-error" id="qa-error"></div>
+
+            <button type="button" id="qa-submit" class="btn-submit-green">✅ حفظ المنتج</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     مودال: إضافة مخزون لمنتج موجود
+══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="quickRestockModal">
+    <div class="pos-modal" style="max-width:440px;width:min(440px,100%)">
+        <div class="modal-head">
+            <h3>📦 إضافة مخزون</h3>
+            <button class="modal-close" type="button" data-modal-close="quickRestockModal">إغلاق</button>
+        </div>
+
+        <div class="qm-grid">
+            <div class="field">
+                <label>بحث عن المنتج</label>
+                <input type="text" id="rs-search" placeholder="اكتب الاسم أو الباركود..." autocomplete="off">
+            </div>
+
+            <div class="qm-search-results" id="rs-results"></div>
+
+            <div class="qm-selected" id="rs-selected-info">
+                <input type="hidden" id="rs-variant-id">
+                <h4 id="rs-selected-name"></h4>
+                <small>المخزون الحالي: <strong id="rs-selected-stock">0</strong> قطعة</small>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>الكمية المضافة <span style="color:#DC2626">*</span></label>
+                    <input type="number" id="rs-qty" min="1" step="1" value="1">
+                </div>
+                <div class="field">
+                    <label>ملاحظة (اختياري)</label>
+                    <input type="text" id="rs-notes" placeholder="مثال: استلام شحنة">
+                </div>
+            </div>
+
+            <div class="form-error" id="rs-error"></div>
+
+            <button type="button" id="rs-submit" class="btn-submit-green" disabled>📦 إضافة للمخزون</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     مودال: الدفع البنكي — Thawani QR | بنك مسقط يدوي
+══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="cardPayModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3>💳 الدفع ببطاقة بنك مسقط</h3>
+            <button class="modal-close" type="button" id="cardPayClose">إغلاق</button>
+        </div>
+
+        <!-- إجمالي الفاتورة -->
+        <div class="cpay-header">
+            <div class="cpay-label">إجمالي الفاتورة</div>
+            <div class="cpay-amount" id="cpayAmount">0.000</div>
+            <div class="cpay-label">ريال عُماني</div>
+        </div>
+
+        <!-- تبويبتا الدفع -->
+        <div class="cpay-tabs">
+            <button type="button" class="cpay-tab active" data-cpay-tab="thawani">
+                <span class="cpay-tab-icon">📱</span>
+                <span>Thawani QR</span>
+                <span style="font-size:10px;opacity:.7">عبر التطبيق</span>
+            </button>
+            <button type="button" class="cpay-tab" data-cpay-tab="manual">
+                <span class="cpay-tab-icon">🏧</span>
+                <span>بنك مسقط</span>
+                <span style="font-size:10px;opacity:.7">جهاز لاسلكي</span>
+            </button>
+        </div>
+
+        <!-- ══ Thawani QR Pane ══ -->
+        <div class="cpay-pane active" id="cpayPane-thawani">
+            <div class="cpay-qr-wrap">
+                <div id="cpay-qr-canvas"></div>
+                <div class="cpay-qr-status" id="cpayStatus">
+                    <span id="cpayStatusDot">⏳</span>
+                    <span id="cpayStatusText">اضغط "توليد QR" لبدء عملية الدفع</span>
+                </div>
+                <div class="cpay-qr-timer" id="cpayTimer"></div>
+            </div>
+
+            <button type="button" class="cpay-qr-btn" id="cpayGenBtn">
+                📲 توليد رمز QR للدفع
+            </button>
+            <div class="cpay-err" id="cpayErr"></div>
+            <div class="cpay-link" id="cpayLinkRow" style="display:none">
+                أو أرسل <a id="cpayLink" href="#" target="_blank">رابط الدفع</a> للعميل
+            </div>
+        </div>
+
+        <!-- ══ Manual Approval Pane ══ -->
+        <div class="cpay-pane" id="cpayPane-manual">
+            <div class="cpay-manual-box">
+                <div class="cpay-instr">
+                    🏧 أرسل هذا المبلغ للجهاز اللاسلكي:
+                </div>
+                <div style="text-align:center;margin-bottom:10px">
+                    <span class="cpay-amount-badge" id="cpayManualAmount">0.000 ر.ع</span>
+                </div>
+                <ol style="font-size:12px;color:var(--muted);padding-right:18px;line-height:1.9;margin-bottom:12px">
+                    <li>اضغط <strong>Sale</strong> أو <strong>Purchase</strong> على الجهاز</li>
+                    <li>أدخل المبلغ → اضغط <strong>Enter</strong></li>
+                    <li>يطلب العميل الدفع (Tap / Insert / Swipe)</li>
+                    <li>انتظر حتى تظهر <strong>Approved</strong> مع رمز الموافقة</li>
+                </ol>
+
+                <div class="field">
+                    <label>رمز الموافقة (Approval Code) <span style="color:#DC2626">*</span></label>
+                    <input type="text" id="cpayApprovalCode"
+                        placeholder="مثال: 123456"
+                        maxlength="20"
+                        autocomplete="off"
+                        style="text-transform:uppercase;letter-spacing:2px;font-size:16px;text-align:center">
+                </div>
+
+                <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="field">
+                        <label>نوع البطاقة (اختياري)</label>
+                        <select id="cpayCardScheme">
+                            <option value="">— اختر —</option>
+                            <option value="VISA">Visa</option>
+                            <option value="MASTERCARD">Mastercard</option>
+                            <option value="OMANNET">OmanNet</option>
+                            <option value="AMEX">Amex</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>آخر 4 أرقام (اختياري)</label>
+                        <input type="text" id="cpayLast4"
+                            placeholder="مثال: 1234"
+                            maxlength="4" pattern="[0-9]{4}"
+                            style="text-align:center;letter-spacing:3px">
+                    </div>
+                </div>
+            </div>
+
+            <div class="cpay-err" id="cpayManualErr"></div>
+            <button type="button" class="cpay-approve-btn" id="cpayConfirmBtn">
+                ✅ تأكيد الموافقة وإتمام البيع
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- QR library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ════════════════════════════════════════════════════
+   منطق مودال الدفع البنكي
+════════════════════════════════════════════════════ */
+let _thawaniSessionId   = null;
+let _thawaniPollTimer   = null;
+let _thawaniCountdown   = null;
+let _thawaniSecondsLeft = 600; // 10 min
+
+function openCardPayModal() {
+    // Reset state
+    _cardApproved          = false;
+    _thawaniSessionId      = null;
+    clearInterval(_thawaniPollTimer);
+    clearInterval(_thawaniCountdown);
+
+    const total = currentTotal();
+    q('#cpayAmount').textContent        = money(total) + ' ر.ع';
+    q('#cpayManualAmount').textContent  = money(total) + ' ر.ع';
+
+    // Reset QR pane
+    q('#cpay-qr-canvas').innerHTML = '';
+    q('#cpayStatus').className     = 'cpay-qr-status';
+    q('#cpayStatusDot').textContent = '⏳';
+    q('#cpayStatusText').textContent = 'اضغط "توليد QR" لبدء عملية الدفع';
+    q('#cpayTimer').textContent   = '';
+    q('#cpayErr').style.display   = 'none';
+    q('#cpayLinkRow').style.display = 'none';
+    q('#cpayGenBtn').disabled     = false;
+    q('#cpayGenBtn').textContent  = '📲 توليد رمز QR للدفع';
+
+    // Reset manual pane
+    q('#cpayApprovalCode').value  = '';
+    q('#cpayCardScheme').value    = '';
+    q('#cpayLast4').value         = '';
+    q('#cpayManualErr').style.display = 'none';
+
+    // Default tab
+    cpaySelectTab('thawani');
+
+    showModal('cardPayModal');
+}
+
+function cpaySelectTab(tab) {
+    qa('.cpay-tab').forEach(t => t.classList.remove('active'));
+    qa('.cpay-pane').forEach(p => p.classList.remove('active'));
+    document.querySelector(`[data-cpay-tab="${tab}"]`)?.classList.add('active');
+    q(`#cpayPane-${tab}`)?.classList.add('active');
+
+    // Stop polling when switching away from thawani
+    if (tab !== 'thawani') {
+        clearInterval(_thawaniPollTimer);
+        clearInterval(_thawaniCountdown);
+    }
+}
+
+qa('.cpay-tab').forEach(tab => {
+    tab.addEventListener('click', () => cpaySelectTab(tab.dataset.cpayTab));
+});
+
+q('#cardPayClose').addEventListener('click', () => {
+    clearInterval(_thawaniPollTimer);
+    clearInterval(_thawaniCountdown);
+    hideModal('cardPayModal');
+});
+
+/* ── Thawani: توليد QR ──────────────────────────── */
+q('#cpayGenBtn').addEventListener('click', async () => {
+    const btn = q('#cpayGenBtn');
+    btn.disabled    = true;
+    btn.textContent = '⌛ جاري الإنشاء...';
+    q('#cpayErr').style.display = 'none';
+
+    const total = currentTotal();
+    const ref   = 'POS-' + Date.now();
+
+    try {
+        const data = await api(routes.thawaniSession, {
+            method: 'POST',
+            body: JSON.stringify({ amount: total, reference: ref })
+        });
+
+        if (!data.ok) throw new Error(data.message || 'فشل إنشاء الجلسة');
+
+        _thawaniSessionId = data.session_id;
+
+        // Render QR
+        q('#cpay-qr-canvas').innerHTML = '';
+        new QRCode(q('#cpay-qr-canvas'), {
+            text:         data.pay_url,
+            width:        200,
+            height:       200,
+            colorDark:    '#1e3a8a',
+            colorLight:   '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M,
+        });
+
+        // Show link
+        q('#cpayLink').href          = data.pay_url;
+        q('#cpayLinkRow').style.display = 'block';
+
+        // Update status
+        q('#cpayStatusText').textContent = 'في انتظار دفع العميل...';
+        btn.textContent = '🔄 إعادة توليد';
+        btn.disabled    = false;
+
+        // Start countdown
+        _thawaniSecondsLeft = 600;
+        clearInterval(_thawaniCountdown);
+        _thawaniCountdown = setInterval(() => {
+            _thawaniSecondsLeft--;
+            const m = Math.floor(_thawaniSecondsLeft / 60);
+            const s = _thawaniSecondsLeft % 60;
+            q('#cpayTimer').textContent =
+                `ينتهي خلال: ${m}:${s.toString().padStart(2,'0')}`;
+            if (_thawaniSecondsLeft <= 0) {
+                clearInterval(_thawaniCountdown);
+                clearInterval(_thawaniPollTimer);
+                q('#cpayStatus').className   = 'cpay-qr-status failed';
+                q('#cpayStatusText').textContent = 'انتهت صلاحية الرمز. ولّد رمزًا جديدًا.';
+                q('#cpayTimer').textContent  = '';
+            }
+        }, 1000);
+
+        // Start polling
+        clearInterval(_thawaniPollTimer);
+        _thawaniPollTimer = setInterval(async () => {
+            if (!_thawaniSessionId) return;
+            try {
+                const st = await api(
+                    routes.thawaniCheck + '/' + encodeURIComponent(_thawaniSessionId)
+                );
+                if (st.paid) {
+                    clearInterval(_thawaniPollTimer);
+                    clearInterval(_thawaniCountdown);
+                    q('#cpayStatus').className   = 'cpay-qr-status paid';
+                    q('#cpayStatusDot').textContent = '✅';
+                    q('#cpayStatusText').textContent = 'تمت عملية الدفع!';
+                    q('#cpayTimer').textContent  = '';
+
+                    // Complete the sale
+                    setTimeout(() => cpayFinish('thawani', _thawaniSessionId), 1200);
+                }
+            } catch {}
+        }, 3000);
+
+    } catch (err) {
+        const errEl = q('#cpayErr');
+        errEl.textContent   = err.message;
+        errEl.style.display = 'block';
+        btn.disabled    = false;
+        btn.textContent = '📲 توليد رمز QR للدفع';
+    }
+});
+
+/* ── بنك مسقط: تأكيد يدوي ──────────────────────── */
+q('#cpayConfirmBtn').addEventListener('click', async () => {
+    const code = q('#cpayApprovalCode').value.trim().toUpperCase();
+    const errEl = q('#cpayManualErr');
+    errEl.style.display = 'none';
+
+    if (!code) {
+        errEl.textContent   = 'أدخل رمز الموافقة من الجهاز.';
+        errEl.style.display = 'block';
+        q('#cpayApprovalCode').focus();
+        return;
+    }
+
+    const btn   = q('#cpayConfirmBtn');
+    btn.disabled    = true;
+    btn.textContent = '⌛ جاري الحفظ...';
+
+    const total    = currentTotal();
+    const last4    = q('#cpayLast4').value.trim();
+    const scheme   = q('#cpayCardScheme').value;
+    const maskedCard = last4 ? `**** **** **** ${last4}` : null;
+
+    try {
+        const data = await api(routes.terminalManual, {
+            method: 'POST',
+            body: JSON.stringify({
+                approval_code: code,
+                amount:        total,
+                masked_card:   maskedCard,
+                card_scheme:   scheme || null,
+            })
+        });
+
+        if (!data.ok) throw new Error(data.message || 'فشل الحفظ');
+
+        cpayFinish('manual', code);
+
+    } catch (err) {
+        errEl.textContent   = err.message;
+        errEl.style.display = 'block';
+        btn.disabled    = false;
+        btn.textContent = '✅ تأكيد الموافقة وإتمام البيع';
+    }
+});
+
+/* ── إتمام البيع بعد الموافقة ───────────────────── */
+function cpayFinish(source, reference) {
+    // Set approval reference in card reference input
+    q('#cardReference').value = reference;
+
+    // Mark as approved so form submit won't intercept again
+    _cardApproved = true;
+
+    // Close modal
+    hideModal('cardPayModal');
+
+    // Submit
+    setTimeout(() => q('#saleForm').requestSubmit(), 100);
+}
+
+/* postMessage من نافذة callback ثواني */
+window.addEventListener('message', event => {
+    if (event.data?.type === 'thawani_callback' && !event.data.cancelled) {
+        // Trigger a quick status check
+        if (_thawaniSessionId) {
+            api(routes.thawaniCheck + '/' + encodeURIComponent(_thawaniSessionId))
+                .then(st => { if (st.paid) cpayFinish('thawani', _thawaniSessionId); })
+                .catch(() => {});
+        }
+    }
+});
+</script>
+
 <div class="toast-pos" id="posToast"></div>
 
 @include('partials.omr-assets')
@@ -2371,7 +3245,11 @@ renderCart();
       });
       row.parentNode.insertBefore(choices,row);
       row.parentNode.insertBefore(stockInfo,row);
-      var first=choices.querySelector('button:not(:disabled)');
+      main.classList.add('lamsa-grouped');
+      items.slice(1).forEach(function(c){c.dataset.lamsaHiddenVariant='1';c.style.display='none';});
+      main.dataset.search=items.map(function(c){return c.dataset.search||'';}).join(' ');
+      main.dataset.stock=items.some(function(c){return Number(c.dataset.stock||0)>0;})?'1':'0';
+      var first=Array.from(choices.children).find(function(b){return !b.disabled;});
       if(first)first.click();else{mainAdd.disabled=true;stockInfo.textContent='غير متوفر';}
     });
     // Ensure original search and stock filters never redisplay hidden size cards.
@@ -2391,7 +3269,7 @@ renderCart();
     if(search)search.addEventListener('input',filterCards);
     if(filter)filter.addEventListener('change',filterCards);
     filterCards();
-    // A fixed checkout dock on narrow screens
+    // A fixed checkout dock on narrow screens; cart contents and payment remain the original form.
     var dock=document.createElement('button');dock.type='button';dock.id='lamSaCartDock';
     dock.innerHTML='<span class="pos-dock-title">🛒 السلة والدفع <small id="posDockQty">0 منتج</small></span><strong id="lamSaDockCount">0.000 ر.ع</strong>';
     document.body.appendChild(dock);

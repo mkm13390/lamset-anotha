@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CashRegister;
+use App\Models\Category;
 use App\Models\PosHeldSale;
 use App\Models\PosSale;
 use App\Models\PosShift;
@@ -67,11 +68,18 @@ class PosController extends Controller
             ->limit(10)
             ->get();
 
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name_ar')
+            ->get(['id', 'name_ar']);
+
         return view('admin.pos.index', compact(
             'registers',
             'variants',
             'recentSales',
-            'openShift'
+            'openShift',
+            'categories'
         ));
     }
 

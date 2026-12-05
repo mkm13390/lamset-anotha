@@ -178,8 +178,103 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-copy
 
 @include('partials.store-sections')
 
+{{-- ══════════════════════════════════════════════════
+     قسم الأيقونات الثري دي المتحركة
+══════════════════════════════════════════════════ --}}
+<style>
+.la-cats{padding:4px 0 8px}
+.la-cats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.la-cat-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 10px;border-radius:22px;text-decoration:none;text-align:center;position:relative;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .4s ease,border-color .3s ease}
+html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card{background:rgba(200,16,46,.03);border-color:rgba(200,16,46,.09)}
+.la-cat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.09) 50%,transparent 62%);transform:translateX(-140%) skewX(-12deg);pointer-events:none}
+.la-cat-card:hover::before{animation:la-shimmer .6s ease forwards}
+.la-cat-card:hover{transform:translateY(-10px) scale(1.04);box-shadow:0 24px 60px rgba(0,0,0,.28),0 0 0 1px rgba(200,16,46,.18)!important}
+html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-shadow:0 16px 40px rgba(200,16,46,.14),0 0 0 1px rgba(200,16,46,.2)!important}
+/* 3D Orb */
+.la-orb{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset -6px -6px 16px rgba(0,0,0,.35),inset 4px 4px 10px rgba(255,255,255,.18),0 12px 28px var(--orb-glow,rgba(200,16,46,.4));animation:la-float 5.5s ease-in-out infinite;transform-origin:center bottom}
+.la-orb::after{content:'';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);width:56%;height:12px;background:radial-gradient(ellipse,rgba(0,0,0,.24) 0%,transparent 70%);border-radius:50%;animation:la-glow-pulse 5.5s ease-in-out infinite;animation-delay:inherit}
+.la-cat-card:hover .la-orb{animation:la-bounce .65s cubic-bezier(.34,1.56,.64,1) forwards,la-spin3d 3s ease-in-out .65s infinite}
+/* Phase offsets */
+.la-cat-card:nth-child(1) .la-orb{animation-delay:0s}
+.la-cat-card:nth-child(2) .la-orb{animation-delay:-1s}
+.la-cat-card:nth-child(3) .la-orb{animation-delay:-2s}
+.la-cat-card:nth-child(4) .la-orb{animation-delay:-3s}
+.la-cat-card:nth-child(5) .la-orb{animation-delay:-4s}
+.la-cat-card:nth-child(6) .la-orb{animation-delay:-0.5s}
+.la-orb svg{width:40px;height:40px;position:relative;z-index:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
+/* Orb color variants */
+.la-orb--rose  {--orb-glow:rgba(220,30,70,.4);background:radial-gradient(circle at 35% 30%,#ff7b9a,#e91e63 55%,#880e4f)}
+.la-orb--purple{--orb-glow:rgba(150,30,180,.4);background:radial-gradient(circle at 35% 30%,#d59de0,#9c27b0 55%,#4a148c)}
+.la-orb--gold  {--orb-glow:rgba(220,160,20,.4);background:radial-gradient(circle at 35% 30%,#ffe07a,#f9a825 55%,#f57f17)}
+.la-orb--teal  {--orb-glow:rgba(0,180,210,.4);background:radial-gradient(circle at 35% 30%,#80deea,#00bcd4 55%,#006064)}
+.la-orb--coral {--orb-glow:rgba(255,80,34,.4);background:radial-gradient(circle at 35% 30%,#ffb09e,#ff5722 55%,#bf360c)}
+.la-orb--ruby  {--orb-glow:rgba(200,16,46,.5);background:radial-gradient(circle at 35% 30%,#ff7676,#c8102e 55%,#7a0019)}
+/* Label */
+.la-cat-label{font-size:13px;font-weight:700;color:var(--sf-text);line-height:1.3}
+@media(max-width:980px){.la-cats-grid{grid-template-columns:repeat(3,1fr);gap:12px}}
+@media(max-width:480px){.la-cats-grid{grid-template-columns:repeat(3,1fr);gap:8px}.la-orb{width:62px;height:62px}.la-orb svg{width:28px;height:28px}.la-cat-label{font-size:11px}.la-cat-card{padding:14px 6px;gap:9px}}
+</style>
 
-<section class="section storefront-products" id="new-arrivals">
+<section class="section la-cats">
+  <div class="sf-container">
+    <div class="section-head" style="margin-bottom:20px">
+      <div>
+        <h2 data-i18n-ar="تسوقي حسب الفئة" data-i18n-en="Shop by category">تسوقي حسب الفئة</h2>
+        <p data-i18n-ar="اكتشفي تشكيلاتنا المختارة بعناية" data-i18n-en="Discover our curated collections">اكتشفي تشكيلاتنا المختارة بعناية</p>
+      </div>
+    </div>
+    <div class="la-cats-grid">
+
+      @php $orbCycle = ['rose','purple','gold','teal','coral','ruby']; @endphp
+
+      @foreach($categories->take(4) as $cat)
+      @php $oc = $orbCycle[$loop->index % 6]; @endphp
+      <a href="{{ route('products.index', ['category' => $cat->id]) }}" class="la-cat-card" data-la-reveal style="transition-delay:{{ $loop->index * 0.07 }}s">
+        <div class="la-orb la-orb--{{ $oc }}">
+          {{-- Generic fashion bag icon per category --}}
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 21C17 14 31 14 31 21" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <rect x="10" y="21" width="28" height="20" rx="5" fill="rgba(255,255,255,.88)"/>
+            <rect x="21" y="27" width="6" height="3.5" rx="1.5" fill="rgba(150,10,30,.7)"/>
+            <path d="M15 38 Q24 42 33 38" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="la-cat-label">{{ $cat->name_ar }}</span>
+      </a>
+      @endforeach
+
+      {{-- وصل حديثاً --}}
+      <a href="{{ route('products.index', ['sort' => 'newest']) }}" class="la-cat-card" data-la-reveal style="transition-delay:.35s">
+        <div class="la-orb la-orb--teal">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 6 L27.5 18.5 L40 18.5 L30 27 L33.5 40 L24 32 L14.5 40 L18 27 L8 18.5 L20.5 18.5 Z"
+              stroke="white" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,255,255,.18)"/>
+            <circle cx="24" cy="24" r="3.5" fill="white" opacity=".6"/>
+            <path d="M24 2 L24 6 M42 24 L38 24 M24 42 L24 46 M6 24 L10 24"
+              stroke="white" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+          </svg>
+        </div>
+        <span class="la-cat-label" data-i18n-ar="وصل حديثاً" data-i18n-en="New Arrivals">وصل حديثاً</span>
+      </a>
+
+      {{-- تخفيضات --}}
+      <a href="{{ route('sale.index') }}" class="la-cat-card" data-la-reveal style="transition-delay:.42s">
+        <div class="la-orb la-orb--coral">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="20" r="5"  stroke="white" stroke-width="2.8"/>
+            <circle cx="30" cy="32" r="5"  stroke="white" stroke-width="2.8"/>
+            <line x1="34" y1="14" x2="14" y2="38" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="la-cat-label" data-i18n-ar="تخفيضات" data-i18n-en="Sale">تخفيضات</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<section class="section storefront-products" id="new-arrivals" data-la-reveal>
     <div class="sf-container">
         <div class="section-head">
             <div>

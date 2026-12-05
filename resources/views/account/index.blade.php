@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حسابي | لمسة أنوثة</title><link rel="icon" href="{{ asset('images/logo.jpeg') }}"><style>
-*{box-sizing:border-box;margin:0;padding:0}:root{--red:#e21b23;--bg:#f6f6f6;--card:#fff;--text:#171717;--muted:#777;--border:#e3e3e3;--shadow:0 10px 30px rgba(0,0,0,.07)}body.dark{--bg:#101010;--card:#1a1a1a;--text:#f5f5f5;--muted:#aaa;--border:#303030;--shadow:0 12px 36px rgba(0,0,0,.35)}body{font-family:Arial,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);transition:.25s}.container{width:min(1180px,92%);margin:auto}a{color:inherit;text-decoration:none}button,input{font:inherit}header{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--border)}.header-row{min-height:105px;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{width:225px;height:90px}.logo img{width:100%;height:100%;object-fit:contain}.nav{display:flex;gap:22px;font-size:14px}.nav a:hover{color:var(--red)}.tools{display:flex;gap:8px}.tool{height:40px;padding:0 12px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);cursor:pointer}.hero{padding:38px 0;background:linear-gradient(135deg,#080808,#2b1013);color:#fff}.hero-row{display:flex;align-items:center;justify-content:space-between;gap:25px}.welcome small{color:#ff8b8f}.welcome h1{font-size:clamp(30px,5vw,48px);margin:8px 0}.welcome p{color:#bbb}.points{min-width:230px;padding:18px 22px;border:1px solid #633;border-radius:14px;background:rgba(255,255,255,.06)}.points span{display:block;color:#ccc;font-size:13px}.points strong{display:block;color:var(--red);font-size:29px;margin:7px 0}.points small{color:#aaa}
-main{padding:34px 0 70px}.layout{display:grid;grid-template-columns:245px 1fr;gap:22px}.sidebar,.card{background:var(--card);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow)}.sidebar{padding:12px;height:max-content;position:sticky;top:125px}.menu{width:100%;display:flex;align-items:center;gap:10px;padding:13px;border:0;border-radius:9px;background:transparent;color:var(--text);cursor:pointer;text-align:start;margin:2px 0}.menu:hover,.menu.active{background:var(--red);color:#fff}.logout-form{margin:0}.menu.logout{color:var(--red);border-top:1px solid var(--border);border-radius:0;margin-top:10px}.menu.logout:hover{color:#fff;border-radius:9px}.content{min-width:0}.section{display:none}.section.active{display:block}.section-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.section-title h2{font-size:25px}.section-title p{color:var(--muted);font-size:13px;margin-top:5px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}.stat{padding:20px}.stat-icon{font-size:25px}.stat strong{display:block;font-size:27px;margin:10px 0 4px}.stat span{color:var(--muted);font-size:13px}.card{padding:22px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.quick a{padding:18px;border:1px solid var(--border);border-radius:11px;text-align:center}.quick a:hover{border-color:var(--red);color:var(--red)}.quick span{display:block;font-size:25px;margin-bottom:8px}.order{border:1px solid var(--border);border-radius:12px;margin-bottom:13px;overflow:hidden}.order-head{display:flex;justify-content:space-between;gap:15px;padding:15px;background:var(--bg)}.order-head small{display:block;color:var(--muted);margin-top:5px}.status{height:max-content;padding:6px 10px;border-radius:20px;background:#fff3cd;color:#856404;font-size:11px}.order-body{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px}.order-body p{color:var(--muted);font-size:13px}.order-body strong{color:var(--red)}.outline{padding:9px 14px;border:1px solid var(--red);border-radius:8px;background:transparent;color:var(--red);cursor:pointer}.empty{text-align:center;padding:48px 15px;color:var(--muted)}.empty span{display:block;font-size:45px;margin-bottom:12px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field.full{grid-column:1/-1}.field label{display:block;font-size:13px;margin-bottom:7px}.field input{width:100%;height:46px;padding:0 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);outline:0}.save{padding:12px 25px;border:0;border-radius:9px;background:var(--red);color:#fff;cursor:pointer}.address{display:flex;justify-content:space-between;gap:15px;line-height:1.8}.address p{color:var(--muted)}.notice{margin-top:14px;padding:11px;background:rgba(226,27,35,.1);color:var(--red);border-radius:8px;font-size:13px}footer{background:#080808;color:#eee;padding:25px 0}.footer-row{display:flex;justify-content:space-between;gap:15px}.social{display:flex;gap:10px}.social a{padding:8px 12px;border:1px solid #444;border-radius:8px}
-@media(max-width:850px){.nav{display:none}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto}.menu{white-space:nowrap;width:auto}.menu.logout{border:0;margin:2px}.stats,.quick{grid-template-columns:1fr 1fr}}@media(max-width:590px){.header-row{flex-wrap:wrap;padding:8px 0}.logo{margin:auto;width:205px;height:80px}.tools{width:100%;justify-content:center;padding-bottom:8px}.hero-row{flex-direction:column;text-align:center}.points{width:100%}.stats,.quick,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.order-body,.address,.footer-row{flex-direction:column;align-items:start}}
-</style>@include('partials.national-day-theme')
-</head><body>
+@extends('layouts.store')
+
+@section('title', 'حسابي | لمسة أنوثة')
+@section('meta_description', 'إدارة طلباتك وحسابك ومفضلتك في لمسة أنوثة')
+
+@section('content')
 @php
     $actualWishlistCount = auth()->check()
         ? \App\Models\Wishlist::where('user_id', auth()->id())->count()
@@ -17,254 +17,485 @@ main{padding:34px 0 70px}.layout{display:grid;grid-template-columns:245px 1fr;ga
             ->first()
         : null;
 @endphp
+<style>
+/* ═══════════════════════════════════
+   صفحة الحساب — Account Page
+   ═══════════════════════════════════ */
 
-<header><div class="container header-row"><a class="logo" href="{{ url('/') }}"><img src="{{ asset('images/logo.jpeg') }}" alt="لمسة أنوثة"></a><nav class="nav"><a href="{{ url('/') }}" data-t="home">الرئيسية</a><a href="{{ url('/products') }}" data-t="products">المنتجات</a><a href="{{ url('/cart') }}" data-t="cart">السلة</a><a href="{{ url('/#footer') }}" data-t="contact">تواصل معنا</a></nav><div class="tools"><button class="tool" id="theme">☾</button><button class="tool" id="language">English</button></div></div></header>
+/* Hero band */
+.ac-hero{
+    padding:36px 0;
+    background:linear-gradient(135deg,#070707,#2b1013);
+    color:#fff;
+}
+.ac-hero-row{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:24px;
+    width:min(1200px,92%);margin:auto;
+}
+.ac-welcome small{color:#ff8b8f;font-size:13px}
+.ac-welcome h1{font-size:clamp(26px,4vw,42px);margin:8px 0;line-height:1.2}
+.ac-welcome p{color:#bbb;font-size:14px}
+.ac-points{
+    min-width:220px;padding:16px 20px;
+    border:1px solid #633;border-radius:14px;
+    background:rgba(255,255,255,.06);
+}
+.ac-points span{display:block;color:#ccc;font-size:13px}
+.ac-points strong{display:block;color:var(--sf-primary);font-size:28px;margin:6px 0}
+.ac-points small{color:#aaa;font-size:12px}
 
-<section class="hero"><div class="container hero-row"><div class="welcome"><small data-t="account">حسابي</small><h1><span data-t="hello">مرحبًا</span>، {{ optional(auth()->user())->name ?? 'عميلتنا الجميلة' }}</h1><p data-t="welcomeText">من هنا يمكنك إدارة طلباتك وحسابك ومفضّلتك.</p></div><div class="points"><span data-t="points">نقاط لمسة</span><strong>{{ $points ?? 0 }}</strong><small data-t="pointsText">اجمعي النقاط واستبدليها بخصومات</small></div></div></section>
+/* Layout */
+.ac-wrap{
+    width:min(1200px,92%);margin:auto;
+    padding:28px 0 70px;
+    display:grid;
+    grid-template-columns:235px 1fr;
+    gap:22px;
+}
 
-<main class="container"><div class="layout">
+/* Sidebar */
+.ac-sidebar{
+    background:var(--sf-surface);
+    border:1px solid var(--sf-border);
+    border-radius:15px;
+    box-shadow:var(--sf-shadow);
+    padding:12px;
+    height:max-content;
+    position:sticky;top:16px;
+}
+.ac-nav-btn{
+    width:100%;
+    display:flex;align-items:center;gap:10px;
+    padding:13px 14px;
+    border:0;border-radius:9px;
+    background:transparent;
+    color:var(--sf-text);
+    cursor:pointer;text-align:start;
+    font-size:14px;margin:2px 0;
+    transition:.18s;
+}
+.ac-nav-btn:hover,.ac-nav-btn.active{background:var(--sf-primary);color:#fff}
+.ac-logout-form{margin:0}
+.ac-nav-btn.logout{
+    color:var(--sf-primary);
+    border-top:1px solid var(--sf-border);
+    border-radius:0;margin-top:8px;
+}
+.ac-nav-btn.logout:hover{color:#fff;border-radius:9px;border-top-color:transparent}
 
-<aside class="sidebar">
-    <button class="menu active" data-page="dashboard">⌂ <span data-t="overview">نظرة عامة</span></button>
-    <button class="menu" data-page="orders">▣ <span data-t="orders">طلباتي</span></button>
-    <button class="menu" data-page="tracking">⌖ <span data-t="tracking">تتبع الطلب</span></button>
-    <button class="menu" data-page="wishlist">♡ <span data-t="wishlist">المفضلة</span></button>
-    <button class="menu" data-page="addresses">⌂ <span data-t="addresses">العناوين</span></button>
-    <button class="menu" data-page="profile">⚙ <span data-t="profile">بيانات الحساب</span></button>
+/* Content */
+.ac-content{min-width:0}
+.ac-section{display:none}
+.ac-section.active{display:block}
 
-    <form class="logout-form" method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button class="menu logout" type="submit">↪ <span data-t="logout">تسجيل الخروج</span></button>
-    </form>
-</aside>
+.ac-section-title{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:18px;gap:12px;
+}
+.ac-section-title h2{font-size:24px;margin:0}
+.ac-section-title p{color:var(--sf-muted);font-size:13px;margin:5px 0 0}
 
-<div class="content">
+/* Card */
+.ac-card{
+    background:var(--sf-surface);
+    border:1px solid var(--sf-border);
+    border-radius:15px;
+    box-shadow:var(--sf-shadow);
+    padding:22px;
+}
 
-<section class="section active" id="dashboard">
-<div class="section-title"><div><h2 data-t="overview">نظرة عامة</h2><p data-t="overviewText">ملخص نشاط حسابك</p></div></div>
-<div class="stats">
-    <div class="card stat"><span class="stat-icon">📦</span><strong>{{ $ordersCount ?? 0 }}</strong><span data-t="totalOrders">إجمالي الطلبات</span></div>
-    <div class="card stat"><span class="stat-icon">♡</span><strong>{{ $actualWishlistCount }}</strong><span data-t="savedProducts">منتجات محفوظة</span></div>
-    <div class="card stat"><span class="stat-icon">★</span><strong>{{ $points ?? 0 }}</strong><span data-t="availablePoints">نقاط متاحة</span></div>
-</div>
-<div class="card"><div class="section-title"><div><h2 data-t="quick">وصول سريع</h2></div></div><div class="quick"><a href="#" data-go="orders"><span>📦</span><b data-t="orders">طلباتي</b></a><a href="#" data-go="tracking"><span>⌖</span><b data-t="trackOrder">تتبعي طلبك</b></a><a href="#" data-go="wishlist"><span>♡</span><b data-t="wishlist">المفضلة</b></a></div></div>
+/* Stats */
+.ac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.ac-stat{padding:20px}
+.ac-stat-icon{font-size:24px}
+.ac-stat strong{display:block;font-size:26px;margin:10px 0 4px}
+.ac-stat span{color:var(--sf-muted);font-size:13px}
+
+/* Quick nav */
+.ac-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ac-quick a{
+    padding:16px;border:1px solid var(--sf-border);
+    border-radius:11px;text-align:center;
+    color:var(--sf-text);text-decoration:none;
+    transition:.18s;
+}
+.ac-quick a:hover{border-color:var(--sf-primary);color:var(--sf-primary)}
+.ac-quick span{display:block;font-size:24px;margin-bottom:8px}
+
+/* Orders */
+.ac-order{border:1px solid var(--sf-border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.ac-order-head{
+    display:flex;justify-content:space-between;gap:14px;
+    padding:14px 16px;background:var(--sf-surface-2,var(--sf-bg));
+}
+.ac-order-head small{display:block;color:var(--sf-muted);margin-top:4px;font-size:12px}
+.ac-order-status{
+    height:max-content;padding:5px 10px;
+    border-radius:20px;background:rgba(133,100,4,.12);
+    color:#856404;font-size:11px;
+}
+.ac-order-body{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:14px;padding:14px 16px;
+}
+.ac-order-body p{color:var(--sf-muted);font-size:13px;margin:0 0 4px}
+.ac-order-body strong{color:var(--sf-primary)}
+
+/* Outline btn */
+.ac-outline{
+    padding:9px 14px;border:1px solid var(--sf-primary);
+    border-radius:8px;background:transparent;
+    color:var(--sf-primary);cursor:pointer;
+    font-size:13px;text-decoration:none;
+    transition:.18s;white-space:nowrap;
+}
+.ac-outline:hover{background:var(--sf-primary);color:#fff}
+
+/* Empty state */
+.ac-empty{text-align:center;padding:44px 15px;color:var(--sf-muted)}
+.ac-empty span{display:block;font-size:44px;margin-bottom:12px}
+
+/* Forms */
+.ac-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ac-field.full{grid-column:1/-1}
+.ac-field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.ac-field input{
+    width:100%;height:46px;padding:0 12px;
+    border:1.5px solid var(--sf-border);border-radius:9px;
+    background:var(--sf-surface-2,var(--sf-bg));color:var(--sf-text);
+    font-size:14px;outline:0;transition:.15s;
+}
+.ac-field input:focus{border-color:var(--sf-primary)}
+.ac-save{
+    padding:12px 26px;border:0;border-radius:9px;
+    background:var(--sf-primary);color:#fff;cursor:pointer;
+    font-size:14px;font-weight:600;transition:.2s;
+}
+.ac-save:hover{opacity:.88}
+
+/* Address */
+.ac-address{display:flex;justify-content:space-between;gap:14px;line-height:1.85}
+.ac-address p{color:var(--sf-muted);font-size:14px;margin:4px 0 0}
+
+/* Notice */
+.ac-notice{
+    margin:12px 0;padding:11px 14px;
+    background:color-mix(in srgb,var(--sf-primary) 10%,transparent);
+    color:var(--sf-primary);border-radius:9px;font-size:13px;line-height:1.6;
+}
+.ac-notice.ok{
+    background:color-mix(in srgb,#14804a 12%,transparent);
+    color:#14804a;
+}
+
+/* Responsive */
+@media(max-width:860px){
+    .ac-wrap{grid-template-columns:1fr}
+    .ac-sidebar{
+        position:static;
+        display:flex;overflow-x:auto;
+        gap:0;padding:8px;
+    }
+    .ac-nav-btn{white-space:nowrap;width:auto}
+    .ac-nav-btn.logout{border-top:0;border-inline-start:1px solid var(--sf-border);border-radius:0;margin:2px}
+    .ac-nav-btn.logout:hover{border-inline-start-color:transparent;border-radius:9px}
+    .ac-stats,.ac-quick{grid-template-columns:1fr 1fr}
+    .ac-hero-row{flex-direction:column;text-align:center}
+    .ac-points{width:100%;text-align:center}
+}
+@media(max-width:560px){
+    .ac-stats,.ac-quick,.ac-form-grid{grid-template-columns:1fr}
+    .ac-field.full{grid-column:auto}
+    .ac-order-body{flex-direction:column;align-items:flex-start}
+    .ac-address{flex-direction:column}
+}
+</style>
+
+{{-- ─── Account Hero ─────────────────────────── --}}
+<section class="ac-hero" aria-label="معلومات الحساب">
+    <div class="ac-hero-row">
+        <div class="ac-welcome">
+            <small>حسابي</small>
+            <h1>مرحبًا، {{ optional(auth()->user())->name ?? 'عميلتنا الجميلة' }}</h1>
+            <p>من هنا يمكنك إدارة طلباتك وحسابك ومفضّلتك.</p>
+        </div>
+        <div class="ac-points">
+            <span>نقاط لمسة</span>
+            <strong>{{ $points ?? 0 }}</strong>
+            <small>اجمعي النقاط واستبدليها بخصومات</small>
+        </div>
+    </div>
 </section>
 
-<section class="section" id="orders">
-<div class="section-title"><div><h2 data-t="orders">طلباتي</h2><p data-t="ordersText">سجل جميع طلباتك</p></div></div>
-<div class="card">
-@forelse(($orders ?? []) as $order)
-    <div class="order">
-        <div class="order-head">
-            <div><b>#{{ $order->order_number }}</b><small>{{ $order->created_at?->format('Y-m-d') }}</small></div>
-            <span class="status">{{ $order->status }}</span>
-        </div>
-        <div class="order-body">
-            <div><p data-t="orderTotal">إجمالي الطلب</p><strong>{{ number_format($order->total,3) }} ر.ع</strong></div>
-            <button class="outline" type="button" data-t="details">عرض التفاصيل</button>
-        </div>
-    </div>
-@empty
-    <div class="empty"><span>📦</span><p data-t="noOrders">لا توجد طلبات حتى الآن</p></div>
-@endforelse
-</div>
-</section>
+{{-- ─── Main Layout ──────────────────────────── --}}
+<div class="ac-wrap">
 
-<section class="section" id="tracking">
-<div class="section-title">
-    <div>
-        <h2 data-t="tracking">تتبع الطلب</h2>
-        <p data-t="trackingText">أدخلي رقم الطلب لمعرفة حالته</p>
-    </div>
-</div>
+    {{-- Sidebar --}}
+    <aside class="ac-sidebar" role="navigation" aria-label="قائمة الحساب">
+        <button class="ac-nav-btn active" data-page="dashboard">⌂ نظرة عامة</button>
+        <button class="ac-nav-btn" data-page="orders">▣ طلباتي</button>
+        <button class="ac-nav-btn" data-page="tracking">⌖ تتبع الطلب</button>
+        <button class="ac-nav-btn" data-page="wishlist">♡ المفضلة</button>
+        <button class="ac-nav-btn" data-page="addresses">📍 العناوين</button>
+        <button class="ac-nav-btn" data-page="profile">⚙ بيانات الحساب</button>
+        <form class="ac-logout-form" method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="ac-nav-btn logout" type="submit">↪ تسجيل الخروج</button>
+        </form>
+    </aside>
 
-<form class="card" method="POST" action="{{ route('account.track') }}">
-    @csrf
+    {{-- Content --}}
+    <div class="ac-content">
 
-    <div class="field">
-        <label data-t="orderNumber">رقم الطلب</label>
-        <input name="order_number" value="{{ old('order_number') }}" placeholder="LA-..." required>
-    </div>
+        {{-- Dashboard --}}
+        <section class="ac-section active" id="dashboard" role="tabpanel">
+            <div class="ac-section-title">
+                <div><h2>نظرة عامة</h2><p>ملخص نشاط حسابك</p></div>
+            </div>
+            <div class="ac-stats">
+                <div class="ac-card ac-stat">
+                    <div class="ac-stat-icon">📦</div>
+                    <strong>{{ $ordersCount ?? 0 }}</strong>
+                    <span>إجمالي الطلبات</span>
+                </div>
+                <div class="ac-card ac-stat">
+                    <div class="ac-stat-icon">♡</div>
+                    <strong>{{ $actualWishlistCount }}</strong>
+                    <span>منتجات محفوظة</span>
+                </div>
+                <div class="ac-card ac-stat">
+                    <div class="ac-stat-icon">★</div>
+                    <strong>{{ $points ?? 0 }}</strong>
+                    <span>نقاط متاحة</span>
+                </div>
+            </div>
+            <div class="ac-card">
+                <div class="ac-section-title"><div><h2>وصول سريع</h2></div></div>
+                <div class="ac-quick">
+                    <a href="#" data-go="orders"><span>📦</span><b>طلباتي</b></a>
+                    <a href="#" data-go="tracking"><span>⌖</span><b>تتبعي طلبك</b></a>
+                    <a href="#" data-go="wishlist"><span>♡</span><b>المفضلة</b></a>
+                </div>
+            </div>
+        </section>
 
-    <br>
+        {{-- Orders --}}
+        <section class="ac-section" id="orders" role="tabpanel">
+            <div class="ac-section-title">
+                <div><h2>طلباتي</h2><p>سجل جميع طلباتك</p></div>
+            </div>
+            <div class="ac-card">
+                @forelse(($orders ?? []) as $order)
+                    <div class="ac-order">
+                        <div class="ac-order-head">
+                            <div>
+                                <b>#{{ $order->order_number }}</b>
+                                <small>{{ $order->created_at?->format('Y-m-d') }}</small>
+                            </div>
+                            <span class="ac-order-status">{{ $order->status }}</span>
+                        </div>
+                        <div class="ac-order-body">
+                            <div>
+                                <p>إجمالي الطلب</p>
+                                <strong>{{ number_format($order->total, 3) }} ر.ع</strong>
+                            </div>
+                            <button class="ac-outline" type="button">عرض التفاصيل</button>
+                        </div>
+                    </div>
+                @empty
+                    <div class="ac-empty"><span>📦</span><p>لا توجد طلبات حتى الآن</p></div>
+                @endforelse
+            </div>
+        </section>
 
-    <button class="save" type="submit" data-t="track">تتبع</button>
-
-    @if(session('tracking_order'))
-        @php($tracked = session('tracking_order'))
-        <div class="notice">
-            <b>#{{ $tracked['order_number'] }}</b><br>
-            الحالة: {{ $tracked['status'] }}<br>
-            حالة الدفع: {{ $tracked['payment_status'] }}<br>
-            الإجمالي: {{ number_format((float)$tracked['total'], 3) }} ر.ع
-        </div>
-    @endif
-
-    @error('order_number')
-        <div class="notice">{{ $message }}</div>
-    @enderror
-</form>
-</section>
-
-<section class="section" id="wishlist">
-<div class="section-title">
-    <div>
-        <h2 data-t="wishlist">المفضلة</h2>
-        <p data-t="wishlistText">المنتجات التي أعجبتك</p>
-    </div>
-    <a class="outline" href="{{ route('account.wishlist.index') }}">فتح المفضلة</a>
-</div>
-<div class="card">
-    <div class="stats" style="margin-bottom:0">
-        <div class="stat">
-            <span class="stat-icon">♡</span>
-            <strong>{{ $actualWishlistCount }}</strong>
-            <span>منتجات محفوظة</span>
-        </div>
-    </div>
-</div>
-</section>
-
-<section class="section" id="addresses">
-<div class="section-title">
-    <div>
-        <h2 data-t="addresses">العناوين</h2>
-        <p data-t="addressesText">إدارة عناوين التوصيل</p>
-    </div>
-    <a class="outline" href="{{ route('account.addresses.index') }}">+ إدارة العناوين</a>
-</div>
-
-@if($mainAddress)
-    <div class="card address">
-        <div>
-            <b>{{ $mainAddress->label ?: 'العنوان الرئيسي' }}</b>
-            <p>
-                {{ $mainAddress->governorate }}، {{ $mainAddress->wilayat }}
-                @if($mainAddress->area)، {{ $mainAddress->area }}@endif
+        {{-- Tracking --}}
+        <section class="ac-section" id="tracking" role="tabpanel">
+            <div class="ac-section-title">
+                <div><h2>تتبع الطلب</h2><p>أدخلي رقم الطلب لمعرفة حالته</p></div>
+            </div>
+            <form class="ac-card" method="POST" action="{{ route('account.track') }}">
+                @csrf
+                <div class="ac-field" style="max-width:380px">
+                    <label>رقم الطلب</label>
+                    <input name="order_number" value="{{ old('order_number') }}" placeholder="LA-..." required>
+                </div>
                 <br>
-                {{ $mainAddress->phone }}
-            </p>
-        </div>
-        <a class="outline" href="{{ route('account.addresses.index') }}">تعديل</a>
-    </div>
-@else
-    <div class="card empty">
-        <span>📍</span>
-        <p data-t="noAddress">لم تتم إضافة عنوان بعد</p>
-        <br>
-        <a class="outline" href="{{ route('account.addresses.index') }}">إضافة عنوان</a>
-    </div>
-@endif
-</section>
+                <button class="ac-save" type="submit">تتبع</button>
 
-<section class="section" id="profile">
-<div class="section-title">
-    <div>
-        <h2 data-t="profile">بيانات الحساب</h2>
-        <p data-t="profileText">تعديل معلوماتك الشخصية</p>
+                @if(session('tracking_order'))
+                    @php($tracked = session('tracking_order'))
+                    <div class="ac-notice" style="margin-top:16px">
+                        <b>#{{ $tracked['order_number'] }}</b><br>
+                        الحالة: {{ $tracked['status'] }}<br>
+                        حالة الدفع: {{ $tracked['payment_status'] }}<br>
+                        الإجمالي: {{ number_format((float)$tracked['total'], 3) }} ر.ع
+                    </div>
+                @endif
+                @error('order_number')
+                    <div class="ac-notice">{{ $message }}</div>
+                @enderror
+            </form>
+        </section>
+
+        {{-- Wishlist --}}
+        <section class="ac-section" id="wishlist" role="tabpanel">
+            <div class="ac-section-title">
+                <div><h2>المفضلة</h2><p>المنتجات التي أعجبتك</p></div>
+                <a class="ac-outline" href="{{ route('account.wishlist.index') }}">فتح المفضلة</a>
+            </div>
+            <div class="ac-card">
+                <div class="ac-stats" style="margin-bottom:0">
+                    <div class="ac-stat">
+                        <div class="ac-stat-icon">♡</div>
+                        <strong>{{ $actualWishlistCount }}</strong>
+                        <span>منتجات محفوظة</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Addresses --}}
+        <section class="ac-section" id="addresses" role="tabpanel">
+            <div class="ac-section-title">
+                <div><h2>العناوين</h2><p>إدارة عناوين التوصيل</p></div>
+                <a class="ac-outline" href="{{ route('account.addresses.index') }}">+ إدارة العناوين</a>
+            </div>
+
+            @if($mainAddress)
+                <div class="ac-card ac-address">
+                    <div>
+                        <b>{{ $mainAddress->label ?: 'العنوان الرئيسي' }}</b>
+                        <p>
+                            {{ $mainAddress->governorate }}، {{ $mainAddress->wilayat }}
+                            @if($mainAddress->area)، {{ $mainAddress->area }}@endif
+                            <br>{{ $mainAddress->phone }}
+                        </p>
+                    </div>
+                    <a class="ac-outline" href="{{ route('account.addresses.index') }}">تعديل</a>
+                </div>
+            @else
+                <div class="ac-card ac-empty">
+                    <span>📍</span>
+                    <p>لم تتم إضافة عنوان بعد</p>
+                    <br>
+                    <a class="ac-outline" href="{{ route('account.addresses.index') }}">إضافة عنوان</a>
+                </div>
+            @endif
+        </section>
+
+        {{-- Profile --}}
+        <section class="ac-section" id="profile" role="tabpanel">
+            <div class="ac-section-title">
+                <div><h2>بيانات الحساب</h2><p>تعديل معلوماتك الشخصية</p></div>
+            </div>
+
+            @if(session('success'))
+                <div class="ac-notice ok">{{ session('success') }}</div>
+            @endif
+            @if($errors->any())
+                <div class="ac-notice">
+                    @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+                </div>
+            @endif
+
+            {{-- Profile info form --}}
+            <form class="ac-card" method="POST" action="{{ route('account.profile.update') }}">
+                @csrf
+                @method('PATCH')
+                <div class="ac-form-grid">
+                    <div class="ac-field">
+                        <label>الاسم الكامل</label>
+                        <input name="name" value="{{ old('name', optional(auth()->user())->name ?? '') }}" required>
+                    </div>
+                    <div class="ac-field">
+                        <label>رقم الهاتف</label>
+                        <input name="phone" type="tel" value="{{ old('phone', optional(auth()->user())->phone ?? '') }}" required>
+                    </div>
+                    <div class="ac-field full">
+                        <label>البريد الإلكتروني</label>
+                        <input name="email" type="email" value="{{ old('email', optional(auth()->user())->email ?? '') }}" required>
+                    </div>
+                </div>
+                <br>
+                <button class="ac-save" type="submit">حفظ التغييرات</button>
+            </form>
+
+            <br>
+
+            {{-- Password form --}}
+            <form class="ac-card" method="POST" action="{{ route('account.password.update') }}">
+                @csrf
+                @method('PATCH')
+                <h3 style="margin:0 0 16px;font-size:16px">تغيير كلمة المرور</h3>
+                <div class="ac-form-grid">
+                    <div class="ac-field full">
+                        <label>كلمة المرور الحالية</label>
+                        <input name="current_password" type="password" required>
+                    </div>
+                    <div class="ac-field">
+                        <label>كلمة مرور جديدة</label>
+                        <input name="password" type="password" required>
+                    </div>
+                    <div class="ac-field">
+                        <label>تأكيد كلمة المرور</label>
+                        <input name="password_confirmation" type="password" required>
+                    </div>
+                </div>
+                <br>
+                <button class="ac-save" type="submit">تغيير كلمة المرور</button>
+            </form>
+
+            <br>
+
+            {{-- Delete account form --}}
+            <form class="ac-card" method="POST" action="{{ route('account.destroy') }}">
+                @csrf
+                @method('DELETE')
+                <h3 style="margin:0 0 10px;font-size:16px;color:var(--sf-primary)">حذف الحساب</h3>
+                <p style="font-size:13px;color:var(--sf-muted);line-height:1.75;margin:0 0 16px">
+                    سيتم حذف عناوينك ومفضلتك وتقييماتك وبيانات حسابك نهائيًا. تبقى سجلات الطلبات والفواتير دون بيانات شخصية، حسب ما تقتضيه الأنظمة المحاسبية والضريبية.
+                </p>
+                <div class="ac-form-grid">
+                    <div class="ac-field full">
+                        <label>كلمة المرور الحالية</label>
+                        <input name="current_password" type="password" required>
+                    </div>
+                </div>
+                <label style="display:flex;gap:8px;align-items:center;margin:12px 0;font-size:13px;cursor:pointer">
+                    <input type="checkbox" name="confirm_deletion" value="1" required style="accent-color:var(--sf-primary)">
+                    أفهم أن الحذف نهائي ولا يمكن التراجع عنه
+                </label>
+                <button class="ac-save" type="submit" style="background:#a23737">حذف حسابي نهائيًا</button>
+            </form>
+        </section>
+
     </div>
 </div>
+@endsection
 
-@if(session('success'))
-    <div class="notice">{{ session('success') }}</div>
-@endif
-
-@if($errors->any())
-    <div class="notice">
-        @foreach($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
-
-<form class="card" method="POST" action="{{ route('account.profile.update') }}">
-    @csrf
-    @method('PATCH')
-
-    <div class="form-grid">
-        <div class="field">
-            <label data-t="name">الاسم الكامل</label>
-            <input name="name" value="{{ old('name', optional(auth()->user())->name ?? '') }}" required>
-        </div>
-
-        <div class="field">
-            <label data-t="phone">رقم الهاتف</label>
-            <input name="phone" type="tel" value="{{ old('phone', optional(auth()->user())->phone ?? '') }}" required>
-        </div>
-
-        <div class="field full">
-            <label data-t="email">البريد الإلكتروني</label>
-            <input name="email" type="email" value="{{ old('email', optional(auth()->user())->email ?? '') }}" required>
-        </div>
-    </div>
-
-    <br>
-    <button class="save" type="submit" data-t="save">حفظ التغييرات</button>
-</form>
-
-<br>
-
-<form class="card" method="POST" action="{{ route('account.password.update') }}">
-    @csrf
-    @method('PATCH')
-
-    <div class="form-grid">
-        <div class="field full">
-            <label>كلمة المرور الحالية</label>
-            <input name="current_password" type="password" required>
-        </div>
-
-        <div class="field">
-            <label data-t="newPassword">كلمة مرور جديدة</label>
-            <input name="password" type="password" required>
-        </div>
-
-        <div class="field">
-            <label data-t="confirmPassword">تأكيد كلمة المرور</label>
-            <input name="password_confirmation" type="password" required>
-        </div>
-    </div>
-
-    <br>
-    <button class="save" type="submit">تغيير كلمة المرور</button>
-</form>
-
-<form class="card" method="POST" action="{{ route('account.destroy') }}" style="margin-top:16px">
-    @csrf
-    @method('DELETE')
-    <h2>حذف الحساب</h2>
-    <p class="sf-muted">سيتم حذف عناوينك ومفضلتك وتقييماتك وبيانات حسابك نهائيًا. تبقى سجلات الطلبات والفواتير دون بيانات شخصية، حسب ما تقتضيه الأنظمة المحاسبية والضريبية.</p>
-    <div class="form-grid">
-        <div class="field full">
-            <label>كلمة المرور الحالية</label>
-            <input name="current_password" type="password" required>
-        </div>
-    </div>
-    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" name="confirm_deletion" value="1" required> أفهم أن الحذف نهائي ولا يمكن التراجع عنه</label>
-    <button class="save" type="submit">حذف حسابي نهائيًا</button>
-</form>
-</section>
-
-</div></div></main>
-
-<footer id="footer"><div class="container footer-row"><p data-t="rights">جميع الحقوق محفوظة ©️ 2026 لمسة أنوثة</p><div class="social"><a href="https://wa.me/96895426555" target="_blank">WhatsApp</a><a href="https://www.instagram.com/mkm13390" target="_blank">Instagram</a></div></div></footer>
-
+@push('scripts')
 <script>
-const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-let lang=localStorage.siteLanguage||'ar',theme=localStorage.siteTheme||'light';
-const tr={
-ar:{home:'الرئيسية',products:'المنتجات',cart:'السلة',contact:'تواصل معنا',account:'حسابي',hello:'مرحبًا',welcomeText:'من هنا يمكنك إدارة طلباتك وحسابك ومفضّلتك.',points:'نقاط لمسة',pointsText:'اجمعي النقاط واستبدليها بخصومات',overview:'نظرة عامة',orders:'طلباتي',tracking:'تتبع الطلب',wishlist:'المفضلة',addresses:'العناوين',profile:'بيانات الحساب',logout:'تسجيل الخروج',overviewText:'ملخص نشاط حسابك',totalOrders:'إجمالي الطلبات',savedProducts:'منتجات محفوظة',availablePoints:'نقاط متاحة',quick:'وصول سريع',trackOrder:'تتبعي طلبك',ordersText:'سجل جميع طلباتك',orderTotal:'إجمالي الطلب',details:'عرض التفاصيل',noOrders:'لا توجد طلبات حتى الآن',trackingText:'أدخلي رقم الطلب لمعرفة حالته',orderNumber:'رقم الطلب',track:'تتبع',wishlistText:'المنتجات التي أعجبتك',noWishlist:'لا توجد منتجات في المفضلة حاليًا',addressesText:'إدارة عناوين التوصيل',addAddress:'+ إضافة عنوان',mainAddress:'العنوان الرئيسي',noAddress:'لم تتم إضافة عنوان بعد',edit:'تعديل',profileText:'تعديل معلوماتك الشخصية',name:'الاسم الكامل',phone:'رقم الهاتف',email:'البريد الإلكتروني',newPassword:'كلمة مرور جديدة',confirmPassword:'تأكيد كلمة المرور',save:'حفظ التغييرات',rights:'جميع الحقوق محفوظة ©️ 2026 لمسة أنوثة',demo:'سيتم ربط هذه الخاصية في مرحلتها.',saved:'سيتم ربط حفظ بيانات الحساب في مرحلة بيانات العميل.'},
-en:{home:'Home',products:'Products',cart:'Cart',contact:'Contact',account:'My Account',hello:'Hello',welcomeText:'Manage your orders, account and favorites here.',points:'Lamset Points',pointsText:'Collect points and redeem discounts',overview:'Overview',orders:'My Orders',tracking:'Order Tracking',wishlist:'Wishlist',addresses:'Addresses',profile:'Account Details',logout:'Sign out',overviewText:'Your account activity summary',totalOrders:'Total orders',savedProducts:'Saved products',availablePoints:'Available points',quick:'Quick access',trackOrder:'Track your order',ordersText:'All your previous orders',orderTotal:'Order total',details:'View details',noOrders:'No orders yet',trackingText:'Enter your order number to check its status',orderNumber:'Order number',track:'Track',wishlistText:'Products you liked',noWishlist:'Your wishlist is currently empty',addressesText:'Manage delivery addresses',addAddress:'+ Add address',mainAddress:'Main address',noAddress:'No address has been added',edit:'Edit',profileText:'Edit your personal information',name:'Full name',phone:'Phone number',email:'Email',newPassword:'New password',confirmPassword:'Confirm password',save:'Save changes',rights:'All rights reserved ©️ 2026 Lamset Anotha',demo:'This feature will be connected in its stage.',saved:'Account details saving will be connected in the customer profile stage.'}
-};
+(function(){
+    // Tab switching
+    const navBtns = document.querySelectorAll('.ac-nav-btn[data-page]');
+    const sections = document.querySelectorAll('.ac-section');
 
-function themeApply(){document.body.classList.toggle('dark',theme==='dark');q('#theme').textContent=theme==='dark'?'☀':'☾'}
-function langApply(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';q('#language').textContent=lang==='ar'?'English':'العربية';qa('[data-t]').forEach(e=>{let v=tr[lang][e.dataset.t];if(v)e.textContent=v})}
-function show(id){qa('.menu[data-page],.section').forEach(x=>x.classList.remove('active'));const menu=q('[data-page="'+id+'"]');if(menu)menu.classList.add('active');const section=q('#'+id);if(section)section.classList.add('active')}
-qa('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));
-qa('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.go)});
-q('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.siteTheme=theme;themeApply()};
-q('#language').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.siteLanguage=lang;langApply()};
+    function showPage(id){
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === id));
+        sections.forEach(s => s.classList.toggle('active', s.id === id));
+    }
 
+    navBtns.forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
 
-themeApply();langApply();
-</script></body></html>
+    document.querySelectorAll('[data-go]').forEach(a => {
+        a.addEventListener('click', e => { e.preventDefault(); showPage(a.dataset.go); });
+    });
+
+    // If there are errors, show profile tab
+    @if($errors->any())
+        showPage('profile');
+    @endif
+})();
+</script>
+@endpush
