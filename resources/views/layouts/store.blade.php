@@ -6,7 +6,8 @@
         : [];
 
 $occasionToday = now('Asia/Muscat')->format('Y-m-d'); $occasionTheme = null; foreach (($storeSettingsData['occasions'] ?? config('storefront.storefront.occasions', [])) as $occasion) { if ($occasionToday >= $occasion['from'] && $occasionToday <= $occasion['to']) { $occasionTheme = $occasion['theme']; break; } } $activeStoreTheme = $occasionTheme ?? ($storeSettingsData['storefront']['default_theme'] ?? config('storefront.storefront.default_theme', 'dark'));
-if (!in_array($activeStoreTheme, ['dark', 'light', 'oman', 'ramadan'], true)) {
+$allowedThemes = array_merge(['dark', 'light', 'oman', 'ramadan', 'coming_soon'], (array) ($storeSettingsData['storefront']['available_themes'] ?? config('storefront.storefront.available_themes', [])));
+if (!in_array($activeStoreTheme, $allowedThemes, true)) {
 $activeStoreTheme = 'dark';
     }
 @endphp
@@ -74,6 +75,47 @@ html[data-storefront][data-theme="oman"] input,html[data-storefront][data-theme=
 html[data-storefront][data-theme="oman"] .sf-whatsapp{background:#00843d!important;color:#fff!important;box-shadow:none!important}
 html[data-storefront][data-theme="oman"] .sf-footer *,html[data-storefront][data-theme="oman"] .sf-announcement *{color:#00843d!important}
 html[data-storefront][data-theme="oman"] .sf-footer a:hover,html[data-storefront][data-theme="oman"] .sf-nav a:hover{color:#c8102e!important}
+
+/* ثيم "قريباً" — Coming Soon Theme: خلفية داكنة، كاونتر تنازلي، ومنع الدخول للصفحات العادية */
+html[data-storefront][data-theme="coming_soon"]{--sf-bg:#0a0a0a;--sf-surface:#121212;--sf-surface-2:#1a1a1a;--sf-text:#e2e2e2;--sf-muted:#888;--sf-border:#333;--sf-primary:#ff4d4d;--sf-primary-text:#ffffff;--sf-success:#22c55e;--sf-danger:#ef4444;--sf-shadow:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+html[data-storefront][data-theme="coming_soon"] body,html[data-storefront][data-theme="coming_soon"] .sf-main{background:#0a0a0a!important;color:#e2e2e2!important}
+html[data-storefront][data-theme="coming_soon"] .sf-header{background:rgba(10,10,10,.96)!important;border-bottom-color:#222!important;backdrop-filter:blur(14px)}
+html[data-storefront][data-theme="coming_soon"] .sf-header a,html[data-storefront][data-theme="coming_soon"] .sf-nav a,html[data-storefront][data-theme="coming_soon"] .sf-footer a,html[data-storefront][data-theme="coming_soon"] .sf-header button{color:#e2e2e2!important}
+html[data-storefront][data-theme="coming_soon"] .sf-header button{color:#e2e2e2!important;border-color:#333!important}
+html[data-storefront][data-theme="coming_soon"] .sf-footer{background:#080808!important;border-top-color:#222!important}
+html[data-storefront][data-theme="coming_soon"] .sf-footer *{color:#e2e2e2!important}
+html[data-storefront][data-theme="coming_soon"] .sf-footer a:hover{color:#ff4d4d!important}
+html[data-storefront][data-theme="coming_soon"] .la-main-nav a{color:#e2e2e2!important}
+html[data-storefront][data-theme="coming_soon"] .la-main-nav a:after{background:#ff4d4d!important}
+html[data-storefront][data-theme="coming_soon"] .la-login{background:#ff4d4d!important;color:#fff!important;border-color:#ff4d4d!important}
+html[data-storefront][data-theme="coming_soon"] .la-tool,html[data-storefront][data-theme="coming_soon"] .la-cart,html[data-storefront][data-theme="coming_soon"] .la-currency__summary{background:#1a1a1a!important;border-color:#333!important;color:#e2e2e2!important}
+html[data-storefront][data-theme="coming_soon"] .la-header-search{background:#121212!important;border-color:#333!important}
+html[data-storefront][data-theme="coming_soon"] .la-theme{color:#e2e2e2!important}
+html[data-storefront][data-theme="coming_soon"] .sf-button{background:#ff4d4d!important;color:#fff!important;border-color:#ff4d4d!important}
+html[data-storefront][data-theme="coming_soon"] .sf-announcement{background:#ff4d4d!important;color:#fff!important}
+html[data-storefront][data-theme="coming_soon"] .sf-announcement *{color:#fff!important}
+html[data-storefront][data-theme="coming_soon"] .sf-whatsapp{background:#ff4d4d!important;color:#fff!important;box-shadow:none!important}
+html[data-storefront][data-theme="coming_soon"] .la-currency img,.la-currency__menu img{filter:invert(1)!important}
+
+/* إخفاء أزرار الشراء والسلة في وضع "قريباً" */
+html[data-theme="coming_soon"] .la-cart{display:none!important}
+html[data-theme="coming_soon"] .la-header-search{display:none!important}
+
+/* رسالة قدوم المتجر */
+html[data-theme="coming_soon"] .coming-soon-overlay{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 16px}
+html[data-theme="coming_soon"] .coming-soon-title{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;margin-bottom:16px;line-height:1.1;color:#e2e2e2}
+html[data-theme="coming_soon"] .coming-soon-subtitle{font-size:1.25rem;margin-bottom:32px;color:#aaa;max-width:600px;line-height:1.5}
+html[data-theme="coming_soon"] .coming-soon-countdown{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+html[data-theme="coming_soon"] .countdown-item{background:#121212;border:1px solid #333;border-radius:12px;padding:16px 12px;min-width:70px;text-align:center}
+html[data-theme="coming_soon"] .countdown-value{font-size:clamp(1.5rem,4vw,2.5rem);font-weight:900;color:#ff4d4d;display:block}
+html[data-theme="coming_soon"] .countdown-label{font-size:0.75rem;color:#888;text-transform:uppercase;letter-spacing:.06em}
+html[data-theme="coming_soon"] .coming-soon-links a{color:#ff4d4d;text-decoration:none;margin:0 12px;font-weight:600}
+html[data-theme="coming_soon"] .coming-soon-links a:hover{text-decoration:underline}
+
+/* إخفاء المحتوى العادي للمتجر عند تفعيل ثيم "قريباً" */
+html[data-theme="coming_soon"] .sf-main > :not(.coming-soon-overlay){display:none!important}
+html[data-theme="coming_soon"] .sf-announcement{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:99999}
+</style>
 </style>
 <style>
 .la-payments{background:var(--sf-surface) !important;

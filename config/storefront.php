@@ -54,6 +54,8 @@ return [
         'enable_recently_viewed' => true,
         'enable_shop_the_look' => true,
         'enable_gift_finder' => true,
+        // الثيمات المتاحة للمتجر
+        'available_themes' => ['dark', 'light', 'oman', 'ramadan', 'coming_soon'],
     ],
 
     'currencies' => [
