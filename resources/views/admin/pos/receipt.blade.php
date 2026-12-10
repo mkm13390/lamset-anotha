@@ -20,6 +20,15 @@
             padding:8mm 5mm;
         }
         .center{text-align:center}
+        .receipt-logo{
+            display:block;
+            width:46mm;
+            max-width:70%;
+            height:auto;
+            margin:0 auto 6px;
+            -webkit-print-color-adjust:exact;
+            print-color-adjust:exact;
+        }
         h1{font-size:18px;margin:0 0 4px}
         .muted{font-size:11px;color:#555}
         .line{border-top:1px dashed #222;margin:9px 0}
@@ -56,7 +65,12 @@
 <body>
     <div class="receipt">
         <div class="center">
+            <img class="receipt-logo" src="{{ asset('images/logo.jpeg') }}" alt="لمسة أنوثة">
             <h1>لمسة أنوثة</h1>
+            <div class="muted">السجل التجاري: <strong>{{ config('storefront.legal.commercial_registration') ?: '1407619' }}</strong></div>
+            @if(config('tax.enabled') && config('tax.number'))
+                <div class="muted">الرقم الضريبي: <strong>{{ config('tax.number') }}</strong></div>
+            @endif
             <div class="muted">إيصال نقطة البيع</div>
             <strong>{{ $receipt_number }}</strong>
         </div>
@@ -119,6 +133,21 @@
                 <span>خصم الفاتورة</span>
                 <strong>{{ number_format($discount_amount,3) }}</strong>
             </div>
+            @if(config('tax.enabled'))
+                @php
+                    $taxRate = (float) config('tax.rate', 5);
+                    $netTotal = round((float) $total / (1 + $taxRate / 100), 3);
+                    $taxAmount = round((float) $total - $netTotal, 3);
+                @endphp
+                <div>
+                    <span>الإجمالي قبل الضريبة</span>
+                    <strong>{{ number_format($netTotal,3) }}</strong>
+                </div>
+                <div>
+                    <span>{{ config('tax.label') }} {{ rtrim(rtrim(number_format($taxRate,2),'0'),'.') }}%</span>
+                    <strong>{{ number_format($taxAmount,3) }}</strong>
+                </div>
+            @endif
             <div class="grand">
                 <span>الإجمالي</span>
                 <span>{{ number_format($total,3) }} <x-omr-symbol /></span>

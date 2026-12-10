@@ -636,6 +636,101 @@ body.theme-vivid .pay{background:linear-gradient(135deg,#16A34A 0%,#15803D 100%)
 }
 .btn-reset{background:var(--bg);color:var(--muted);border:1px solid var(--border)!important}
 .btn-apply{background:var(--purple);color:#fff}
+.sale-details{margin:-4px 0 10px;padding:10px 12px;border:1px dashed #cbd5e1;border-radius:12px;background:rgba(148,163,184,.08)}
+.sale-item-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.25)}
+.sale-item-line:last-child{border-bottom:0}
+.sale-row .toolbar-mini button{min-height:40px}
+.shortcut[data-shortcut-action="held"],[data-shortcut-action="held"]{position:relative}
+.held-badge{position:absolute;top:-6px;inset-inline-start:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+
+/* ═══════════════════════════════════════════════════════
+   أشكال نقطة البيع الثلاثة
+   1) الشكل الحالي (vivid) — ثابت وهو الافتراضي
+   2) احترافي داكن (theme-pro): سلة يمين + منتجات قائمة أفقية
+   3) لمس كبير (theme-touch): أزرار وأيقونات كبيرة، منتجات عمودان
+   ═══════════════════════════════════════════════════════ */
+
+/* ---------- 2) احترافي داكن ---------- */
+body.theme-vivid.theme-pro{
+    --purple:#10B981;--purple2:#059669;--purple3:#34D399;
+    --navy:#0B1220;--navy2:#111827;
+    --bg:#0F172A;--card:#1E293B;--text:#E2E8F0;--muted:#94A3B8;--border:#334155;
+    --shadow:0 2px 12px rgba(0,0,0,.35);
+    background:#0F172A;color:#E2E8F0;
+}
+body.theme-pro .side{display:none}
+body.theme-pro .app{grid-template-columns:1fr}
+body.theme-pro .top{background:#0B1220;border-bottom:1px solid #1F2937;color:#E2E8F0}
+body.theme-pro .tool{background:#1E293B;color:#E2E8F0;border-color:#334155}
+body.theme-pro .pos-wordmark,body.theme-pro .shift-link{background:#059669}
+body.theme-pro .card,body.theme-pro .pos-modal{background:#1E293B;color:#E2E8F0;border-color:#334155}
+body.theme-pro .card-head{background:transparent;color:#E2E8F0;border-color:#334155}
+body.theme-pro input,body.theme-pro select,body.theme-pro textarea{background:#0F172A;color:#E2E8F0;border-color:#334155}
+body.theme-pro .products,body.theme-pro #products{background:#0F172A;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.theme-pro .product{flex-direction:row;align-items:stretch;border-radius:12px;background:#1E293B;border-color:#334155}
+body.theme-pro .product:hover{border-color:#10B981;box-shadow:0 8px 22px rgba(16,185,129,.18);transform:none}
+body.theme-pro .product-image{width:104px;min-width:104px;min-height:104px;max-height:none;flex:0 0 104px;background:#0F172A}
+body.theme-pro .product-body{padding:10px 12px;justify-content:space-between}
+body.theme-pro .product-row{flex-direction:row;align-items:center;justify-content:space-between;border-top:0;padding-top:4px}
+body.theme-pro .price{color:#34D399;font-size:17px}
+body.theme-pro .add{width:auto;min-width:92px;padding:0 16px;background:#059669}
+body.theme-pro .lamsa-variant{background:#0F172A;color:#E2E8F0;border-color:#334155}
+body.theme-pro .lamsa-variant.active{background:#059669;border-color:#10B981;color:#fff}
+body.theme-pro .lamsa-checkout>.card-head{background:#064E3B}
+body.theme-pro .shortcut{background:#1E293B;color:#E2E8F0;border-color:#334155}
+body.theme-pro .pos-ico{background:#064E3B;color:#34D399}
+body.theme-pro .v8-cart-actions{background:#0F172A;border-color:#334155}
+body.theme-pro .v8-cart-actions button{background:#1E293B;color:#E2E8F0;border-color:#334155}
+body.theme-pro table th{background:#0F172A;color:#94A3B8}
+body.theme-pro table td{border-color:#334155;color:#E2E8F0}
+@media(min-width:951px){
+    body.theme-pro .pos-grid{grid-template-columns:460px minmax(0,1fr)}
+}
+
+/* ---------- 3) لمس كبير ---------- */
+body.theme-vivid.theme-touch{
+    --purple:#BE185D;--purple2:#9D174D;--purple3:#EC4899;
+    --navy:#4C0519;--navy2:#831843;
+    --bg:#FFF1F2;--card:#FFFFFF;--text:#3B0A1F;--muted:#9F6B80;--border:#FBCFE8;
+    background:#FFF1F2;
+}
+body.theme-touch .side{display:none}
+body.theme-touch .app{grid-template-columns:1fr}
+body.theme-touch .top{height:74px;background:#fff;border-bottom:2px solid #FBCFE8}
+body.theme-touch .top h1{font-size:20px}
+body.theme-touch .tool{height:52px;min-width:56px;font-size:16px;border-radius:14px}
+body.theme-touch .pos-wordmark,body.theme-touch .shift-link{background:#BE185D}
+body.theme-touch .products,body.theme-touch #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px}
+body.theme-touch .product{border-radius:20px;border-width:2px}
+body.theme-touch .product:hover{border-color:#EC4899;box-shadow:0 12px 30px rgba(190,24,93,.2)}
+body.theme-touch .product-image{min-height:210px;background:linear-gradient(145deg,#FFF1F2,#FCE7F3)}
+body.theme-touch .product-body{padding:14px;gap:8px}
+body.theme-touch .product-body h3{font-size:17px}
+body.theme-touch .price{font-size:24px;color:#BE185D}
+body.theme-touch .add{height:62px;font-size:17px;border-radius:16px;background:#BE185D}
+body.theme-touch .lamsa-variant{min-width:54px;min-height:54px;font-size:16px;border-radius:12px;border-color:#F9A8D4}
+body.theme-touch .lamsa-variant.active{background:#BE185D;border-color:#BE185D}
+body.theme-touch .lamsa-stock{font-size:13px}
+body.theme-touch .lamsa-checkout>.card-head{background:#831843}
+body.theme-touch .lamsa-checkout>.card-head p,body.theme-touch .lamsa-checkout>.card-head .pos-heading-mark{color:#FBCFE8}
+body.theme-touch .nav a.active{background:#BE185D}
+body.theme-touch .shortcut{min-height:72px;font-size:14px;border-radius:16px}
+body.theme-touch .shortcut:hover{background:#FDF2F8;border-color:#BE185D}
+body.theme-touch .pos-ico{background:#FCE7F3;color:#BE185D;width:48px;height:48px;font-size:24px}
+body.theme-touch .v8-cart-actions button{min-height:84px;font-size:14px;border-radius:16px}
+body.theme-touch input,body.theme-touch select{min-height:52px;font-size:16px;border-radius:12px}
+body.theme-touch .modal-close,body.theme-touch .toolbar-mini button{min-height:50px;font-size:15px}
+@media(min-width:951px){
+    body.theme-touch .pos-grid{grid-template-columns:minmax(0,1fr) 500px}
+}
+
+/* تحسينات ختامية للأشكال */
+body.theme-pro .shift-strip,body.theme-pro .shift-strip strong,body.theme-pro .shift-strip .muted{color:#064E3B}
+body.theme-pro .shift-strip .muted{opacity:.85}
+body.theme-pro .shortcut[data-shortcut-action="complete"]{background:#059669;border-color:#10B981;color:#fff}
+body.theme-pro .shortcut[data-shortcut-action="complete"] .pos-ico{background:rgba(255,255,255,.18);color:#fff}
+body.theme-touch .shortcut[data-shortcut-action="complete"]{background:#BE185D;border-color:#BE185D;color:#fff}
+body.theme-touch .shortcut[data-shortcut-action="complete"] .pos-ico{background:rgba(255,255,255,.2);color:#fff}
 </style>
 </head>
 
@@ -1215,6 +1310,12 @@ body.theme-vivid .pay{background:linear-gradient(135deg,#16A34A 0%,#15803D 100%)
                         </div>
 
                         <div class="field">
+                            <label>تاريخ ووقت البيع (اختياري)</label>
+                            <input type="datetime-local" name="sale_date" id="saleDate" value="{{ old('sale_date') }}">
+                            <small class="small-help">اتركيه فارغًا ليُسجَّل البيع الآن. حدّدي تاريخًا آخر لتسجيل بيع سابق أو لاحق.</small>
+                        </div>
+
+                        <div class="field">
                             <label>ملاحظات</label>
                             <textarea
                                 name="notes"
@@ -1288,7 +1389,7 @@ body.theme-vivid .pay{background:linear-gradient(135deg,#16A34A 0%,#15803D 100%)
 
                         @forelse($recentSales as $sale)
 
-                            <tr>
+                            <tr class="recent-sale-row" data-sale-id="{{ $sale->id }}" data-sale-number="{{ $sale->sale_number }}" style="cursor:pointer" title="اضغطي لعرض الأصناف">
                                 <td>
                                     <strong>{{ $sale->sale_number }}</strong>
                                 </td>
@@ -1336,6 +1437,295 @@ body.theme-vivid .pay{background:linear-gradient(135deg,#16A34A 0%,#15803D 100%)
     </main>
 </div>
 
+<div class="modal-backdrop" id="customerModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3>اختيار العميل</h3>
+            <button class="modal-close" type="button" data-modal-close="customerModal">إغلاق</button>
+        </div>
+        <div class="field">
+            <input id="customerQuery" type="text" placeholder="الاسم أو الهاتف أو البريد">
+        </div>
+        <div class="modal-list" id="customerList"></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="heldModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3>الفواتير المعلقة</h3>
+            <button class="modal-close" type="button" data-modal-close="heldModal">إغلاق</button>
+        </div>
+        <div class="modal-list" id="heldList"></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="saleItemsModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3 id="saleItemsTitle">تفاصيل العملية</h3>
+            <button class="modal-close" type="button" data-modal-close="saleItemsModal">إغلاق</button>
+        </div>
+        <div class="modal-list" id="saleItemsBody"></div>
+        <div class="toolbar-mini" style="padding:10px 14px">
+            <button type="button" id="saleItemsReceipt">إيصال</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="historyModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3>سجل المبيعات</h3>
+            <button class="modal-close" type="button" data-modal-close="historyModal">إغلاق</button>
+        </div>
+        <div class="modal-list" id="historyList"></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="returnModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3 id="returnTitle">مرتجع</h3>
+            <button class="modal-close" type="button" data-modal-close="returnModal">إغلاق</button>
+        </div>
+
+        <input type="hidden" id="returnSaleId">
+        <input type="hidden" id="returnMode" value="refund">
+
+        <div class="modal-list" id="returnItems"></div>
+
+        <div class="payment-grid" style="margin-top:12px">
+            <div class="field">
+                <label>طريقة رد المبلغ</label>
+                <select id="refundMethod">
+                    <option value="original_method">نفس طريقة الدفع الأصلية</option>
+                    <option value="cash">نقدي</option>
+                    <option value="card">بطاقة</option>
+                    <option value="bank_transfer">تحويل</option>
+                    <option value="store_credit">رصيد متجر</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>استقطاع</label>
+                <input id="returnDeduction" type="number" min="0" step="0.001" value="0">
+            </div>
+        </div>
+
+        <div class="field">
+            <label>السبب</label>
+            <input id="returnReason" type="text" maxlength="500">
+        </div>
+
+        <button class="pay" type="button" id="submitReturn">
+            تنفيذ العملية
+        </button>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     مودال: إضافة منتج جديد سريع
+══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="quickAddModal">
+    <div class="pos-modal" style="max-width:500px;width:min(500px,100%)">
+        <div class="modal-head">
+            <h3>🛍️ إضافة منتج جديد</h3>
+            <button class="modal-close" type="button" data-modal-close="quickAddModal">إغلاق</button>
+        </div>
+
+        <div class="qm-grid">
+            <div class="field">
+                <label>اسم المنتج (بالعربي) <span style="color:#DC2626">*</span></label>
+                <input type="text" id="qa-name" placeholder="مثال: كريم ترطيب للوجه" autocomplete="off">
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>السعر (ر.ع) <span style="color:#DC2626">*</span></label>
+                    <input type="number" id="qa-price" min="0" step="0.001" placeholder="0.000">
+                </div>
+                <div class="field">
+                    <label>الكمية الافتتاحية</label>
+                    <input type="number" id="qa-stock" min="0" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>الباركود / SKU (اختياري)</label>
+                    <input type="text" id="qa-sku" placeholder="مثال: LM-00123" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label>سعر التكلفة (اختياري)</label>
+                    <input type="number" id="qa-cost" min="0" step="0.001" placeholder="0.000">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>التصنيف (اختياري)</label>
+                <select id="qa-category">
+                    <option value="">— بدون تصنيف —</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}">{{ $cat->name_ar }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-error" id="qa-error"></div>
+
+            <button type="button" id="qa-submit" class="btn-submit-green">✅ حفظ المنتج</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     مودال: إضافة مخزون لمنتج موجود
+══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="quickRestockModal">
+    <div class="pos-modal" style="max-width:440px;width:min(440px,100%)">
+        <div class="modal-head">
+            <h3>📦 إضافة مخزون</h3>
+            <button class="modal-close" type="button" data-modal-close="quickRestockModal">إغلاق</button>
+        </div>
+
+        <div class="qm-grid">
+            <div class="field">
+                <label>بحث عن المنتج</label>
+                <input type="text" id="rs-search" placeholder="اكتب الاسم أو الباركود..." autocomplete="off">
+            </div>
+
+            <div class="qm-search-results" id="rs-results"></div>
+
+            <div class="qm-selected" id="rs-selected-info">
+                <input type="hidden" id="rs-variant-id">
+                <h4 id="rs-selected-name"></h4>
+                <small>المخزون الحالي: <strong id="rs-selected-stock">0</strong> قطعة</small>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label>الكمية المضافة <span style="color:#DC2626">*</span></label>
+                    <input type="number" id="rs-qty" min="1" step="1" value="1">
+                </div>
+                <div class="field">
+                    <label>ملاحظة (اختياري)</label>
+                    <input type="text" id="rs-notes" placeholder="مثال: استلام شحنة">
+                </div>
+            </div>
+
+            <div class="form-error" id="rs-error"></div>
+
+            <button type="button" id="rs-submit" class="btn-submit-green" disabled>📦 إضافة للمخزون</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     مودال: الدفع البنكي — Thawani QR | بنك مسقط يدوي
+══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="cardPayModal">
+    <div class="pos-modal">
+        <div class="modal-head">
+            <h3>💳 الدفع ببطاقة بنك مسقط</h3>
+            <button class="modal-close" type="button" id="cardPayClose">إغلاق</button>
+        </div>
+
+        <!-- إجمالي الفاتورة -->
+        <div class="cpay-header">
+            <div class="cpay-label">إجمالي الفاتورة</div>
+            <div class="cpay-amount" id="cpayAmount">0.000</div>
+            <div class="cpay-label">ريال عُماني</div>
+        </div>
+
+        <!-- تبويبتا الدفع -->
+        <div class="cpay-tabs">
+            <button type="button" class="cpay-tab active" data-cpay-tab="thawani">
+                <span class="cpay-tab-icon">📱</span>
+                <span>Thawani QR</span>
+                <span style="font-size:10px;opacity:.7">عبر التطبيق</span>
+            </button>
+            <button type="button" class="cpay-tab" data-cpay-tab="manual">
+                <span class="cpay-tab-icon">🏧</span>
+                <span>بنك مسقط</span>
+                <span style="font-size:10px;opacity:.7">جهاز لاسلكي</span>
+            </button>
+        </div>
+
+        <!-- ══ Thawani QR Pane ══ -->
+        <div class="cpay-pane active" id="cpayPane-thawani">
+            <div class="cpay-qr-wrap">
+                <div id="cpay-qr-canvas"></div>
+                <div class="cpay-qr-status" id="cpayStatus">
+                    <span id="cpayStatusDot">⏳</span>
+                    <span id="cpayStatusText">اضغط "توليد QR" لبدء عملية الدفع</span>
+                </div>
+                <div class="cpay-qr-timer" id="cpayTimer"></div>
+            </div>
+
+            <button type="button" class="cpay-qr-btn" id="cpayGenBtn">
+                📲 توليد رمز QR للدفع
+            </button>
+            <div class="cpay-err" id="cpayErr"></div>
+            <div class="cpay-link" id="cpayLinkRow" style="display:none">
+                أو أرسل <a id="cpayLink" href="#" target="_blank">رابط الدفع</a> للعميل
+            </div>
+        </div>
+
+        <!-- ══ Manual Approval Pane ══ -->
+        <div class="cpay-pane" id="cpayPane-manual">
+            <div class="cpay-manual-box">
+                <div class="cpay-instr">
+                    🏧 أرسل هذا المبلغ للجهاز اللاسلكي:
+                </div>
+                <div style="text-align:center;margin-bottom:10px">
+                    <span class="cpay-amount-badge" id="cpayManualAmount">0.000 ر.ع</span>
+                </div>
+                <ol style="font-size:12px;color:var(--muted);padding-right:18px;line-height:1.9;margin-bottom:12px">
+                    <li>اضغط <strong>Sale</strong> أو <strong>Purchase</strong> على الجهاز</li>
+                    <li>أدخل المبلغ → اضغط <strong>Enter</strong></li>
+                    <li>يطلب العميل الدفع (Tap / Insert / Swipe)</li>
+                    <li>انتظر حتى تظهر <strong>Approved</strong> مع رمز الموافقة</li>
+                </ol>
+
+                <div class="field">
+                    <label>رمز الموافقة (Approval Code) <span style="color:#DC2626">*</span></label>
+                    <input type="text" id="cpayApprovalCode"
+                        placeholder="مثال: 123456"
+                        maxlength="20"
+                        autocomplete="off"
+                        style="text-transform:uppercase;letter-spacing:2px;font-size:16px;text-align:center">
+                </div>
+
+                <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="field">
+                        <label>نوع البطاقة (اختياري)</label>
+                        <select id="cpayCardScheme">
+                            <option value="">— اختر —</option>
+                            <option value="VISA">Visa</option>
+                            <option value="MASTERCARD">Mastercard</option>
+                            <option value="OMANNET">OmanNet</option>
+                            <option value="AMEX">Amex</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>آخر 4 أرقام (اختياري)</label>
+                        <input type="text" id="cpayLast4"
+                            placeholder="مثال: 1234"
+                            maxlength="4" pattern="[0-9]{4}"
+                            style="text-align:center;letter-spacing:3px">
+                    </div>
+                </div>
+            </div>
+
+            <div class="cpay-err" id="cpayManualErr"></div>
+            <button type="button" class="cpay-approve-btn" id="cpayConfirmBtn">
+                ✅ تأكيد الموافقة وإتمام البيع
+            </button>
+        </div>
+
+    </div>
+</div>
+
 <script>
 const q = s => document.querySelector(s);
 const qa = s => [...document.querySelectorAll(s)];
@@ -1358,7 +1748,7 @@ const routes = {
 };
 
 let theme = localStorage.adminTheme || 'light';
-let posDesign = localStorage.posDesign || 'classic';
+let posDesign = localStorage.posLayout || 'vivid';
 const cart = new Map();
 let selectedCartId = null;
 let lastSaleId = @json(session('pos_last_sale_id'));
@@ -1469,20 +1859,25 @@ document.addEventListener('click', e => {
 
 loadSavedColors();
 
-const posDesigns = ['classic', 'modern', 'vivid'];
-const posDesignNext = {classic: 'التحويل للتصميم الذهبي', modern: 'التحويل للتصميم الملوّن', vivid: 'التحويل للتصميم الجديد'};
+const posDesigns = ['vivid', 'pro', 'touch'];
+const posDesignNames = {vivid:'الشكل الحالي', pro:'احترافي داكن', touch:'لمس كبير'};
+if (!posDesigns.includes(posDesign)) posDesign = 'vivid';
 function applyPosDesign(){
-    document.body.classList.toggle('theme-modern', posDesign === 'modern');
-    document.body.classList.toggle('theme-vivid', posDesign === 'vivid');
-    q('#design-switch').title = posDesignNext[posDesign] || 'تبديل شكل نقطة البيع';
+    document.body.classList.remove('theme-modern');
+    document.body.classList.add('theme-vivid');
+    document.body.classList.toggle('theme-pro', posDesign === 'pro');
+    document.body.classList.toggle('theme-touch', posDesign === 'touch');
+    const btn = q('#design-switch');
+    btn.title = 'الشكل: ' + posDesignNames[posDesign] + ' — اضغطي للتبديل';
+    btn.textContent = '🎭 ' + (posDesign === 'vivid' ? '١' : posDesign === 'pro' ? '٢' : '٣');
 }
 q('#design-switch').onclick = () => {
     const i = posDesigns.indexOf(posDesign);
     posDesign = posDesigns[(i + 1) % posDesigns.length];
-    localStorage.posDesign = posDesign;
+    localStorage.posLayout = posDesign;
     applyPosDesign();
+    toast('الشكل: ' + posDesignNames[posDesign]);
 };
-applyPosDesign();
 
 function toast(message){
     const el = q('#posToast');
@@ -1917,10 +2312,34 @@ async function holdCurrentSale(){
 
     newSale(false);
     toast('تم تعليق الفاتورة: ' + data.held_sale.hold_number);
+    refreshHeldCount();
+}
+
+function setHeldBadge(count){
+    count = Number(count || 0);
+    qa('[data-shortcut-action="held"]').forEach(btn => {
+        let badge = btn.querySelector('.held-badge');
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'held-badge';
+            btn.appendChild(badge);
+        }
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.style.display = count > 0 ? 'flex' : 'none';
+        btn.title = count > 0 ? `الفواتير المعلقة (${count})` : 'الفواتير المعلقة';
+    });
+}
+
+async function refreshHeldCount(){
+    try {
+        const data = await api(routes.held);
+        setHeldBadge((data.held_sales || []).length);
+    } catch (e) { /* العداد اختياري */ }
 }
 
 async function openHeld(){
     const data = await api(routes.held);
+    setHeldBadge((data.held_sales || []).length);
     const box = q('#heldList');
     box.innerHTML = '';
 
@@ -1977,6 +2396,7 @@ async function resumeHeld(id){
     hideModal('heldModal');
     renderCart();
     toast('تم تحميل الفاتورة المعلقة.');
+    refreshHeldCount();
 }
 
 async function openCustomers(){
@@ -2022,6 +2442,54 @@ async function searchCustomers(){
     }
 }
 
+async function openSaleItems(saleId, saleNumber){
+    const body = q('#saleItemsBody');
+    q('#saleItemsTitle').textContent = 'تفاصيل العملية ' + (saleNumber || '');
+    q('#saleItemsReceipt').onclick = () => { hideModal('saleItemsModal'); openReceipt(saleId); };
+    body.innerHTML = '<div class="small-help">جاري التحميل...</div>';
+    showModal('saleItemsModal');
+    try {
+        const res = await api(`${routes.saleBase}/${saleId}/details`);
+        const items = (res.sale && res.sale.items) || [];
+        if (!items.length) {
+            body.innerHTML = '<div class="empty">لا توجد أصناف.</div>';
+            return;
+        }
+        let total = 0;
+        body.innerHTML = items.map(item => {
+            const qty = Number(item.quantity || 0);
+            const unit = Number(item.unit_price || 0);
+            const line = item.line_total !== undefined && item.line_total !== null
+                ? Number(item.line_total) : qty * unit;
+            total += line;
+            const variant = [item.color_name_ar, item.size].filter(Boolean).join(' / ');
+            const returned = Number(item.returned_quantity || 0);
+            return `
+                <div class="sale-item-line">
+                    <div>
+                        <strong>${escapeHtml(item.product_name_ar || 'منتج')}</strong>
+                        ${variant ? `<div class="small-help">${escapeHtml(variant)}</div>` : ''}
+                        ${returned > 0 ? `<div class="small-help">مرتجع: ${returned}</div>` : ''}
+                    </div>
+                    <div class="small-help">${qty} × ${money(unit)} = <strong>${money(line)} ر.ع</strong></div>
+                </div>`;
+        }).join('') + `<div class="sale-item-line"><strong>مجموع الأصناف</strong><strong>${money(total)} ر.ع</strong></div>`;
+    } catch (e) {
+        body.innerHTML = '<div class="empty">تعذر تحميل التفاصيل: ' + escapeHtml(e.message || '') + '</div>';
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', refreshHeldCount);
+} else {
+    refreshHeldCount();
+}
+
+document.addEventListener('click', e => {
+    const row = e.target.closest('.recent-sale-row');
+    if (row) openSaleItems(row.dataset.saleId, row.dataset.saleNumber);
+});
+
 async function openHistory(mode = null){
     activeReturnMode = mode || 'refund';
     const data = await api(routes.history);
@@ -2029,8 +2497,12 @@ async function openHistory(mode = null){
     box.innerHTML = '';
 
     data.sales.forEach(sale => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sale-wrap';
+
         const row = document.createElement('div');
-        row.className = 'modal-item';
+        row.className = 'modal-item sale-row';
+        row.style.cursor = 'pointer';
         row.innerHTML = `
             <div>
                 <strong>${escapeHtml(sale.sale_number)}</strong>
@@ -2041,17 +2513,72 @@ async function openHistory(mode = null){
                 </div>
             </div>
             <div class="toolbar-mini">
+                <button type="button" data-op="details">التفاصيل ▾</button>
                 <button type="button" data-op="receipt">إيصال</button>
                 <button type="button" data-op="return">
                     ${activeReturnMode === 'exchange' ? 'استبدال' : 'مرتجع'}
                 </button>
             </div>
         `;
+
+        const details = document.createElement('div');
+        details.className = 'sale-details';
+        details.style.display = 'none';
+
+        let loaded = false;
+        const toggleDetails = async () => {
+            const open = details.style.display === 'none';
+            details.style.display = open ? 'block' : 'none';
+            row.querySelector('[data-op="details"]').textContent =
+                open ? 'التفاصيل ▴' : 'التفاصيل ▾';
+            if (!open || loaded) return;
+
+            details.innerHTML = '<div class="small-help">جاري التحميل...</div>';
+            try {
+                const res = await api(`${routes.saleBase}/${sale.id}/details`);
+                const items = (res.sale && res.sale.items) || [];
+                if (!items.length) {
+                    details.innerHTML = '<div class="small-help">لا توجد أصناف.</div>';
+                } else {
+                    details.innerHTML = items.map(item => {
+                        const qty = Number(item.quantity || 0);
+                        const unit = Number(item.unit_price || 0);
+                        const lineTotal = item.line_total !== undefined && item.line_total !== null
+                            ? Number(item.line_total)
+                            : qty * unit;
+                        const variant = [item.color_name_ar, item.size]
+                            .filter(Boolean).join(' / ');
+                        const returned = Number(item.returned_quantity || 0);
+                        return `
+                            <div class="sale-item-line">
+                                <div>
+                                    <strong>${escapeHtml(item.product_name_ar || 'منتج')}</strong>
+                                    ${variant ? `<div class="small-help">${escapeHtml(variant)}</div>` : ''}
+                                    ${returned > 0 ? `<div class="small-help">مرتجع: ${returned}</div>` : ''}
+                                </div>
+                                <div class="small-help">
+                                    ${qty} × ${money(unit)} = <strong>${money(lineTotal)} ر.ع</strong>
+                                </div>
+                            </div>`;
+                    }).join('');
+                }
+                loaded = true;
+            } catch (e) {
+                details.innerHTML = '<div class="small-help">تعذر تحميل التفاصيل: ' + escapeHtml(e.message || '') + '</div>';
+            }
+        };
+
+        row.onclick = toggleDetails;
+        row.querySelector('[data-op="details"]').onclick =
+            (e) => { e.stopPropagation(); toggleDetails(); };
         row.querySelector('[data-op="receipt"]').onclick =
-            () => openReceipt(sale.id);
+            (e) => { e.stopPropagation(); openReceipt(sale.id); };
         row.querySelector('[data-op="return"]').onclick =
-            () => openReturnSale(sale.id, activeReturnMode);
-        box.appendChild(row);
+            (e) => { e.stopPropagation(); openReturnSale(sale.id, activeReturnMode); };
+
+        wrap.appendChild(row);
+        wrap.appendChild(details);
+        box.appendChild(wrap);
     });
 
     if (!data.sales.length) {
@@ -2213,6 +2740,7 @@ function newSale(confirmFirst = true){
     q('#exchangeParentSaleId').value = '';
     q('#discount').value = '0';
     q('textarea[name="notes"]').value = '';
+    if (q('#saleDate')) q('#saleDate').value = '';
     q('#paymentMethod').value = 'cash';
     q('#cashReceived').value = '';
     q('#mixedCash').value = '0';
@@ -2403,7 +2931,7 @@ q('#customerQuery').addEventListener('input', () => {
 
 // تتبع حالة موافقة الدفع الإلكتروني
 let _cardApproved = false;
-let _thawaniPollTimer = null;
+/* _thawaniPollTimer معرّف في سكربت الدفع البنكي أدناه */
 
 q('#saleForm').onsubmit = event => {
     const hasOpenShift = @json((bool)$openShift);
@@ -2441,6 +2969,18 @@ function hideModal(id){ q('#' + id).classList.remove('show'); }
 
 qa('[data-modal-close]').forEach(button => {
     button.onclick = () => hideModal(button.dataset.modalClose);
+});
+
+/* إغلاق النوافذ عبر تفويض الأحداث: يعمل حتى لو كانت النافذة معرّفة بعد هذا السكربت */
+document.addEventListener('click', event => {
+    const closeBtn = event.target.closest('[data-modal-close]');
+    if (closeBtn) {
+        hideModal(closeBtn.dataset.modalClose);
+        return;
+    }
+    if (event.target.classList && event.target.classList.contains('modal-backdrop')) {
+        event.target.classList.remove('show');
+    }
 });
 qa('.modal-backdrop').forEach(backdrop => {
     backdrop.addEventListener('click', event => {
@@ -2676,282 +3216,6 @@ applyTheme();
 renderCart();
 </script>
 
-
-<div class="modal-backdrop" id="customerModal">
-    <div class="pos-modal">
-        <div class="modal-head">
-            <h3>اختيار العميل</h3>
-            <button class="modal-close" type="button" data-modal-close="customerModal">إغلاق</button>
-        </div>
-        <div class="field">
-            <input id="customerQuery" type="text" placeholder="الاسم أو الهاتف أو البريد">
-        </div>
-        <div class="modal-list" id="customerList"></div>
-    </div>
-</div>
-
-<div class="modal-backdrop" id="heldModal">
-    <div class="pos-modal">
-        <div class="modal-head">
-            <h3>الفواتير المعلقة</h3>
-            <button class="modal-close" type="button" data-modal-close="heldModal">إغلاق</button>
-        </div>
-        <div class="modal-list" id="heldList"></div>
-    </div>
-</div>
-
-<div class="modal-backdrop" id="historyModal">
-    <div class="pos-modal">
-        <div class="modal-head">
-            <h3>سجل المبيعات</h3>
-            <button class="modal-close" type="button" data-modal-close="historyModal">إغلاق</button>
-        </div>
-        <div class="modal-list" id="historyList"></div>
-    </div>
-</div>
-
-<div class="modal-backdrop" id="returnModal">
-    <div class="pos-modal">
-        <div class="modal-head">
-            <h3 id="returnTitle">مرتجع</h3>
-            <button class="modal-close" type="button" data-modal-close="returnModal">إغلاق</button>
-        </div>
-
-        <input type="hidden" id="returnSaleId">
-        <input type="hidden" id="returnMode" value="refund">
-
-        <div class="modal-list" id="returnItems"></div>
-
-        <div class="payment-grid" style="margin-top:12px">
-            <div class="field">
-                <label>طريقة رد المبلغ</label>
-                <select id="refundMethod">
-                    <option value="original_method">نفس طريقة الدفع الأصلية</option>
-                    <option value="cash">نقدي</option>
-                    <option value="card">بطاقة</option>
-                    <option value="bank_transfer">تحويل</option>
-                    <option value="store_credit">رصيد متجر</option>
-                </select>
-            </div>
-            <div class="field">
-                <label>استقطاع</label>
-                <input id="returnDeduction" type="number" min="0" step="0.001" value="0">
-            </div>
-        </div>
-
-        <div class="field">
-            <label>السبب</label>
-            <input id="returnReason" type="text" maxlength="500">
-        </div>
-
-        <button class="pay" type="button" id="submitReturn">
-            تنفيذ العملية
-        </button>
-    </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     مودال: إضافة منتج جديد سريع
-══════════════════════════════════════════════════ -->
-<div class="modal-backdrop" id="quickAddModal">
-    <div class="pos-modal" style="max-width:500px;width:min(500px,100%)">
-        <div class="modal-head">
-            <h3>🛍️ إضافة منتج جديد</h3>
-            <button class="modal-close" type="button" data-modal-close="quickAddModal">إغلاق</button>
-        </div>
-
-        <div class="qm-grid">
-            <div class="field">
-                <label>اسم المنتج (بالعربي) <span style="color:#DC2626">*</span></label>
-                <input type="text" id="qa-name" placeholder="مثال: كريم ترطيب للوجه" autocomplete="off">
-            </div>
-
-            <div class="two">
-                <div class="field">
-                    <label>السعر (ر.ع) <span style="color:#DC2626">*</span></label>
-                    <input type="number" id="qa-price" min="0" step="0.001" placeholder="0.000">
-                </div>
-                <div class="field">
-                    <label>الكمية الافتتاحية</label>
-                    <input type="number" id="qa-stock" min="0" step="1" value="0">
-                </div>
-            </div>
-
-            <div class="two">
-                <div class="field">
-                    <label>الباركود / SKU (اختياري)</label>
-                    <input type="text" id="qa-sku" placeholder="مثال: LM-00123" autocomplete="off">
-                </div>
-                <div class="field">
-                    <label>سعر التكلفة (اختياري)</label>
-                    <input type="number" id="qa-cost" min="0" step="0.001" placeholder="0.000">
-                </div>
-            </div>
-
-            <div class="field">
-                <label>التصنيف (اختياري)</label>
-                <select id="qa-category">
-                    <option value="">— بدون تصنيف —</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name_ar }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="form-error" id="qa-error"></div>
-
-            <button type="button" id="qa-submit" class="btn-submit-green">✅ حفظ المنتج</button>
-        </div>
-    </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     مودال: إضافة مخزون لمنتج موجود
-══════════════════════════════════════════════════ -->
-<div class="modal-backdrop" id="quickRestockModal">
-    <div class="pos-modal" style="max-width:440px;width:min(440px,100%)">
-        <div class="modal-head">
-            <h3>📦 إضافة مخزون</h3>
-            <button class="modal-close" type="button" data-modal-close="quickRestockModal">إغلاق</button>
-        </div>
-
-        <div class="qm-grid">
-            <div class="field">
-                <label>بحث عن المنتج</label>
-                <input type="text" id="rs-search" placeholder="اكتب الاسم أو الباركود..." autocomplete="off">
-            </div>
-
-            <div class="qm-search-results" id="rs-results"></div>
-
-            <div class="qm-selected" id="rs-selected-info">
-                <input type="hidden" id="rs-variant-id">
-                <h4 id="rs-selected-name"></h4>
-                <small>المخزون الحالي: <strong id="rs-selected-stock">0</strong> قطعة</small>
-            </div>
-
-            <div class="two">
-                <div class="field">
-                    <label>الكمية المضافة <span style="color:#DC2626">*</span></label>
-                    <input type="number" id="rs-qty" min="1" step="1" value="1">
-                </div>
-                <div class="field">
-                    <label>ملاحظة (اختياري)</label>
-                    <input type="text" id="rs-notes" placeholder="مثال: استلام شحنة">
-                </div>
-            </div>
-
-            <div class="form-error" id="rs-error"></div>
-
-            <button type="button" id="rs-submit" class="btn-submit-green" disabled>📦 إضافة للمخزون</button>
-        </div>
-    </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     مودال: الدفع البنكي — Thawani QR | بنك مسقط يدوي
-══════════════════════════════════════════════════ -->
-<div class="modal-backdrop" id="cardPayModal">
-    <div class="pos-modal">
-        <div class="modal-head">
-            <h3>💳 الدفع ببطاقة بنك مسقط</h3>
-            <button class="modal-close" type="button" id="cardPayClose">إغلاق</button>
-        </div>
-
-        <!-- إجمالي الفاتورة -->
-        <div class="cpay-header">
-            <div class="cpay-label">إجمالي الفاتورة</div>
-            <div class="cpay-amount" id="cpayAmount">0.000</div>
-            <div class="cpay-label">ريال عُماني</div>
-        </div>
-
-        <!-- تبويبتا الدفع -->
-        <div class="cpay-tabs">
-            <button type="button" class="cpay-tab active" data-cpay-tab="thawani">
-                <span class="cpay-tab-icon">📱</span>
-                <span>Thawani QR</span>
-                <span style="font-size:10px;opacity:.7">عبر التطبيق</span>
-            </button>
-            <button type="button" class="cpay-tab" data-cpay-tab="manual">
-                <span class="cpay-tab-icon">🏧</span>
-                <span>بنك مسقط</span>
-                <span style="font-size:10px;opacity:.7">جهاز لاسلكي</span>
-            </button>
-        </div>
-
-        <!-- ══ Thawani QR Pane ══ -->
-        <div class="cpay-pane active" id="cpayPane-thawani">
-            <div class="cpay-qr-wrap">
-                <div id="cpay-qr-canvas"></div>
-                <div class="cpay-qr-status" id="cpayStatus">
-                    <span id="cpayStatusDot">⏳</span>
-                    <span id="cpayStatusText">اضغط "توليد QR" لبدء عملية الدفع</span>
-                </div>
-                <div class="cpay-qr-timer" id="cpayTimer"></div>
-            </div>
-
-            <button type="button" class="cpay-qr-btn" id="cpayGenBtn">
-                📲 توليد رمز QR للدفع
-            </button>
-            <div class="cpay-err" id="cpayErr"></div>
-            <div class="cpay-link" id="cpayLinkRow" style="display:none">
-                أو أرسل <a id="cpayLink" href="#" target="_blank">رابط الدفع</a> للعميل
-            </div>
-        </div>
-
-        <!-- ══ Manual Approval Pane ══ -->
-        <div class="cpay-pane" id="cpayPane-manual">
-            <div class="cpay-manual-box">
-                <div class="cpay-instr">
-                    🏧 أرسل هذا المبلغ للجهاز اللاسلكي:
-                </div>
-                <div style="text-align:center;margin-bottom:10px">
-                    <span class="cpay-amount-badge" id="cpayManualAmount">0.000 ر.ع</span>
-                </div>
-                <ol style="font-size:12px;color:var(--muted);padding-right:18px;line-height:1.9;margin-bottom:12px">
-                    <li>اضغط <strong>Sale</strong> أو <strong>Purchase</strong> على الجهاز</li>
-                    <li>أدخل المبلغ → اضغط <strong>Enter</strong></li>
-                    <li>يطلب العميل الدفع (Tap / Insert / Swipe)</li>
-                    <li>انتظر حتى تظهر <strong>Approved</strong> مع رمز الموافقة</li>
-                </ol>
-
-                <div class="field">
-                    <label>رمز الموافقة (Approval Code) <span style="color:#DC2626">*</span></label>
-                    <input type="text" id="cpayApprovalCode"
-                        placeholder="مثال: 123456"
-                        maxlength="20"
-                        autocomplete="off"
-                        style="text-transform:uppercase;letter-spacing:2px;font-size:16px;text-align:center">
-                </div>
-
-                <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                    <div class="field">
-                        <label>نوع البطاقة (اختياري)</label>
-                        <select id="cpayCardScheme">
-                            <option value="">— اختر —</option>
-                            <option value="VISA">Visa</option>
-                            <option value="MASTERCARD">Mastercard</option>
-                            <option value="OMANNET">OmanNet</option>
-                            <option value="AMEX">Amex</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label>آخر 4 أرقام (اختياري)</label>
-                        <input type="text" id="cpayLast4"
-                            placeholder="مثال: 1234"
-                            maxlength="4" pattern="[0-9]{4}"
-                            style="text-align:center;letter-spacing:3px">
-                    </div>
-                </div>
-            </div>
-
-            <div class="cpay-err" id="cpayManualErr"></div>
-            <button type="button" class="cpay-approve-btn" id="cpayConfirmBtn">
-                ✅ تأكيد الموافقة وإتمام البيع
-            </button>
-        </div>
-
-    </div>
-</div>
 
 <!-- QR library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>

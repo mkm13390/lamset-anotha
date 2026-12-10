@@ -247,7 +247,7 @@ class CheckoutController extends Controller
                 'digits:8',
                 'regex:/^[279]\d{7}$/',
             ],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['required_if:payment,transfer', 'nullable', 'email', 'max:255'],
             'governorate' => [
                 Rule::requiredIf(
                     in_array($request->input('delivery'), ['office', 'courier'], true)
@@ -1041,6 +1041,19 @@ class CheckoutController extends Controller
         Request $request,
         Order $order
     ) {
+        if (
+            $order->payment_method === 'transfer'
+            && $order->email
+            && config('bank_transfer.enabled')
+        ) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($order->email)
+                    ->send(new \App\Mail\BankTransferInstructions($order));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         $this->cartService->markRecovered($request);
 
         $request->session()->forget([

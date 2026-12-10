@@ -53,6 +53,11 @@ class User extends Authenticatable
         return $this->hasMany(SocialAccount::class);
     }
 
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
     public function loginAudits(): HasMany
     {
         return $this->hasMany(LoginAudit::class);

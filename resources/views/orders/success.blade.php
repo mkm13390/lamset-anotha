@@ -23,6 +23,9 @@
 <div class="info"><small>الإجمالي</small><strong>{{ number_format((float)$order->total,3) }} ر.ع</strong></div>
 </div>
 <p>طريقة الاستلام: <strong>{{ $order->delivery_method === 'pickup' ? 'استلام من المتجر' : 'توصيل' }}</strong> · الدفع: <strong>{{ $paymentLabels[$order->payment_method] ?? $order->payment_method }}</strong></p>
+@if($order->payment_method === 'transfer' && config('bank_transfer.enabled'))
+<div style="margin:16px 0">@include('partials.bank-transfer-box', ['btOrder' => $order])</div>
+@endif
 @if($order->is_gift)<div class="gift"><strong>🎁 طلب هدية</strong>@if($order->gift_message)<p>{{ $order->gift_message }}</p>@endif</div>@endif
 <div class="actions">
 <a class="sf-button sf-button--primary" href="{{ route('orders.invoice',$order) }}">عرض الفاتورة</a>

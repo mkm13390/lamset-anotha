@@ -110,6 +110,7 @@ class PosController extends Controller
             'payment_method' => ['required', 'in:cash,card,transfer,mixed'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'sale_date' => ['nullable', 'date'],
 
             'held_sale_id' => ['nullable', 'integer', 'exists:pos_held_sales,id'],
             'exchange_parent_sale_id' => ['nullable', 'integer', 'exists:pos_sales,id'],
@@ -308,6 +309,10 @@ class PosController extends Controller
 
             $total = round(max($subtotal - $discountAmount, 0), 3);
 
+            $saleDate = !empty($validated['sale_date'])
+                ? \Illuminate\Support\Carbon::parse($validated['sale_date'])
+                : now();
+
             if ($total <= 0) {
                 throw ValidationException::withMessages([
                     'total' => 'إجمالي الفاتورة يجب أن يكون أكبر من صفر.',
@@ -340,8 +345,20 @@ class PosController extends Controller
                 'receipt_print_count' => 0,
                 'status' => 'completed',
                 'notes' => $validated['notes'] ?? null,
-                'completed_at' => now(),
+                'completed_at' => $saleDate,
             ]);
+
+            if (!empty($validated['sale_date'])) {
+                $sale->forceFill([
+                    'created_at' => $saleDate,
+                    'notes' => trim(
+                        ($validated['notes'] ?? '')
+                        . ' [بيع مسجّل بتاريخ مختلف: '
+                        . $saleDate->format('Y-m-d H:i')
+                        . ']'
+                    ),
+                ])->save();
+            }
 
             foreach ($preparedItems as $prepared) {
                 $variant = $prepared['variant'];
