@@ -157,6 +157,15 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
         );
     }
 
+    if ($request->boolean('new')) {
+        $newDays = (int) (config('storefront.storefront.new_days') ?: 30);
+        $query->where(function ($builder) use ($newDays) {
+            $builder
+                ->where('created_at', '>=', now()->subDays($newDays))
+                ->orWhere('is_new', true);
+        });
+    }
+
     // on_sale filter
     if ($request->boolean('on_sale')) {
         $query->whereHas('variants', fn ($q) =>

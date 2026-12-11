@@ -47,6 +47,7 @@ class StoreSettingsController extends Controller
             'storefront.enable_recently_viewed' => ['nullable', 'boolean'],
             'storefront.enable_shop_the_look' => ['nullable', 'boolean'],
             'storefront.enable_gift_finder' => ['nullable', 'boolean'],
+            'storefront.new_days' => ['nullable', 'integer', 'min:1', 'max:365'],
             'storefront.occasions' => ['nullable', 'array', 'max:5'],
             'storefront.occasions.*.name' => ['nullable', 'string', 'max:60'],
             'storefront.occasions.*.theme' => ['nullable', 'string', 'max:30'],
@@ -69,6 +70,8 @@ class StoreSettingsController extends Controller
             $validated['storefront'][$flag] = $request->boolean("storefront.$flag");
         }
 
+        $validated['storefront']['new_days'] = (int) ($validated['storefront']['new_days'] ?? 30) ?: 30;
+
         $allowed = [
             'brand' => Arr::only($validated['brand'] ?? [], [
                 'name_ar', 'name_en', 'whatsapp', 'instagram', 'snapchat', 'facebook',
@@ -81,7 +84,7 @@ class StoreSettingsController extends Controller
                 'national_day_enabled', 'national_day_discount_enabled', 'national_day_discount_percent',
                 'assistant_enabled', 'occasions',
             'enable_guest_checkout', 'enable_buy_now', 'enable_product_reservations', 'enable_mini_cart',
-                'enable_recently_viewed', 'enable_shop_the_look', 'enable_gift_finder',
+                'enable_recently_viewed', 'enable_shop_the_look', 'enable_gift_finder', 'new_days',
             ]),
         ];
 

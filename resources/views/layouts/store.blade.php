@@ -226,7 +226,7 @@ object-fit:contain !important;
         <nav class="la-main-nav" aria-label="التنقل الرئيسي">
             <a class="{{ request()->is('/') ? 'is-active' : '' }}" href="{{ url('/') }}" data-i18n-ar="الرئيسية" data-i18n-en="Home">الرئيسية</a>
             <a href="{{ route('products.index') }}" data-i18n-ar="الأقسام" data-i18n-en="Categories">الأقسام</a>
-            <a href="{{ url('/#new-arrivals') }}" data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</a>
+            <a href="{{ route('products.index', ['new' => 1]) }}" data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</a>
             <a href="{{ url('/contact') }}" data-i18n-ar="تواصل معنا" data-i18n-en="Contact us">تواصل معنا</a>
         </nav>
 
@@ -448,7 +448,7 @@ object-fit:contain !important;
     <nav class="sf-drawer__links">
         <a href="{{ url('/') }}" data-i18n-ar="الرئيسية" data-i18n-en="Home">الرئيسية</a>
         <a href="{{ route('products.index') }}" data-i18n-ar="الأقسام" data-i18n-en="Categories">الأقسام</a>
-        <a href="{{ url('/#new-arrivals') }}" data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</a>
+        <a href="{{ route('products.index', ['new' => 1]) }}" data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</a>
         <a href="{{ url('/contact') }}" data-i18n-ar="تواصل معنا" data-i18n-en="Contact us">تواصل معنا</a>
         <a href="{{ route('cart.index') }}" data-i18n-ar="السلة" data-i18n-en="Cart">السلة</a>
         @auth

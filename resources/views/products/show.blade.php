@@ -251,7 +251,15 @@
                     <span class="ps-compare" data-omr-price="{{ $product->compare_price }}"></span>
                     <span class="ps-badge-sale">خصم</span>
                 @endif
-                @if(!empty($product->is_new))<span class="ps-badge-new">جديد</span>@endif
+                @php
+                    $__showStock = (int) $product->variants->where('is_active', true)->sum('stock_quantity');
+                    $__showNew = !empty($product->is_new) || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30))));
+                @endphp
+                @if($__showStock <= 0)
+                    <span class="ps-badge-new" style="background:#6b6b6b">سولد أوت</span>
+                @elseif($__showNew)
+                    <span class="ps-badge-new">جديد</span>
+                @endif
             </div>
 
             {{-- Description --}}

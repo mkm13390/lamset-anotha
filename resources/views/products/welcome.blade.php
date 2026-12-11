@@ -134,7 +134,7 @@
                 <span class="la-eyebrow" data-i18n-ar="أضيفت حديثًا" data-i18n-en="Just added">أضيفت حديثًا</span>
                 <h2 data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</h2>
             </div>
-            <a href="{{ route('products.index', ['sort' => 'newest']) }}" class="la-view-all" data-i18n-ar="عرض الكل ‹" data-i18n-en="View all ›">عرض الكل ‹</a>
+            <a href="{{ route('products.index', ['new' => 1]) }}" class="la-view-all" data-i18n-ar="عرض الكل ‹" data-i18n-en="View all ›">عرض الكل ‹</a>
         </div>
 
         <div class="la-products" data-horizontal-scroll>
@@ -148,11 +148,12 @@
 
                     $variant = $product->variants->where('is_active', true)->first() ?? $product->variants->first();
                     $price = $variant?->price !== null ? (float) $variant->price : (float) ($product->price ?? 0);
-                    $stock = (int) ($variant?->stock_quantity ?? 0);
+                    $stock = (int) $product->variants->where('is_active', true)->sum('stock_quantity');
+                    $__autoNew = !empty($product->is_new) || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30))));
                     $compare = (float) ($product->compare_price ?? 0);
                     $discount = ($compare > $price && $compare > 0) ? (int) round((($compare - $price) / $compare) * 100) : 0;
-                    $badge = $stock <= 0 ? 'نفد' : ($discount > 0 ? ('خصم ' . $discount . '%') : (($product->is_best_seller ?? false) ? 'الأكثر طلبًا' : 'جديد'));
-                    $badgeEn = $stock <= 0 ? 'Sold out' : ($discount > 0 ? ('-' . $discount . '%') : (($product->is_best_seller ?? false) ? 'Best seller' : 'New'));
+                    $badge = $stock <= 0 ? 'سولد أوت' : ($discount > 0 ? ('خصم ' . $discount . '%') : (($product->is_best_seller ?? false) ? 'الأكثر طلبًا' : ($__autoNew ? 'جديد' : '')));
+                    $badgeEn = $stock <= 0 ? 'Sold out' : ($discount > 0 ? ('-' . $discount . '%') : (($product->is_best_seller ?? false) ? 'Best seller' : ($__autoNew ? 'New' : '')));
                     $nameAr = $product->name_ar ?? 'منتج';
                     $nameEn = $product->name_en ?: $nameAr;
                 @endphp
@@ -161,7 +162,7 @@
                     <a class="la-product__image" href="{{ route('products.show', $product) }}">
                         <span class="la-image-skeleton" aria-hidden="true"></span>
                         <img src="{{ $imageUrl }}" alt="{{ $nameAr }}" loading="lazy" decoding="async" data-smart-image>
-                        <span class="la-product__badge {{ $stock <= 0 ? 'is-muted' : '' }}" data-i18n-ar="{{ $badge }}" data-i18n-en="{{ $badgeEn }}">{{ $badge }}</span>
+                        @if($badge !== '')<span class="la-product__badge {{ $stock <= 0 ? 'is-muted' : '' }}" data-i18n-ar="{{ $badge }}" data-i18n-en="{{ $badgeEn }}">{{ $badge }}</span>@endif
                     </a>
 
                     @auth

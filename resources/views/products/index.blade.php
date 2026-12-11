@@ -79,7 +79,9 @@
                 </div>
                 <a class="product-image" href="{{ route('products.show',$product) }}">
                     @if($imageUrl)<img src="{{ $imageUrl }}" alt="{{ $product->name_ar }}" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">@else<span class="product-fallback">👜</span>@endif
-                    @if($product->is_new && ! $hasCustomNewBadge)<span class="badge-new">جديد</span>@endif
+                    @once<style>.badge-soldout{background:#2b2b2b!important;color:#fff!important}.product-image:has(.badge-soldout) img{filter:grayscale(.55);opacity:.72}</style>@endonce
+                    @php $autoNew = $product->is_new || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30)))); @endphp
+                    @if($stock <= 0)<span class="badge-new badge-soldout">سولد أوت</span>@elseif($autoNew && ! $hasCustomNewBadge)<span class="badge-new">جديد</span>@endif
                     @if($isSale)<span class="badge-new" style="top:48px;background:#14804a">خصم {{ $discountPercent }}%</span>@endif
                     @foreach(['top_right', 'top_left', 'bottom_right', 'bottom_left'] as $badgePosition)
                         @php
