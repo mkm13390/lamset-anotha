@@ -1054,6 +1054,28 @@ class CheckoutController extends Controller
             }
         }
 
+        if (\Illuminate\Support\Facades\Cache::add('order-placed-mail-' . $order->id, 1, now()->addDay())) {
+            $order->loadMissing('items');
+
+            try {
+                $adminTo = config('reservation_notify.to') ?: config('mail.from.address');
+                if ($adminTo) {
+                    \Illuminate\Support\Facades\Mail::to($adminTo)->send(new \App\Mail\OrderPlacedAdmin($order));
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            try {
+                // طلبات التحويل البنكي تصلها رسالة بيانات التحويل بدل رسالة التأكيد
+                if ($order->email && $order->payment_method !== 'transfer') {
+                    \Illuminate\Support\Facades\Mail::to($order->email)->send(new \App\Mail\OrderPlacedCustomer($order));
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         $this->cartService->markRecovered($request);
 
         $request->session()->forget([

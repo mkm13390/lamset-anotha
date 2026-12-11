@@ -123,6 +123,21 @@ class ProductReservationController extends Controller
             return $reservation->load('items');
         });
 
+        try {
+            $notifyTo = config('reservation_notify.to');
+            if ($notifyTo) {
+                \Illuminate\Support\Facades\Mail::to($notifyTo)->send(new \App\Mail\ReservationReceived($reservation));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        try {
+            if (!empty($reservation->customer_email)) {
+                \Illuminate\Support\Facades\Mail::to($reservation->customer_email)->send(new \App\Mail\ReservationConfirmation($reservation));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
         return response()->json([
             'success' => true,
             'message' => 'تم استلام طلب الحجز، وسيتم التواصل معك لتأكيده.',

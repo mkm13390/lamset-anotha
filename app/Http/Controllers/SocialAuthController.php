@@ -108,7 +108,8 @@ class SocialAuthController extends Controller
                 ]);
             }
 
-            $user = DB::transaction(function () use ($provider, $providerId, $email, $name, $avatar) {
+            $isNewUser = false;
+            $user = DB::transaction(function () use ($provider, $providerId, $email, $name, $avatar, &$isNewUser) {
                 $social = SocialAccount::query()->where('provider', $provider)
                     ->where('provider_user_id', $providerId)->lockForUpdate()->first();
                 if ($social) return $social->user;
@@ -127,6 +128,7 @@ class SocialAuthController extends Controller
                     $user->is_active = true;
                     $user->email_verified_at = now();
                     $user->save();
+                    $isNewUser = true;
                 }
 
                 SocialAccount::updateOrCreate(
@@ -138,6 +140,14 @@ class SocialAuthController extends Controller
 
             if (! $user || (isset($user->is_active) && ! $user->is_active)) {
                 return redirect()->route('login')->withErrors(['social' => 'هذا الحساب موقوف حاليًا.']);
+            }
+
+            if ($isNewUser && !empty($user->email)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\WelcomeCustomer($user));
+                } catch (\Throwable $mailError) {
+                    report($mailError);
+                }
             }
 
             Auth::login($user, true);

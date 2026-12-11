@@ -40,6 +40,8 @@ class OrderController extends Controller
             ],
         ]);
 
+        $oldStatus = $order->status;
+
         DB::transaction(function () use ($validated, $order) {
             /** @var Order $lockedOrder */
             $lockedOrder = Order::query()
@@ -69,6 +71,15 @@ class OrderController extends Controller
             $lockedOrder->status = $newStatus;
             $lockedOrder->save();
         });
+
+        try {
+            $order->refresh();
+            if ($order->status !== $oldStatus && $order->email) {
+                \Illuminate\Support\Facades\Mail::to($order->email)->send(new \App\Mail\OrderStatusChanged($order));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()
             ->route('admin.orders.index')

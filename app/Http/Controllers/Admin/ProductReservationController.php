@@ -58,6 +58,8 @@ class ProductReservationController extends Controller
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $oldStatus = $reservation->status;
+
         DB::transaction(function () use ($reservation, $validated) {
             $locked = ProductReservation::query()
                 ->with('items')
@@ -148,6 +150,15 @@ class ProductReservationController extends Controller
                 'description'            => $validated['note'] ?? 'تم تحديث حالة الحجز.',
             ]);
         });
+
+        try {
+            $reservation->refresh()->load('items');
+            if ($reservation->status !== $oldStatus && $reservation->customer_email) {
+                \Illuminate\Support\Facades\Mail::to($reservation->customer_email)->send(new \App\Mail\ReservationStatusChanged($reservation));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('admin.product-reservations.index', $request->query())
             ->with('success', 'تم تحديث حالة الحجز بنجاح.');

@@ -98,6 +98,14 @@ class AuthController extends Controller
         $user->is_active = true;
         $user->save();
 
+        try {
+            if (!empty($user->email)) {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\WelcomeCustomer($user));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
