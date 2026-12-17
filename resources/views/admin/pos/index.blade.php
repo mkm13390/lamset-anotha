@@ -253,6 +253,11 @@ body.dark .cart-items{background:#0D0A1A}
 .cart-item h4{font-size:13px;font-weight:800;line-height:1.3;margin:0 0 2px}
 .cart-item small{font-size:10px;color:var(--muted);display:block;line-height:1.3;overflow-wrap:anywhere}
 .cart-item-total{font-size:13px;font-weight:900;color:var(--purple);margin-top:3px}
+.ci-disc-row{display:flex;align-items:center;gap:5px;margin-top:5px}
+.ci-disc{width:84px;height:28px;padding:0 7px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:12px;outline:0;transition:border-color .12s}
+.ci-disc:focus{border-color:var(--purple)}
+.ci-disc-label{font-size:10px;color:var(--muted);white-space:nowrap}
+.ci-disc-badge{font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(109,40,217,.1);color:var(--purple);font-weight:700}
 .qty{display:flex;align-items:center;gap:5px}
 .qty button{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);cursor:pointer;font-size:16px;transition:background .12s}
 .qty button:hover{background:var(--bg)}
@@ -2018,7 +2023,21 @@ function renderCart(){
                         ? '<br>خصم الصنف: ' + money(item.lineDiscount) + ' ر.ع'
                         : ''}
                 </small>
-                <div class="cart-item-total">${money(net)} ر.ع</div>
+                <div class="cart-item-total">${money(net)} ر.ع${Number(item.lineDiscount || 0) > 0
+                    ? ' <span class="ci-disc-badge">خصم ' + money(item.lineDiscount) + '</span>'
+                    : ''}</div>
+                <div class="ci-disc-row">
+                    <input class="ci-disc"
+                        type="number"
+                        data-disc-id="${item.id}"
+                        value="${Number(item.lineDiscount || 0).toFixed(3)}"
+                        min="0"
+                        max="${gross.toFixed(3)}"
+                        step="0.001"
+                        placeholder="0.000"
+                        aria-label="خصم الصنف">
+                    <span class="ci-disc-label">ر.ع خصم</span>
+                </div>
             </div>
             <div>
                 <div class="qty">
@@ -2048,6 +2067,7 @@ function renderCart(){
                 value="${item.quantity}">
             <input type="hidden"
                 name="items[${index}][line_discount]"
+                data-line-discount-id="${item.id}"
                 value="${Number(item.lineDiscount || 0).toFixed(3)}">
         `);
         index++;
@@ -2070,7 +2090,55 @@ function renderCart(){
     updatePaymentUI();
 }
 
+function bindLineDiscountInputs(){
+    qa('.ci-disc').forEach(input => {
+        const id = String(input.dataset.discId);
+
+        input.addEventListener('focus', () => {
+            input.select();
+            selectedCartId = id;
+            qa('.cart-item').forEach(r => r.classList.remove('selected-cart-item'));
+            input.closest('.cart-item')?.classList.add('selected-cart-item');
+        });
+
+        input.addEventListener('input', () => {
+            if (!cart.has(id)) return;
+            const item = cart.get(id);
+            const gross = item.price * item.quantity;
+            const value = Math.min(Math.max(Number(input.value) || 0, 0), gross);
+            item.lineDiscount = Number(value.toFixed(3));
+
+            const hiddenInput = q(`[data-line-discount-id="${id}"]`);
+            if (hiddenInput) hiddenInput.value = item.lineDiscount.toFixed(3);
+
+            const totalEl = input.closest('.cart-item')?.querySelector('.cart-item-total');
+            if (totalEl) {
+                totalEl.innerHTML = money(Math.max(gross - item.lineDiscount, 0)) + ' ر.ع'
+                    + (item.lineDiscount > 0
+                        ? ' <span class="ci-disc-badge">خصم ' + money(item.lineDiscount) + '</span>'
+                        : '');
+            }
+
+            const subtotal = cartSubtotal();
+            const invoiceDiscount = Math.min(
+                Math.max(Number(q('#discount').value || 0), 0),
+                subtotal
+            );
+            q('#subtotal').textContent = money(subtotal);
+            q('#discountView').textContent = money(invoiceDiscount);
+            q('#total').textContent = money(Math.max(subtotal - invoiceDiscount, 0));
+            updatePaymentUI();
+        });
+
+        input.addEventListener('change', () => {
+            if (!cart.has(id)) return;
+            input.value = Number(cart.get(id).lineDiscount || 0).toFixed(3);
+        });
+    });
+}
+
 function bindCartButtons(){
+    bindLineDiscountInputs();
     qa('[data-action]').forEach(button => {
         button.onclick = () => {
             const id = String(button.dataset.id);

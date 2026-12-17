@@ -1951,3 +1951,5 @@ Route::middleware(['auth', 'role:admin,staff'])->group(function () {
     Route::get('/admin/inventory/export/excel', [App\Http\Controllers\Admin\InventoryController::class, 'exportExcel'])->name('admin.inventory.export.excel');
     Route::get('/admin/inventory/export/pdf', [App\Http\Controllers\Admin\InventoryController::class, 'exportPdf'])->name('admin.inventory.export.pdf');
 });
+
+require __DIR__.'/sales-edit.php';
