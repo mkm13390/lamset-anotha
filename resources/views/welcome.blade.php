@@ -342,7 +342,7 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
                         <div class="product-row">
                             <span class="price" data-omr-price="{{ $price }}">{{ number_format($price, 3) }} <x-omr-symbol /></span>
                             @if($isSale)<span class="compare" data-omr-price="{{ $basePrice }}" style="text-decoration:line-through;color:#888">{{ number_format($basePrice, 3) }} <x-omr-symbol /></span>@endif
-                            <span class="stock">{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}</span>
+                            <span class="stock" data-i18n-ar="{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}" data-i18n-en="{{ $stock > 0 ? 'In stock' : 'Out of stock' }}">{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}</span>
                         </div>
                     </div>
                 </article>
@@ -501,7 +501,7 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
                     بطاقات الهدايا تبدأ من 5 ر.ع، مع إمكانية اختيار مبلغ مخصص.
                 </p>
             </div>
-            <a class="sf-button store-gift-action" href="{{ route('products.index') }}"><svg class="store-theme-icon " xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg><span>استكشفي المتجر</span></a>
+            <a class="sf-button store-gift-action" href="{{ route('products.index') }}"><svg class="store-theme-icon " xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg><span data-i18n-ar="استكشفي المتجر" data-i18n-en="Explore the store">استكشفي المتجر</span></a>
         </div>
     </div>
 </section>
@@ -509,5 +509,5 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20260927-theme-currency-1"></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261218-gold4"></script>
 @endpush

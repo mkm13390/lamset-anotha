@@ -169,7 +169,7 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
     // on_sale filter
     if ($request->boolean('on_sale')) {
         $query->whereHas('variants', fn ($q) =>
-            $q->where('is_on_sale', true)->where('is_active', true)
+            $q->where('is_active', true)->where('sale_price', '>', 0)->where(fn ($w) => $w->whereNull('sale_starts_at')->orWhere('sale_starts_at', '<=', now()))->where(fn ($w) => $w->whereNull('sale_ends_at')->orWhere('sale_ends_at', '>=', now()))->where(fn ($w) => $w->whereNull('price')->orWhereColumn('sale_price', '<', 'price'))
         );
     }
 
@@ -239,7 +239,7 @@ Route::get('/sale', function (\Illuminate\Http\Request $request) {
     $query = \App\Models\Product::with(['images', 'category', 'variants'])
         ->where('is_active', true)
         ->whereHas('variants', fn ($q) =>
-            $q->where('is_on_sale', true)->where('is_active', true)
+            $q->where('is_active', true)->where('sale_price', '>', 0)->where(fn ($w) => $w->whereNull('sale_starts_at')->orWhere('sale_starts_at', '<=', now()))->where(fn ($w) => $w->whereNull('sale_ends_at')->orWhere('sale_ends_at', '>=', now()))->where(fn ($w) => $w->whereNull('price')->orWhereColumn('sale_price', '<', 'price'))
         );
 
     match ($request->query('sort')) {
@@ -458,16 +458,18 @@ Route::get('/login', [AuthController::class, 'show'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:10,1')
     ->name('login.store');
 
 Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:5,1')
     ->name('register.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -1779,7 +1781,7 @@ Route::get(
 Route::post(
     '/track-order',
     [\App\Http\Controllers\PublicOrderTrackingController::class, 'track']
-)->name('orders.public.track.submit');
+)->middleware('throttle:10,1')->name('orders.public.track.submit');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get(

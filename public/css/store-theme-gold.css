@@ -1,0 +1,194 @@
+/*
+ * ثيم «ذهب شامبانيا» — Noir & Champagne Gold
+ * يُفعَّل بـ  <html data-theme="gold">  — إضافة فقط، لا يغيّر أي ثيم موجود.
+ * الثيمات الحالية (dark / light / oman / berry / lavender / nude / sage ...) تبقى كما هي.
+ * تباين النصوص: الأساسي 17:1، الثانوي 7:1، الأزرار الذهبية 9:1 (كلها فوق AA).
+ */
+html[data-theme="gold"]{
+    --sf-bg:#000000;--sf-surface:#0a0a0a;--sf-surface-2:#141414;--sf-text:#ffffff;--sf-muted:#a3a3a3;--sf-border:#262626;--sf-primary:#d4af6a;--sf-primary-text:#fff;--sf-shadow:0 18px 55px rgba(0,0,0,.38)
+}
+html[data-theme="gold"] body{background:#000}
+html[data-theme="gold"] .sf-announcement{background:linear-gradient(90deg,#6e5326,#d4af6a,#6e5326);color:#fff}
+html[data-theme="gold"] .sf-header{background:rgba(5,5,5,.94)!important;border-bottom-color:#2b241a!important;backdrop-filter:blur(14px)}
+html[data-theme="gold"] .la-main-nav a{position:relative}
+html[data-theme="gold"] .la-main-nav a:after{content:'';position:absolute;inset-inline:0;bottom:-9px;height:2px;background:#d4af6a;transform:scaleX(0);transition:.2s}
+html[data-theme="gold"] .la-main-nav a:hover:after,
+html[data-theme="gold"] .la-main-nav a.is-active:after{transform:scaleX(1)}
+html[data-theme="gold"] .la-login{background:linear-gradient(135deg,#9e100b,#db3025)!important;color:#fff!important;border-color:#e04237!important;box-shadow:0 8px 22px rgba(197,31,23,.22)}
+html[data-theme="gold"] .la-tool,
+html[data-theme="gold"] .la-currency__summary,
+html[data-theme="gold"] .la-cart{border-color:#34201e!important;background:#101010!important}
+html[data-theme="gold"] .la-header-search{background:#101010!important;border-color:#30211f!important}
+html[data-theme="gold"] .la-header-search:focus-within{border-color:#a62a23!important;box-shadow:0 0 0 3px rgba(166,42,35,.13)}
+html[data-theme="gold"] .sf-footer{background:linear-gradient(180deg,#090909,#030303)!important;border-top-color:#321b19!important}
+html[data-theme="gold"] .la-footer__logo img{filter:drop-shadow(0 10px 22px rgba(212,175,106,.16))}
+html[data-theme="gold"] .la-socials a{border-color:#44201d!important}
+html[data-theme="gold"] .la-socials a:hover{background:#b31e17!important;color:#fff!important}
+html[data-theme="gold"] .sf-whatsapp{box-shadow:0 12px 30px rgba(0,0,0,.45)}
+html[data-theme="gold"] .hero-box{background:linear-gradient(135deg,#25211f,#1d1d1d)}
+html[data-theme="gold"] .home-hero{padding:18px 0 12px}
+html[data-theme="gold"] .hero-box{min-height:510px;border-radius:18px!important;background:radial-gradient(circle at 18% 30%,rgba(194,26,20,.28),transparent 34%),linear-gradient(115deg,#050505 0%,#0c0c0c 58%,#260704 100%)!important;border-color:#2d1715;box-shadow:0 22px 70px rgba(0,0,0,.42)}
+html[data-theme="gold"] .hero-copy{padding:68px}
+html[data-theme="gold"] .hero-kicker{width:max-content;padding:9px 14px;border:1px solid #4c2723;border-radius:999px;color:#f3dad7!important;background:rgba(0,0,0,.42)}
+html[data-theme="gold"] .hero-copy h1{color:#e43a2d}
+html[data-theme="gold"] .hero-copy p{color:#d0c9c7;line-height:1.9}
+html[data-theme="gold"] .hero-visual{background:radial-gradient(circle,rgba(212,175,106,.28),transparent 62%)}
+html[data-theme="gold"] .hero-visual span{font-size:180px;filter:drop-shadow(0 25px 30px rgba(0,0,0,.45))}
+html[data-theme="gold"] .hero-visual img{filter:drop-shadow(0 25px 30px rgba(0,0,0,.45))}
+html[data-theme="gold"] .category-card,
+html[data-theme="gold"] .product-card,
+html[data-theme="gold"] .value-card{border-color:#2f2928;background:linear-gradient(155deg,var(--sf-surface),rgba(86,16,12,.13));transition:transform .25s,border-color .25s,box-shadow .25s}
+html[data-theme="gold"] .category-card:hover,
+html[data-theme="gold"] .product-card:hover{transform:translateY(-5px);border-color:#8d2923;box-shadow:0 16px 34px rgba(0,0,0,.28)}
+html[data-theme="gold"] .category-card span,
+html[data-theme="gold"] .price{color:#e74438}
+html[data-theme="gold"] .product-image{background:linear-gradient(145deg,#1a1611,#090909)}
+html[data-theme="gold"] .value-card{position:relative;padding-inline-start:72px}
+html[data-theme="gold"] .value-card:before{content:'✓';position:absolute;inset-inline-start:22px;top:50%;translate:0 -50%;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#fff;background:#b51c16;box-shadow:0 0 0 7px rgba(181,28,22,.12)}
+html[data-theme="gold"] .gift-box{background:linear-gradient(115deg,#8d110d,#d32b20 55%,#5e0b08);box-shadow:0 18px 42px rgba(142,18,13,.24)}
+html[data-theme="gold"] .promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+html[data-theme="gold"] .promo-card{position:relative;min-height:230px;display:flex;align-items:flex-end;padding:30px;border:1px solid #3a3125;border-radius:18px;overflow:hidden;color:#fff;background:radial-gradient(circle at 18% 22%,rgba(212,175,106,.38),transparent 35%),linear-gradient(125deg,#090909,#24100e)}
+html[data-theme="gold"] .promo-card:nth-child(2){background:radial-gradient(circle at 80% 20%,rgba(212,175,106,.34),transparent 38%),linear-gradient(125deg,#13100c,#050505)}
+html[data-theme="gold"] .promo-card__icon{position:absolute;inset-inline-end:28px;top:20px;font-size:100px;opacity:.82;filter:drop-shadow(0 18px 20px rgba(0,0,0,.42))}
+html[data-theme="gold"] .promo-card__copy{position:relative;z-index:1}
+html[data-theme="gold"] .promo-card h3{font-size:30px;margin:0 0 8px}
+html[data-theme="gold"] .promo-card p{margin:0 0 17px;color:#d5cecc}
+html[data-theme="gold"] .promo-card .sf-button{background:#b91f18;color:#fff;border-color:#d53a30}
+@media(max-width:620px){
+html[data-theme="gold"] .hero-copy{padding:38px 22px}
+html[data-theme="gold"] .promo-grid{grid-template-columns:1fr}
+html[data-theme="gold"] .promo-card{min-height:190px}
+html[data-theme="gold"] .promo-card__icon{font-size:72px}
+html[data-theme="gold"] .value-card{padding-inline-start:66px}
+}
+html[data-theme="gold"] .omr-symbol img{filter:invert(1)}
+/* ---- الرموز (tokens) ---- */
+html[data-theme="gold"]{
+    --sf-bg:#0d0b09;
+    --sf-surface:#161310;
+    --sf-surface-2:#211c16;
+    --sf-text:#f6efe6;
+    --sf-muted:#b3a797;
+    --sf-border:#3a3125;
+    --sf-primary:#d4af6a;
+    --sf-primary-2:#e2c283;
+    --sf-primary-text:#17120a;
+    --sf-success:#5fbf8f;
+    --sf-danger:#ff7a6b;
+    --sf-shadow:0 18px 50px rgba(0,0,0,.5);
+    color-scheme:dark;
+}
+html[data-theme="gold"] body{
+    background:radial-gradient(circle at 12% 8%,rgba(212,175,106,.06),transparent 26%),var(--sf-bg);
+}
+html[data-theme="gold"] ::selection{background:#d4af6a;color:#17120a}
+html[data-theme="gold"] :focus-visible{outline:2px solid #e2c283;outline-offset:3px}
+html[data-theme="gold"] ::placeholder{color:#9a8f80;opacity:1}
+
+/* شريط الإعلان: ذهب هادئ بنص داكن (بدل الأحمر) */
+html[data-theme="gold"] .sf-announcement{
+    background:linear-gradient(90deg,#b8924a,#e2c283 50%,#b8924a);color:#17120a;font-weight:700
+}
+html[data-theme="gold"] .sf-announcement *{color:inherit}
+
+/* عدّاد السلة وزر الدخول: ذهبي بنص داكن، بلا توهّج */
+html[data-theme="gold"] .la-cart > b{background:#d4af6a;color:#17120a}
+html[data-theme="gold"] .la-login{
+    background:#d4af6a;color:#17120a;border-color:#d4af6a;box-shadow:0 6px 18px rgba(0,0,0,.35)
+}
+html[data-theme="gold"] .la-login:hover{background:#e2c283}
+
+/* العنوان الرئيسي: عاجي بدل الأحمر، والكلمة المميزة ذهبية */
+html[data-theme="gold"] .hero-copy h1{color:#f6efe6}
+html[data-theme="gold"] .hero-kicker{border-color:#3a3125;color:#d4af6a}
+html[data-theme="gold"] .hero-visual{
+    background:radial-gradient(circle at 50% 40%,rgba(212,175,106,.16),transparent 60%)
+}
+
+/* الأزرار الأساسية */
+html[data-theme="gold"] .sf-button--primary,
+html[data-theme="gold"] .la-cta--primary{
+    background:#d4af6a;color:#17120a;border-color:#d4af6a
+}
+html[data-theme="gold"] .sf-button--primary:hover,
+html[data-theme="gold"] .la-cta--primary:hover{background:#e2c283;border-color:#e2c283}
+html[data-theme="gold"] .sf-button--primary span,
+html[data-theme="gold"] .sf-button--primary svg{color:#17120a}
+
+/* صندوق الهدية */
+html[data-theme="gold"] .gift-box{background:linear-gradient(135deg,#2a2114,#17120a);border:1px solid #3a3125}
+html[data-theme="gold"] .gift-box p{color:#e6d7bb}
+html[data-theme="gold"] .store-gift-action{background:#d4af6a;color:#17120a}
+html[data-theme="gold"] .store-gift-action span{color:#17120a}
+
+/* الكرات الملوّنة: درجات ذهبية متناسقة بدل البنفسجي والسماوي */
+html[data-theme="gold"] .la-orb{box-shadow:inset -6px -6px 14px rgba(0,0,0,.4),inset 4px 4px 9px rgba(255,255,255,.14),0 10px 22px rgba(0,0,0,.45)}
+html[data-theme="gold"] .la-orb--rose,
+html[data-theme="gold"] .la-orb--purple,
+html[data-theme="gold"] .la-orb--teal,
+html[data-theme="gold"] .la-orb--coral,
+html[data-theme="gold"] .la-orb--ruby,
+html[data-theme="gold"] .la-orb--gold{background:radial-gradient(circle at 35% 30%,#f0d9a2,#d4af6a 55%,#8a6a2f)}
+
+/* روابط وإشعارات */
+html[data-theme="gold"] a:not([class]){color:#e2c283}
+html[data-theme="gold"] .la-newsletter small{font-size:12px}
+
+/* ---- إصلاح بقايا الأحمر (بعضها يستخدم !important أو أنماطاً مضمّنة) ---- */
+html[data-theme="gold"] .la-login{
+    background:#d4af6a!important;color:#17120a!important;border-color:#d4af6a!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important
+}
+html[data-theme="gold"] .la-login:hover{background:#e2c283!important}
+html[data-theme="gold"] .la-main-nav a.is-active{color:#e2c283}
+html[data-theme="gold"] .sf-mobile-bottom a.is-active{color:#e2c283}
+html[data-theme="gold"] .la-currency__menu button:hover,
+html[data-theme="gold"] .la-drawer-currency__menu button:hover,
+html[data-theme="gold"] .la-currency__menu button.is-active,
+html[data-theme="gold"] .la-drawer-currency__menu button.is-active{background:rgba(212,175,106,.14);color:#e2c283}
+html[data-theme="gold"] .la-product__heart.is-active{background:#d4af6a;color:#17120a}
+html[data-theme="gold"] .la-cat-card:hover{box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 1px rgba(212,175,106,.3)!important}
+
+/* شريط الكوكيز (أنماطه مضمّنة داخل HTML لذلك نحتاج !important) */
+html[data-theme="gold"] #cookie-banner{background:#161310!important;border:1px solid #3a3125;color:#f6efe6!important}
+html[data-theme="gold"] #cookie-banner a{color:#e2c283!important}
+html[data-theme="gold"] #cookie-banner [data-cookie-accept]{background:#d4af6a!important;color:#17120a!important;font-weight:700}
+html[data-theme="gold"] #cookie-banner [data-cookie-reject]{border-color:#6b5a3d!important;color:#f6efe6!important}
+
+/* بانرات الأقسام وزر الاشتراك */
+html[data-theme="gold"] .store-sections .fixed-category-card{
+    background:radial-gradient(120% 140% at 8% 20%,#2e2517 0%,#17130d 55%,#0d0b09 100%);
+    border-color:#3a3125
+}
+html[data-theme="gold"] .store-sections .fixed-content p{color:#b3a797}
+html[data-theme="gold"] .store-sections .fixed-btn{background:#d4af6a;color:#17120a}
+html[data-theme="gold"] .la-newsletter button{background:#d4af6a;color:#17120a;border-color:#d4af6a}
+html[data-theme="gold"] .la-newsletter button:hover{background:#e2c283}
+
+/* آخر بقايا الأحمر في قواعد منسوخة */
+html[data-theme="gold"] .promo-card .sf-button{background:#d4af6a;color:#17120a;border-color:#d4af6a}
+html[data-theme="gold"] .la-socials a:hover{background:#d4af6a!important;color:#17120a!important}
+html[data-theme="gold"] .gift-box{box-shadow:0 18px 42px rgba(0,0,0,.45)}
+html[data-theme="gold"] .sf-header{border-bottom-color:#2b241a!important}
+html[data-theme="gold"] .sf-footer{border-top-color:#2b241a!important}
+html[data-theme="gold"] .la-socials a{border-color:#3a3125!important}
+html[data-theme="gold"] .la-tool,html[data-theme="gold"] .la-currency__summary{border-color:#3a3125!important}
+
+/* ---- تنظيف نهائي: ألوان حمراء بقيت في القواعد المنسوخة ---- */
+html[data-theme="gold"] .hero-box{
+    background:radial-gradient(circle at 18% 30%,rgba(212,175,106,.12),transparent 34%),linear-gradient(115deg,#0d0b09 0%,#12100c 58%,#1f1810 100%)!important;
+    border-color:#3a3125;box-shadow:0 22px 70px rgba(0,0,0,.5)
+}
+html[data-theme="gold"] .category-card,
+html[data-theme="gold"] .product-card,
+html[data-theme="gold"] .value-card{border-color:#3a3125;background:linear-gradient(155deg,var(--sf-surface),rgba(212,175,106,.05))}
+html[data-theme="gold"] .category-card:hover,
+html[data-theme="gold"] .product-card:hover{border-color:#a98744;box-shadow:0 16px 34px rgba(0,0,0,.4)}
+html[data-theme="gold"] .category-card span,
+html[data-theme="gold"] .price{color:#e2c283}
+html[data-theme="gold"] .value-card:before{background:#d4af6a;color:#17120a;box-shadow:0 0 0 7px rgba(212,175,106,.14)}
+html[data-theme="gold"] .promo-card{background:radial-gradient(circle at 18% 22%,rgba(212,175,106,.3),transparent 35%),linear-gradient(125deg,#0d0b09,#1f1810)}
+html[data-theme="gold"] .promo-card p{color:#cfc3b2}
+html[data-theme="gold"] .la-header-search:focus-within{border-color:#d4af6a!important;box-shadow:0 0 0 3px rgba(212,175,106,.18)}
+/* صندوق الهدية: النص عاجي (--sf-primary-text داكن لأنه مخصص لنص الأزرار الذهبية) */
+html[data-theme="gold"] .gift-box,
+html[data-theme="gold"] .gift-box h2{color:#f6efe6}

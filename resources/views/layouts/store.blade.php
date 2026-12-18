@@ -6,7 +6,7 @@
         : [];
 
 $occasionToday = now('Asia/Muscat')->format('Y-m-d'); $occasionTheme = null; foreach (($storeSettingsData['occasions'] ?? config('storefront.storefront.occasions', [])) as $occasion) { if ($occasionToday >= $occasion['from'] && $occasionToday <= $occasion['to']) { $occasionTheme = $occasion['theme']; break; } } $activeStoreTheme = $occasionTheme ?? ($storeSettingsData['storefront']['default_theme'] ?? config('storefront.storefront.default_theme', 'dark'));
-$allowedThemes = array_merge(['dark', 'light', 'oman', 'ramadan', 'coming_soon'], (array) ($storeSettingsData['storefront']['available_themes'] ?? config('storefront.storefront.available_themes', [])));
+$allowedThemes = array_merge(['dark', 'light', 'oman', 'gold', 'ramadan', 'coming_soon'], (array) ($storeSettingsData['storefront']['available_themes'] ?? config('storefront.storefront.available_themes', [])));
 if (!in_array($activeStoreTheme, $allowedThemes, true)) {
 $activeStoreTheme = 'dark';
     }
@@ -28,6 +28,12 @@ $activeStoreTheme = 'dark';
     <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v=20261117-oman-theme-fix">
     <link rel="stylesheet" href="{{ asset('css/store-enhancements.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('css/store-3d.css') }}?v=20261205">
+    <link rel="stylesheet" href="{{ asset('css/store-theme-gold.css') }}?v=20261218b">
+    <link rel="stylesheet" href="{{ asset('css/store-gold-maison.css') }}?v=20261218e">
+    @if($activeStoreTheme === 'gold')
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link id="gx-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+    @endif
     <style>
     .la-mini-item{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sf-border)}.la-mini-item__image{width:54px;height:60px;border-radius:9px;overflow:hidden;background:var(--sf-surface-2);display:grid;place-items:center}.la-mini-item__image img{width:100%;height:100%;object-fit:cover}.la-mini-item strong{font-size:12px}.la-mini-item small{display:block;color:var(--sf-muted);margin-top:3px}.la-mini-item__price{font-size:12px;white-space:nowrap}.la-mini-total{display:flex;justify-content:space-between;padding:14px 0 4px;font-size:14px}
     .la-payment-trust{margin-top:0;margin-bottom:0}.la-payment-trust__card{display:flex;align-items:center;justify-content:center;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 8px;border:1px solid var(--sf-border);border-radius:18px;background:var(--sf-surface);box-shadow:var(--sf-shadow)}.la-payment-trust__brand{display:flex;align-items:center;gap:16px}.la-payment-trust__brand img{width:260px;height:60px;object-fit:contain;background:#fff;border-radius:12px;padding:9px}.la-payment-trust__copy strong{display:block;font-size:17px;margin-bottom:5px}.la-payment-trust__copy span{color:var(--sf-muted);font-size:13px}.la-payment-trust__cards{display:flex;gap:8px;flex-wrap:wrap}.la-payment-badge{display:inline-flex!important;flex:0 0 auto!important;align-items:center;justify-content:center;min-width:45px!important;height:28px!important;padding:0 12px;border:1px solid var(--sf-border);border-radius:9px;background:var(--sf-bg);font-weight:800;font-size:12px}.la-payment-badge--visa{color:#1434cb;font-size:16px;font-style:italic}.la-payment-badge--mastercard{color:#e65400}.la-payment-badge--type{color:var(--sf-muted);font-weight:700}.la-whatsapp-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -523,10 +529,11 @@ window.StorefrontConfig = {
 };
 </script>
 @include('partials.omr-assets')
-<script src="{{ asset('js/storefront.js') }}?v=20261203-theme-2"></script>
+<script src="{{ asset('js/storefront.js') }}?v=20261218-gold"></script>
 @include('partials.cookie-banner')
 @stack('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20261203-theme-2"></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261218-gold4"></script>
+<script src="{{ asset('js/lamset-i18n-en.js') }}?v=20261218-1" defer></script>
 <script>
 @if(file_exists(public_path('service-worker.js')))
 if ("serviceWorker" in navigator) {

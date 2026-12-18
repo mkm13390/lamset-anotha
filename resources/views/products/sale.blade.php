@@ -280,7 +280,7 @@ html[data-theme="dark"] .discount-pill { background: rgba(200,16,46,.15); }
               <span class="discount-pill">وفري {{ $discountPercent }}%</span>
             @endif
           </div>
-          <div class="stock">{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}</div>
+          <div class="stock" data-i18n-ar="{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}" data-i18n-en="{{ $stock > 0 ? 'In stock' : 'Out of stock' }}">{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}</div>
           <div class="card-actions">
             @if($activeVariants->count() === 1 && $stock > 0)
               <form method="post" action="{{ route('cart.add') }}">@csrf
@@ -314,5 +314,5 @@ html[data-theme="dark"] .discount-pill { background: rgba(200,16,46,.15); }
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20260927-theme-currency-1"></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261218-gold4"></script>
 @endpush

@@ -26,6 +26,7 @@
 </style>
 
 <section class="store-sections">
+<h2 data-i18n-ar="أقسام المتجر" data-i18n-en="Store sections" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">أقسام المتجر</h2>
 <div class="fixed-categories {{ $sectionSettings['layout'] ?? 'vertical' }}">
 
 @foreach($sectionSettings['cards'] as $card)

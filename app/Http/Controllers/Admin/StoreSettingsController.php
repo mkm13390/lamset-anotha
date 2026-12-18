@@ -34,7 +34,7 @@ class StoreSettingsController extends Controller
             'legal.commercial_registration' => ['nullable', 'string', 'max:120'],
             'legal.license_number' => ['nullable', 'string', 'max:120'],
             'storefront.default_language' => ['required', Rule::in(['ar', 'en'])],
-            'storefront.default_theme' => ['required', Rule::in(['dark', 'light', 'oman'])],
+            'storefront.default_theme' => ['required', Rule::in(['dark', 'light', 'oman', 'gold'])],
             'storefront.default_currency' => ['required', Rule::in($currencies)],
             'storefront.national_day_enabled' => ['nullable', 'boolean'],
             'storefront.national_day_discount_enabled' => ['nullable', 'boolean'],

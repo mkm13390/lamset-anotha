@@ -16,7 +16,8 @@
         berry:{name:'توتي',bg:'#fff7fa',surface:'#ffffff',surface2:'#f9e7ee',text:'#492d39',muted:'#876a76',border:'#ebd4de',primary:'#8f3657',primaryText:'#ffffff'},
         sage:{name:'سيج',bg:'#fafbf6',surface:'#ffffff',surface2:'#eef1e7',text:'#3f4539',muted:'#78806e',border:'#dde3d4',primary:'#788665',primaryText:'#ffffff'},
         peach:{name:'خوخي',bg:'#fff9f5',surface:'#ffffff',surface2:'#fcece3',text:'#503a33',muted:'#8d7268',border:'#f0d9cd',primary:'#d47e68',primaryText:'#ffffff'},
-        night:{name:'ليلي فاخر',bg:'#151214',surface:'#211b1f',surface2:'#2b2328',text:'#f8eef2',muted:'#bba6af',border:'#40343b',primary:'#d791aa',primaryText:'#1b1518'}
+        night:{name:'ليلي فاخر',bg:'#151214',surface:'#211b1f',surface2:'#2b2328',text:'#f8eef2',muted:'#bba6af',border:'#40343b',primary:'#d791aa',primaryText:'#1b1518'},
+        gold:{name:'ذهب شامبانيا',bg:'#0d0b09',surface:'#161310',surface2:'#211c16',text:'#f6efe6',muted:'#b3a797',border:'#3a3125',primary:'#d4af6a',primaryText:'#17120a'}
     };
 
     const currencies = {
@@ -34,7 +35,7 @@
   const themeAliases = {};
   // الثيم المناسباتي الذي تضبطه الإدارة يسري على الجميع ولا يُلغيه اختيار الزائر المحفوظ
   // الإدارة تحسم الثيم: العماني والداكن والفاتح تُطبَّق كما ضبطتها، والزائر لا يغيّرها
-  let theme = ['oman','dark','light'].includes(root.dataset.theme) ? root.dataset.theme
+  let theme = ['oman','dark','light','gold'].includes(root.dataset.theme) ? root.dataset.theme
     : (themes[storedTheme] ? storedTheme : (themeAliases[storedTheme] || 'dark'));
   if (!themes[theme]) theme = 'dark';
 
@@ -46,6 +47,12 @@
         theme = themes[id] ? id : 'dark';
   if (theme !== 'ramadan') localStorage.setItem('siteTheme', theme); 
   root.dataset.theme = theme;
+  // خطوط ثيم «ذهب شامبانيا» تُحمَّل فقط عند تفعيله حتى لا تتأثر سرعة الثيمات الأخرى
+  if (theme === 'gold' && !document.getElementById('gx-fonts')) {
+      const f = document.createElement('link'); f.id = 'gx-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';
+      document.head.appendChild(f);
+  }
         const map = {
             '--sf-bg':t.bg,'--sf-surface':t.surface,'--sf-surface-2':t.surface2,'--sf-text':t.text,
             '--sf-muted':t.muted,'--sf-border':t.border,'--sf-primary':t.primary,'--sf-primary-text':t.primaryText
@@ -163,7 +170,7 @@
     fab.type='button'; fab.className='lx-fab'; fab.textContent='🎀'; fab.setAttribute('aria-label','مظهر المتجر');
 
     const track = document.createElement('a');
-    track.className='lx-track'; track.href='/track-order'; track.textContent='📦 تتبع الطلب';
+    track.className='lx-track'; track.href='/track-order'; track.setAttribute('data-i18n-ar','📦 تتبع الطلب'); track.setAttribute('data-i18n-en','📦 Track order'); track.textContent = root.lang==='en' ? '📦 Track order' : '📦 تتبع الطلب';
 
     const panel = document.createElement('div');
     panel.className='lx-panel'; panel.hidden=true; panel.dataset.currencyUi='1';
@@ -187,6 +194,9 @@
     panel.querySelectorAll('[data-theme-id]').forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.themeId); refreshUI(); }));
     panel.querySelector('[data-currency-select]').addEventListener('change', e => setCurrency(e.target.value));
 
+    // معاينة خاصة لثيم دون تغيير الافتراضي للزبائن: ?preview-theme=gold
+    const previewTheme = new URLSearchParams(location.search).get('preview-theme');
+    if (previewTheme && themes[previewTheme]) { theme = previewTheme; }
     applyTheme(theme);
     setCurrency(currency);
 

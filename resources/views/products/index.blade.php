@@ -116,7 +116,7 @@
     <span class="price" data-omr-price="{{ $price }}">{{ number_format($price,3) }} <x-omr-symbol /></span>
     @if($compare > $price)<span class="compare" data-omr-price="{{ $compare }}">{{ number_format($compare,3) }} <x-omr-symbol /></span>@endif
 </div>
-                    <div class="stock">{{ $stock > 0 ? 'متوفر في المخزون' : 'غير متوفر حاليًا' }}</div>
+                    <div class="stock" data-i18n-ar="{{ $stock > 0 ? 'متوفر في المخزون' : 'غير متوفر حاليًا' }}" data-i18n-en="{{ $stock > 0 ? 'In stock' : 'Currently unavailable' }}">{{ $stock > 0 ? 'متوفر في المخزون' : 'غير متوفر حاليًا' }}</div>
                     <div class="card-actions" style="margin-top:10px">
                         @if($activeVariants->count() === 1 && $stock > 0)
                             <form method="post" action="{{ route('cart.add') }}">@csrf<input type="hidden" name="product_variant_id" value="{{ $variant->id }}"><input type="hidden" name="quantity" value="1"><button class="sf-button sf-button--primary" type="submit">إضافة إلى السلة</button></form>
