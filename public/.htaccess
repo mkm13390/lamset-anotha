@@ -17,6 +17,10 @@
 
     RewriteEngine On
 
+    # canonical host: www -> non-www
+    RewriteCond %{HTTP_HOST} ^www\.store\.lamstanotha\.com$ [NC]
+    RewriteRule ^ https://store.lamstanotha.com%{REQUEST_URI} [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

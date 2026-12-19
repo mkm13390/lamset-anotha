@@ -64,6 +64,27 @@ use App\Http\Controllers\Admin\StaffController;
 |--------------------------------------------------------------------------
 */
 
+// seo-sitemap (added 2026-12-19)
+Route::get('/sitemap.xml', function () {
+    $base = 'https://store.lamstanotha.com';
+    $urls = [];
+    foreach (['/', '/products', '/sale', '/about', '/contact', '/shipping', '/returns', '/privacy', '/terms'] as $p) {
+        $urls[] = [$base . ($p === '/' ? '' : $p), null];
+    }
+    foreach (\App\Models\Category::query()->where('is_active', true)->get() as $c) {
+        $urls[] = [$base . '/products?category=' . $c->id, optional($c->updated_at)->toDateString()];
+    }
+    foreach (\App\Models\Product::query()->where('is_active', true)->get() as $pr) {
+        $urls[] = [$base . '/products/' . $pr->id, optional($pr->updated_at)->toDateString()];
+    }
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($urls as [$loc, $mod]) {
+        $xml .= '  <url><loc>' . htmlspecialchars($loc, ENT_XML1) . '</loc>' . ($mod ? '<lastmod>' . $mod . '</lastmod>' : '') . '</url>' . "\n";
+    }
+    $xml .= '</urlset>';
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
+});
+
 Route::get('/', function () {
     $featuredProducts = \App\Models\Product::with([
         'images',

@@ -16,6 +16,8 @@ $isThawani = ($mark === 'thawani');
 <img
     src="{{ asset('images/payments/'.$paymentLogos[$mark]) }}?v=3"
     alt="{{ $label }}"
+    width="{{ $isThawani ? 180 : 45 }}" height="{{ $isThawani ? 46 : 22 }}"
+    loading="lazy" decoding="async"
     style="{{ $isThawani ? 'width:180px;height:46px;' : 'width:45px;height:22px;' }}object-fit:contain;"
 >
 @else

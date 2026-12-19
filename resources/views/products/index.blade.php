@@ -1,7 +1,14 @@
 @extends('layouts.store')
 
-@section('title', 'المنتجات | لمسة أنوثة')
-@section('meta_description', 'اكتشفي جميع منتجات لمسة أنوثة من الحقائب والأحذية والإكسسوارات.')
+@php
+    $seoCat = (request()->filled('category') && ctype_digit((string) request('category')))
+        ? \App\Models\Category::where('is_active', true)->find((int) request('category'))
+        : null;
+@endphp
+@section('title', $seoCat ? ($seoCat->name_ar . ' | لمسة أنوثة') : 'المنتجات | لمسة أنوثة')
+@section('meta_description', $seoCat
+    ? \Illuminate\Support\Str::limit(strip_tags($seoCat->description_ar ?: ('تسوقي ' . $seoCat->name_ar . ' من لمسة أنوثة: تشكيلة أنيقة من الحقائب والأحذية والإكسسوارات.')), 155)
+    : 'اكتشفي جميع منتجات لمسة أنوثة من الحقائب والأحذية والإكسسوارات.')
 
 @push('styles')
 <style>

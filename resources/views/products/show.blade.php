@@ -2,7 +2,7 @@
 
 @section('title', ($product->name_ar ?? 'المنتج') . ' | لمسة أنوثة')
 
-@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($product->description_ar ?? 'تفاصيل المنتج من لمسة أنوثة'), 155))
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($product->description_ar ?: (($product->name_ar ?? 'المنتج') . ' - ' . ($product->category->name_ar ?? 'منتجات') . ' من لمسة أنوثة. تسوقي الآن عبر المتجر الإلكتروني.')), 155))
 
 @section('meta')
     @if($product->images->first())
@@ -11,6 +11,31 @@
     @endif
     <meta property="og:title" content="{{ $product->name_ar ?? '' }}">
     <meta property="og:type" content="product">
+    {{-- seo-product-schema --}}
+    @php
+        $sv = $product->variants->where('is_active', true);
+        $sPrices = $sv->pluck('price')->filter(fn ($x) => $x > 0);
+        $sPrice = $sPrices->count() ? $sPrices->min() : $product->price;
+        $sImgs = $product->images->map(fn ($i) => str_starts_with($i->image ?? '', 'http') ? $i->image : asset('storage/' . ltrim($i->image ?? '', '/')))->values()->all();
+        $sLd = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->name_ar,
+            'description' => trim(strip_tags($product->description_ar ?: $product->name_ar)),
+            'sku' => $product->sku ?: (string) $product->id,
+            'image' => $sImgs,
+            'brand' => ['@type' => 'Brand', 'name' => 'لمسة أنوثة'],
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => 'https://store.lamstanotha.com/products/' . $product->id,
+                'priceCurrency' => 'OMR',
+                'price' => number_format((float) $sPrice, 3, '.', ''),
+                'availability' => $sv->sum('stock_quantity') > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($sLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endsection
 
 @section('content')
@@ -224,7 +249,7 @@
                             <button class="ps-thumb {{ $idx===0?'active':'' }}" type="button"
                                     data-image="{{ $tp }}"
                                     onclick="psSwitchImage(this,'{{ $tp }}')">
-                                <img src="{{ $tp }}" alt="{{ $product->name_ar }}"
+                                <img src="{{ $tp }}" alt="{{ $product->name_ar }}" loading="lazy" decoding="async"
                                      onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
                             </button>
                         @endif
@@ -291,7 +316,7 @@
                             @endphp
                             <button type="button" class="ps-choice ps-color-choice" data-color="{{ $color->color_name_ar }}">
                                 @if($ciUrl)
-                                    <img class="ps-color-thumb" src="{{ $ciUrl }}" alt="{{ $color->color_name_ar }}"
+                                    <img class="ps-color-thumb" src="{{ $ciUrl }}" alt="{{ $color->color_name_ar }}" loading="lazy" decoding="async"
                                          onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
                                 @elseif(!empty($color->color_code))
                                     <span class="ps-dot" style="background:{{ $color->color_code }}"></span>

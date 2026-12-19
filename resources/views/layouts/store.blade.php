@@ -25,6 +25,33 @@ $activeStoreTheme = 'dark';
     <title>@yield('title', config('storefront.brand.name_ar', 'لمسة أنوثة'))</title>
     <meta name="description" content="@yield('meta_description', 'متجر لمسة أنوثة للحقائب والأحذية والإكسسوارات')">
     @yield('meta')
+    {{-- seo-block (added 2026-12-19) --}}
+    @php
+        $seoPath = request()->getPathInfo();
+        $seoCanonical = 'https://store.lamstanotha.com' . ($seoPath === '/' ? '' : $seoPath);
+        if ($seoPath === '/products' && request()->filled('category') && ctype_digit((string) request('category'))) {
+            $seoCanonical .= '?category=' . request('category');
+        }
+        $seoDesc = trim(strip_tags($__env->yieldContent('meta_description'))) ?: 'متجر لمسة أنوثة للحقائب والأحذية والإكسسوارات';
+        $seoTitle = trim(strip_tags($__env->yieldContent('title'))) ?: 'لمسة أنوثة';
+    @endphp
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    <meta property="og:site_name" content="لمسة أنوثة">
+    <meta property="og:locale" content="ar_AR">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    @unless(View::hasSection('meta'))
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:image" content="https://store.lamstanotha.com/images/logo-header.png">
+    @endunless
+    <meta name="twitter:card" content="summary_large_image">
+    @if($seoPath === '/')
+    @php
+        $seoOrg = ['@context' => 'https://schema.org', '@graph' => [['@type' => 'Organization', 'name' => 'لمسة أنوثة', 'url' => 'https://store.lamstanotha.com', 'logo' => 'https://store.lamstanotha.com/images/logo-header.png', 'sameAs' => ['https://www.instagram.com/mkm13390']], ['@type' => 'WebSite', 'name' => 'لمسة أنوثة', 'url' => 'https://store.lamstanotha.com', 'inLanguage' => 'ar']]];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($seoOrg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endif
     <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v=20261117-oman-theme-fix">
     <link rel="stylesheet" href="{{ asset('css/store-enhancements.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('css/store-3d.css') }}?v=20261205">
@@ -263,13 +290,13 @@ object-fit:contain !important;
                     <span class="la-caret">⌄</span>
                 </summary>
                 <div class="la-currency__menu" role="menu">
-                    <button type="button" data-currency-select="OMR" data-flag="{{ asset('images/flags/oman.svg') }}"><img src="{{ asset('images/flags/oman.svg') }}" alt=""> ر.ع</button>
-                    <button type="button" data-currency-select="AED" data-flag="{{ asset('images/flags/uae.svg') }}"><img src="{{ asset('images/flags/uae.svg') }}" alt=""> AED</button>
-                    <button type="button" data-currency-select="SAR" data-flag="{{ asset('images/flags/saudi.svg') }}"><img src="{{ asset('images/flags/saudi.svg') }}" alt=""> SAR</button>
-                    <button type="button" data-currency-select="QAR" data-flag="{{ asset('images/flags/qatar.svg') }}"><img src="{{ asset('images/flags/qatar.svg') }}" alt=""> QAR</button>
-                    <button type="button" data-currency-select="KWD" data-flag="{{ asset('images/flags/kuwait.svg') }}"><img src="{{ asset('images/flags/kuwait.svg') }}" alt=""> KWD</button>
-                    <button type="button" data-currency-select="BHD" data-flag="{{ asset('images/flags/bahrain.svg') }}"><img src="{{ asset('images/flags/bahrain.svg') }}" alt=""> BHD</button>
-                    <button type="button" data-currency-select="USD" data-flag="{{ asset('images/flags/usa.svg') }}"><img src="{{ asset('images/flags/usa.svg') }}" alt=""> USD</button>
+                    <button type="button" data-currency-select="OMR" data-flag="{{ asset('images/flags/oman.svg') }}"><img src="{{ asset('images/flags/oman.svg') }}" alt="" loading="lazy" decoding="async"> ر.ع</button>
+                    <button type="button" data-currency-select="AED" data-flag="{{ asset('images/flags/uae.svg') }}"><img src="{{ asset('images/flags/uae.svg') }}" alt="" loading="lazy" decoding="async"> AED</button>
+                    <button type="button" data-currency-select="SAR" data-flag="{{ asset('images/flags/saudi.svg') }}"><img src="{{ asset('images/flags/saudi.svg') }}" alt="" loading="lazy" decoding="async"> SAR</button>
+                    <button type="button" data-currency-select="QAR" data-flag="{{ asset('images/flags/qatar.svg') }}"><img src="{{ asset('images/flags/qatar.svg') }}" alt="" loading="lazy" decoding="async"> QAR</button>
+                    <button type="button" data-currency-select="KWD" data-flag="{{ asset('images/flags/kuwait.svg') }}"><img src="{{ asset('images/flags/kuwait.svg') }}" alt="" loading="lazy" decoding="async"> KWD</button>
+                    <button type="button" data-currency-select="BHD" data-flag="{{ asset('images/flags/bahrain.svg') }}"><img src="{{ asset('images/flags/bahrain.svg') }}" alt="" loading="lazy" decoding="async"> BHD</button>
+                    <button type="button" data-currency-select="USD" data-flag="{{ asset('images/flags/usa.svg') }}"><img src="{{ asset('images/flags/usa.svg') }}" alt="" loading="lazy" decoding="async"> USD</button>
                     <small data-i18n-ar="التحويل للعرض فقط، والدفع الأساسي بالريال العُماني." data-i18n-en="Display conversion only; checkout remains in ر.ع.">التحويل للعرض فقط، والدفع الأساسي بالريال العُماني.</small>
                 </div>
             </details>
@@ -327,7 +354,7 @@ object-fit:contain !important;
 <footer id="footer" class="sf-footer la-footer">
     <div class="sf-container la-footer__grid">
         <section class="la-footer__brand">
-            <a class="sf-logo la-footer__logo" href="{{ url('/') }}"><img src="{{ asset('images/logo-header.png') }}" alt="{{ $brandName }}" width="184" height="82"></a>
+            <a class="sf-logo la-footer__logo" href="{{ url('/') }}"><img src="{{ asset('images/logo-header.png') }}" alt="{{ $brandName }}" width="184" height="82" loading="lazy" decoding="async"></a>
             <p data-i18n-ar="لمسة أنوثة وجهتك لأجمل المنتجات النسائية المختارة."
                data-i18n-en="Lamset Anotha, your destination for carefully selected women's products.">
                 لمسة أنوثة وجهتك لأجمل المنتجات النسائية المختارة.
@@ -421,7 +448,7 @@ object-fit:contain !important;
 <div class="sf-drawer-overlay" data-mobile-menu-overlay hidden></div>
 <aside class="sf-drawer sf-drawer--menu" data-mobile-menu hidden>
     <div class="sf-drawer__head">
-        <a class="la-drawer-logo" href="{{ url('/') }}"><img src="{{ asset('images/logo-header.png') }}" alt="{{ $brandName }}"></a>
+        <a class="la-drawer-logo" href="{{ url('/') }}"><img src="{{ asset('images/logo-header.png') }}" alt="{{ $brandName }}" loading="lazy" decoding="async"></a>
         <button class="sf-icon-button" type="button" data-mobile-menu-close aria-label="إغلاق">×</button>
     </div>
 
@@ -440,13 +467,13 @@ object-fit:contain !important;
                 <small data-current-currency-code>ر.ع</small>
             </summary>
             <div class="la-drawer-currency__menu">
-                <button type="button" data-currency-select="OMR" data-flag="{{ asset('images/flags/oman.svg') }}"><img src="{{ asset('images/flags/oman.svg') }}" alt="">ر.ع</button>
-                <button type="button" data-currency-select="AED" data-flag="{{ asset('images/flags/uae.svg') }}"><img src="{{ asset('images/flags/uae.svg') }}" alt="">AED</button>
-                <button type="button" data-currency-select="SAR" data-flag="{{ asset('images/flags/saudi.svg') }}"><img src="{{ asset('images/flags/saudi.svg') }}" alt="">SAR</button>
-                <button type="button" data-currency-select="QAR" data-flag="{{ asset('images/flags/qatar.svg') }}"><img src="{{ asset('images/flags/qatar.svg') }}" alt="">QAR</button>
-                <button type="button" data-currency-select="KWD" data-flag="{{ asset('images/flags/kuwait.svg') }}"><img src="{{ asset('images/flags/kuwait.svg') }}" alt="">KWD</button>
-                <button type="button" data-currency-select="BHD" data-flag="{{ asset('images/flags/bahrain.svg') }}"><img src="{{ asset('images/flags/bahrain.svg') }}" alt="">BHD</button>
-                <button type="button" data-currency-select="USD" data-flag="{{ asset('images/flags/usa.svg') }}"><img src="{{ asset('images/flags/usa.svg') }}" alt="">USD</button>
+                <button type="button" data-currency-select="OMR" data-flag="{{ asset('images/flags/oman.svg') }}"><img src="{{ asset('images/flags/oman.svg') }}" alt="" loading="lazy" decoding="async">ر.ع</button>
+                <button type="button" data-currency-select="AED" data-flag="{{ asset('images/flags/uae.svg') }}"><img src="{{ asset('images/flags/uae.svg') }}" alt="" loading="lazy" decoding="async">AED</button>
+                <button type="button" data-currency-select="SAR" data-flag="{{ asset('images/flags/saudi.svg') }}"><img src="{{ asset('images/flags/saudi.svg') }}" alt="" loading="lazy" decoding="async">SAR</button>
+                <button type="button" data-currency-select="QAR" data-flag="{{ asset('images/flags/qatar.svg') }}"><img src="{{ asset('images/flags/qatar.svg') }}" alt="" loading="lazy" decoding="async">QAR</button>
+                <button type="button" data-currency-select="KWD" data-flag="{{ asset('images/flags/kuwait.svg') }}"><img src="{{ asset('images/flags/kuwait.svg') }}" alt="" loading="lazy" decoding="async">KWD</button>
+                <button type="button" data-currency-select="BHD" data-flag="{{ asset('images/flags/bahrain.svg') }}"><img src="{{ asset('images/flags/bahrain.svg') }}" alt="" loading="lazy" decoding="async">BHD</button>
+                <button type="button" data-currency-select="USD" data-flag="{{ asset('images/flags/usa.svg') }}"><img src="{{ asset('images/flags/usa.svg') }}" alt="" loading="lazy" decoding="async">USD</button>
             </div>
         </details>
     </div>
@@ -489,7 +516,7 @@ object-fit:contain !important;
                     $miniImage = !empty($miniItem['image']) ? (str_starts_with($miniItem['image'], 'http') ? $miniItem['image'] : asset('storage/'.ltrim($miniItem['image'], '/'))) : null;
                 @endphp
                 <div class="la-mini-item">
-                    <div class="la-mini-item__image">@if($miniImage)<img src="{{ $miniImage }}" alt="">@else 👜 @endif</div>
+                    <div class="la-mini-item__image">@if($miniImage)<img src="{{ $miniImage }}" alt="" loading="lazy" decoding="async">@else 👜 @endif</div>
                     <div><strong>{{ $miniItem['name_ar'] ?? 'منتج' }}</strong><small>الكمية: {{ $miniQty }} @if(!empty($miniItem['size'])) · {{ $miniItem['size'] }}@endif</small></div>
                     <b class="la-mini-item__price" data-omr-price="{{ $miniPrice * $miniQty }}">{{ number_format($miniPrice * $miniQty, 3) }} <x-omr-symbol /></b>
                 </div>
