@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كلمة مرور جديدة | لمسة أنوثة</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f5f6f8;color:#20242c}.wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.card{width:min(470px,100%);background:#fff;border:1px solid #e2e5ea;border-radius:18px;padding:25px;box-shadow:0 18px 55px rgba(0,0,0,.08)}h1{margin-top:0}.field{margin:15px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field input{width:100%;height:47px;border:1px solid #d8dde5;border-radius:10px;padding:0 12px;font:inherit}.btn{width:100%;height:48px;border:0;border-radius:10px;background:#e21b23;color:#fff;font:inherit;font-weight:700}.err{background:#fef2f2;color:#991b1b;padding:11px;border-radius:9px;margin:12px 0}
 </style>@include('partials.national-day-theme')

@@ -17,6 +17,9 @@ $activeStoreTheme = 'dark';
       data-storefront data-theme="{{ $activeStoreTheme }}">
 <head>
     <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,6 +39,10 @@ $activeStoreTheme = 'dark';
         $seoTitle = trim(strip_tags($__env->yieldContent('title'))) ?: 'لمسة أنوثة';
     @endphp
     <link rel="canonical" href="{{ $seoCanonical }}">
+    {{-- seo-noindex --}}
+    @if(request()->is('cart', 'checkout', 'login', 'register', 'forgot-password', 'reset-password/*', 'account', 'account/*', 'track-order', 'order-success', 'orders/*', 'auth/*', 'delete-account', 'admin', 'admin/*'))
+    <meta name="robots" content="noindex, follow">
+    @endif
     <meta property="og:site_name" content="لمسة أنوثة">
     <meta property="og:locale" content="ar_AR">
     <meta property="og:url" content="{{ $seoCanonical }}">
@@ -53,8 +60,6 @@ $activeStoreTheme = 'dark';
     <script type="application/ld+json">{!! json_encode($seoOrg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endif
     <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v=20261117-oman-theme-fix">
-    <link rel="stylesheet" href="{{ asset('css/store-enhancements.css') }}?v=2">
-    <link rel="stylesheet" href="{{ asset('css/store-3d.css') }}?v=20261205">
     <link rel="stylesheet" href="{{ asset('css/store-theme-gold.css') }}?v=20261218b">
     <link rel="stylesheet" href="{{ asset('css/store-gold-maison.css') }}?v=20261218e">
     @if($activeStoreTheme === 'gold')
@@ -179,7 +184,6 @@ object-fit:contain !important;
 }
 </style>
 
-    <link rel="stylesheet" href="{{ asset('css/payment-reference.css') }}?v=4">
     @stack('styles')
 
 <style>
@@ -367,12 +371,14 @@ object-fit:contain !important;
                         <path fill="#ffffff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.2c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.2.2-.3.2-.4.1-.2 0-.4 0-.5-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.1s.9 2.4 1.1 2.6c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/>
                     </svg>
                 </a>
+                @if(trim((string)$snapchat) !== '')
                 <a href="{{ $snapchatUrl }}" target="_blank" rel="noopener" aria-label="Snapchat"
                    style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;background:#FFFC00;flex-shrink:0;">
                     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                         <path fill="#000000" d="M12 2.5c2.6 0 4.2 2 4.3 4.2l.05 1.9c.01.3.03.5.5.6.5.1 1.2-.3 1.6-.3.4 0 .9.2.9.7 0 .5-.6.8-1.2 1.1-.3.1-.7.3-.7.6 0 .2.1.5.3.9.6 1.4 2 2.3 3.4 2.6.3.07.6.3.5.65-.15.6-1.2.85-2 1.02-.2.04-.3.2-.35.4-.05.25-.1.6-.2.85-.1.25-.35.3-.6.27-.4-.05-.9-.17-1.45-.17-.9 0-1.5.45-2.2 1-.85.65-1.8 1.4-3.35 1.4s-2.5-.75-3.35-1.4c-.7-.55-1.3-1-2.2-1-.55 0-1.05.12-1.45.17-.25.03-.5-.02-.6-.27-.1-.25-.15-.6-.2-.85-.05-.2-.15-.36-.35-.4-.8-.17-1.85-.42-2-1.02-.1-.35.2-.58.5-.65 1.4-.3 2.8-1.2 3.4-2.6.2-.4.3-.7.3-.9 0-.3-.4-.5-.7-.6-.6-.3-1.2-.6-1.2-1.1 0-.5.5-.7.9-.7.4 0 1.1.4 1.6.3.47-.1.49-.3.5-.6l.05-1.9C7.8 4.5 9.4 2.5 12 2.5Z"/>
                     </svg>
                 </a>
+                @endif
             </div>
         </section>
 
