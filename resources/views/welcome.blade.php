@@ -231,20 +231,38 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
       @php $oc = $orbCycle[$loop->index % 6]; @endphp
       <a href="{{ route('products.index', ['category' => $cat->id]) }}" class="la-cat-card" data-la-reveal style="transition-delay:{{ $loop->index * 0.07 }}s">
         <div class="la-orb la-orb--{{ $oc }}">
-          {{-- Generic fashion bag icon per category --}}
+          {{-- Icon per category: shoes, shopping bags (sacks), otherwise handbag --}}
+          @php
+            $catName = (string) ($cat->name_ar ?? '');
+            $iconKind = str_contains($catName, 'حذ') ? 'shoe' : ((str_contains($catName, 'أكياس') || str_contains($catName, 'اكياس') || str_contains($catName, 'كيس')) ? 'sack' : 'bag');
+          @endphp
+          @if($iconKind === 'shoe')
+          <svg class="la-icon-shoe" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 33V21.5C8 19.7 9.6 18.6 11.2 19.2L16.5 21.2C18.4 21.9 20.2 21.3 21.5 19.8L25 15.8C26 14.7 27.7 15 28.3 16.4C29.8 20.6 33.4 23.6 39.2 25.4C42.2 26.3 44 28.5 44 31.4V33Z" fill="rgba(255,255,255,.88)"/>
+            <path d="M6 33H46V35.6C46 37.3 44.8 38.5 43.1 38.5H8.9C7.2 38.5 6 37.3 6 35.6Z" fill="white"/>
+            <path d="M17.5 21.6L19.2 25M22.4 19.9L24 23.4" stroke="rgba(150,10,30,.6)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          @elseif($iconKind === 'sack')
+          <svg class="la-icon-sack" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 19V14.5C18 8.5 30 8.5 30 14.5V19" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M11 18H37L40 40.5C40.1 41.4 39.4 42 38.6 42H9.4C8.6 42 7.9 41.4 8 40.5Z" fill="rgba(255,255,255,.88)"/>
+            <path d="M18 18.5V21.5M30 18.5V21.5" stroke="rgba(150,10,30,.6)" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          @else
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M17 21C17 14 31 14 31 21" stroke="white" stroke-width="3" stroke-linecap="round"/>
             <rect x="10" y="21" width="28" height="20" rx="5" fill="rgba(255,255,255,.88)"/>
             <rect x="21" y="27" width="6" height="3.5" rx="1.5" fill="rgba(150,10,30,.7)"/>
             <path d="M15 38 Q24 42 33 38" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
+          @endif
         </div>
         <span class="la-cat-label">{{ $cat->name_ar }}</span>
       </a>
       @endforeach
 
       {{-- وصل حديثاً --}}
-      <a href="{{ route('products.index', ['sort' => 'newest']) }}" class="la-cat-card" data-la-reveal style="transition-delay:.35s">
+      <a href="{{ route('products.index', ['new' => 1]) }}" class="la-cat-card" data-la-reveal style="transition-delay:.35s">
         <div class="la-orb la-orb--teal">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M24 6 L27.5 18.5 L40 18.5 L30 27 L33.5 40 L24 32 L14.5 40 L18 27 L8 18.5 L20.5 18.5 Z"
@@ -274,6 +292,7 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
 </section>
 
 
+@if($featuredProducts->isNotEmpty())
 <section class="section storefront-products" id="new-arrivals" data-la-reveal>
     <div class="sf-container">
         <div class="section-head">
@@ -308,7 +327,13 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
                         @else
                             <span>👜</span>
                         @endif
-                        @if($isSale)<span class="badge-new" style="top:12px;right:12px;background:#14804a">خصم {{ $discountPercent }}%</span>@endif
+                        @php
+                            $autoNew = $product->is_new || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30))));
+                            $hasCustomNewBadge = $cardAssignments->contains(fn ($assignment) => $assignment->badge?->type === 'new');
+                            $showStateBadge = $stock <= 0 || ($autoNew && ! $hasCustomNewBadge);
+                        @endphp
+                        @if($stock <= 0)<span class="badge-new badge-soldout" style="background:#2b2b2b;color:#fff">سولد أوت</span>@elseif($autoNew && ! $hasCustomNewBadge)<span class="badge-new">جديد</span>@endif
+                        @if($isSale)<span class="badge-new" style="top:{{ $showStateBadge ? 48 : 12 }}px;right:12px;background:#14804a">خصم {{ $discountPercent }}%</span>@endif
                         @foreach(['top_right', 'top_left', 'bottom_right', 'bottom_left'] as $badgePosition)
                             @php
                                 $positionAssignments = $cardAssignments->filter(
@@ -355,6 +380,7 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
         </div>
     </div>
 </section>
+@endif
 
 
 <style>
@@ -490,6 +516,23 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
     </div>
 </section>
 @endif
+
+<style>.gift-box.guide-card{grid-template-columns:auto 1fr auto}.guide-card__img{display:block;width:104px;height:104px;object-fit:contain;background:#fff;border-radius:16px}@media(max-width:700px){.gift-box.guide-card{grid-template-columns:auto 1fr;gap:14px}.guide-card .sf-button{grid-column:1/-1;justify-self:start}.guide-card__img{width:84px;height:84px}}</style>
+<section class="section">
+    <div class="sf-container">
+        <div class="gift-box guide-card">
+            <img class="guide-card__img" src="{{ asset('images/guide/guide-bag-bold-thumb.jpg') }}" width="104" height="104" alt="" loading="lazy" decoding="async">
+            <div>
+                <h2 data-i18n-ar="كيف تختارين الحقيبة المناسبة؟" data-i18n-en="How to choose the right bag">كيف تختارين الحقيبة المناسبة؟</h2>
+                <p data-i18n-ar="دليل سريع من خمس خطوات: الاستخدام والحجم واللون وطريقة الحمل والتفاصيل."
+                   data-i18n-en="A quick five-step guide: use, size, color, how you carry it, and the details.">
+                    دليل سريع من خمس خطوات: الاستخدام والحجم واللون وطريقة الحمل والتفاصيل.
+                </p>
+            </div>
+            <a class="sf-button store-gift-action" href="{{ url('/guide/bag') }}" data-i18n-ar="اقرئي الدليل" data-i18n-en="Read the guide">اقرئي الدليل</a>
+        </div>
+    </div>
+</section>
 
 <section class="section">
     <div class="sf-container">

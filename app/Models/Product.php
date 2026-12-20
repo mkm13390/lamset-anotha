@@ -47,17 +47,24 @@ class Product extends Model
         });
     }
 
+    /** Days a product counts as "new" (admin setting storefront.new_days, default 30). */
+    public static function newArrivalsDays(): int
+    {
+        return max(1, (int) (config('storefront.storefront.new_days') ?: 30));
+    }
+
     public function scopeNewArrivals($query)
     {
         return $query->where('is_active', true)
-            ->where('published_at', '>', now()->subDays(30))
-            ->where('published_at', '<=', now());
+            ->whereRaw('COALESCE(published_at, created_at) > ?', [now()->subDays(static::newArrivalsDays())])
+            ->whereRaw('COALESCE(published_at, created_at) <= ?', [now()]);
     }
 
     public function getIsNewAttribute($value): bool
     {
-        return (bool) ($this->is_active && $this->published_at
-            && $this->published_at->gt(now()->subDays(30)) && $this->published_at->lte(now()));
+        $since = $this->published_at ?? $this->created_at;
+        return (bool) ($this->is_active && $since
+            && $since->gt(now()->subDays(static::newArrivalsDays())) && $since->lte(now()));
     }
 
     public function category(): BelongsTo

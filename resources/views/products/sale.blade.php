@@ -254,6 +254,12 @@ html[data-theme="dark"] .discount-pill { background: rgba(200,16,46,.15); }
           @if($discountPercent > 0)
             <span class="badge-sale">خصم {{ $discountPercent }}%</span>
           @endif
+          @php
+            $autoNew = $product->is_new || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30))));
+            $hasCustomNewBadge = $cardAssignments->contains(fn ($assignment) => $assignment->badge?->type === 'new');
+            $stateTop = $discountPercent > 0 ? 48 : 11;
+          @endphp
+          @if($stock <= 0)<span class="badge-new badge-soldout" style="top:{{ $stateTop }}px;background:#2b2b2b">سولد أوت</span>@elseif($autoNew && ! $hasCustomNewBadge)<span class="badge-new" style="top:{{ $stateTop }}px;background:var(--sf-accent,#c8102e)">جديد</span>@endif
           @foreach(['top_right','top_left','bottom_right','bottom_left'] as $bp)
             @php $pa = $cardAssignments->filter(fn($a) => $a->badge && $a->badge->position === $bp); @endphp
             @if($pa->isNotEmpty())

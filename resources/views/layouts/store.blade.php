@@ -63,8 +63,9 @@ $activeStoreTheme = 'dark';
     <link rel="stylesheet" href="{{ asset('css/store-theme-gold.css') }}?v=20261218b">
     <link rel="stylesheet" href="{{ asset('css/store-gold-maison.css') }}?v=20261218e">
     @if($activeStoreTheme === 'gold')
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link id="gx-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+    <link rel="preload" href="/fonts/plex-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/el-messiri-ar.woff2" as="font" type="font/woff2" crossorigin>
+    <link id="gx-fonts" rel="stylesheet" href="{{ asset('css/fonts-local.css') }}?v=20261220">
     @endif
     <style>
     .la-mini-item{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sf-border)}.la-mini-item__image{width:54px;height:60px;border-radius:9px;overflow:hidden;background:var(--sf-surface-2);display:grid;place-items:center}.la-mini-item__image img{width:100%;height:100%;object-fit:cover}.la-mini-item strong{font-size:12px}.la-mini-item small{display:block;color:var(--sf-muted);margin-top:3px}.la-mini-item__price{font-size:12px;white-space:nowrap}.la-mini-total{display:flex;justify-content:space-between;padding:14px 0 4px;font-size:14px}
@@ -133,7 +134,7 @@ html[data-storefront][data-theme="coming_soon"] .sf-button{background:#ff4d4d!im
 html[data-storefront][data-theme="coming_soon"] .sf-announcement{background:#ff4d4d!important;color:#fff!important}
 html[data-storefront][data-theme="coming_soon"] .sf-announcement *{color:#fff!important}
 html[data-storefront][data-theme="coming_soon"] .sf-whatsapp{background:#ff4d4d!important;color:#fff!important;box-shadow:none!important}
-html[data-storefront][data-theme="coming_soon"] .la-currency img,.la-currency__menu img{filter:invert(1)!important}
+html[data-storefront][data-theme="coming_soon"] .la-currency img,html[data-storefront][data-theme="coming_soon"] .la-currency__menu img{filter:invert(1)!important}
 
 /* إخفاء أزرار الشراء والسلة في وضع "قريباً" */
 html[data-theme="coming_soon"] .la-cart{display:none!important}
@@ -264,6 +265,7 @@ object-fit:contain !important;
             <a class="{{ request()->is('/') ? 'is-active' : '' }}" href="{{ url('/') }}" data-i18n-ar="الرئيسية" data-i18n-en="Home">الرئيسية</a>
             <a href="{{ route('products.index') }}" data-i18n-ar="الأقسام" data-i18n-en="Categories">الأقسام</a>
             <a href="{{ route('products.index', ['new' => 1]) }}" data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</a>
+            <a class="{{ request()->is('guide/bag') ? 'is-active' : '' }}" href="{{ url('/guide/bag') }}" data-i18n-ar="دليل الحقيبة" data-i18n-en="Bag guide">دليل الحقيبة</a>
             <a href="{{ url('/contact') }}" data-i18n-ar="تواصل معنا" data-i18n-en="Contact us">تواصل معنا</a>
         </nav>
 
@@ -387,6 +389,8 @@ object-fit:contain !important;
             <div class="la-footer__links">
                 <a href="{{ url('/about') }}" data-i18n-ar="من نحن" data-i18n-en="About us">من نحن</a>
                 <a href="{{ url('/contact') }}" data-i18n-ar="تواصل معنا" data-i18n-en="Contact us">تواصل معنا</a>
+                <a href="{{ url('/guide/bag') }}" data-i18n-ar="دليل اختيار الحقيبة" data-i18n-en="Bag buying guide">دليل اختيار الحقيبة</a>
+                <a href="{{ url('/guide/shoes') }}" data-i18n-ar="دليل اختيار الحذاء" data-i18n-en="Shoe buying guide">دليل اختيار الحذاء</a>
                 <a href="{{ url('/shipping') }}" data-i18n-ar="الشحن والتوصيل" data-i18n-en="Shipping & delivery">الشحن والتوصيل</a>
                 <a href="{{ url('/returns') }}" data-i18n-ar="سياسة الاسترجاع" data-i18n-en="Returns policy">سياسة الاسترجاع</a>
                 <a href="{{ route('privacy') }}" data-i18n-ar="سياسة الخصوصية" data-i18n-en="Privacy policy">سياسة الخصوصية</a>
@@ -434,7 +438,16 @@ object-fit:contain !important;
     </div>
 
     <div class="sf-container la-footer__bottom">
+        <div class="la-footer__copy" style="flex:0 0 auto">
         <p data-i18n-ar="© 2026 لمسة أنوثة. جميع الحقوق محفوظة." data-i18n-en="© 2026 Lamset Anotha. All rights reserved.">© 2026 لمسة أنوثة. جميع الحقوق محفوظة.</p>
+        @php $lgCr = config('storefront.legal.commercial_registration'); $lgLic = config('storefront.legal.license_number'); @endphp
+        @if($lgCr || $lgLic)
+        <p class="la-footer__legal" style="margin:6px 0 0;font-size:12px">
+            @if($lgCr)<span style="display:block" data-i18n-ar="السجل التجاري: {{ $lgCr }}" data-i18n-en="Commercial registration: {{ $lgCr }}">السجل التجاري: {{ $lgCr }}</span>@endif
+            @if($lgLic)<span style="display:block" data-i18n-ar="رقم الترخيص: {{ $lgLic }}" data-i18n-en="License number: {{ $lgLic }}">رقم الترخيص: {{ $lgLic }}</span>@endif
+        </p>
+        @endif
+        </div>
         <div class="la-payments" aria-label="وسائل الدفع">
     @foreach(['visa' => 'Visa', 'mastercard' => 'Mastercard', 'apple' => 'Apple Pay', 'omannet' => 'OmanNet', 'maal' => 'Maal'] as $mark => $label)
         <span class="la-footer-payment">@include('partials.payment-mark', ['mark' => $mark, 'label' => $label])</span>
@@ -488,6 +501,7 @@ object-fit:contain !important;
         <a href="{{ url('/') }}" data-i18n-ar="الرئيسية" data-i18n-en="Home">الرئيسية</a>
         <a href="{{ route('products.index') }}" data-i18n-ar="الأقسام" data-i18n-en="Categories">الأقسام</a>
         <a href="{{ route('products.index', ['new' => 1]) }}" data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</a>
+        <a href="{{ url('/guide/bag') }}" data-i18n-ar="دليل الحقيبة" data-i18n-en="Bag guide">دليل الحقيبة</a>
         <a href="{{ url('/contact') }}" data-i18n-ar="تواصل معنا" data-i18n-en="Contact us">تواصل معنا</a>
         <a href="{{ route('cart.index') }}" data-i18n-ar="السلة" data-i18n-en="Cart">السلة</a>
         @auth
@@ -565,8 +579,8 @@ window.StorefrontConfig = {
 <script src="{{ asset('js/storefront.js') }}?v=20261218-gold"></script>
 @include('partials.cookie-banner')
 @stack('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20261218-gold4"></script>
-<script src="{{ asset('js/lamset-i18n-en.js') }}?v=20261218-1" defer></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261220-fonts"></script>
+<script src="{{ asset('js/lamset-i18n-en.js') }}?v=20261220-names" defer></script>
 <script>
 @if(file_exists(public_path('service-worker.js')))
 if ("serviceWorker" in navigator) {

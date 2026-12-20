@@ -50,7 +50,7 @@
   // خطوط ثيم «ذهب شامبانيا» تُحمَّل فقط عند تفعيله حتى لا تتأثر سرعة الثيمات الأخرى
   if (theme === 'gold' && !document.getElementById('gx-fonts')) {
       const f = document.createElement('link'); f.id = 'gx-fonts'; f.rel = 'stylesheet';
-      f.href = 'https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';
+      f.href = '/css/fonts-local.css?v=20261220';
       document.head.appendChild(f);
   }
         const map = {

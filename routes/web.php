@@ -68,7 +68,7 @@ use App\Http\Controllers\Admin\StaffController;
 Route::get('/sitemap.xml', function () {
     $base = 'https://store.lamstanotha.com';
     $urls = [];
-    foreach (['/', '/products', '/sale', '/about', '/contact', '/shipping', '/returns', '/privacy', '/terms'] as $p) {
+    foreach (['/', '/products', '/sale', '/about', '/contact', '/shipping', '/returns', '/privacy', '/terms', '/guide/bag', '/guide/shoes'] as $p) {
         $urls[] = [$base . ($p === '/' ? '' : $p), null];
     }
     foreach (\App\Models\Category::query()->where('is_active', true)->get() as $c) {
@@ -179,12 +179,8 @@ Route::get('/products', function (\Illuminate\Http\Request $request) {
     }
 
     if ($request->boolean('new')) {
-        $newDays = (int) (config('storefront.storefront.new_days') ?: 30);
-        $query->where(function ($builder) use ($newDays) {
-            $builder
-                ->where('created_at', '>=', now()->subDays($newDays))
-                ->orWhere('is_new', true);
-        });
+        // New arrivals: only products published within the admin-defined number of days.
+        $query->newArrivals();
     }
 
     // on_sale filter
@@ -651,6 +647,14 @@ Route::get('/privacy', function () {
 Route::get('/terms', function () {
     return view('pages.info', ['page' => 'terms']);
 })->name('terms');
+
+Route::get('/guide/bag', function () {
+    return view('pages.guide-bag');
+})->name('guide.bag');
+
+Route::get('/guide/shoes', function () {
+    return view('pages.guide-shoes');
+})->name('guide.shoes');
 
 Route::get('/cookies', function () {
     return view('pages.info', ['page' => 'cookies']);

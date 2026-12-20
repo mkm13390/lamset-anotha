@@ -33,17 +33,24 @@ button{font:inherit}
 .brand{height:98px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #27272a;margin-bottom:12px}
 .brand img{width:215px;height:84px;object-fit:contain}
 .nav-group{margin-top:10px}
-.nav-title{padding:10px 11px 6px;color:#707078;font-size:10px;font-weight:700;letter-spacing:.3px}
+.nav-title{padding:12px 11px 7px;color:#a3a3ad;font-size:14px;font-weight:700;letter-spacing:.2px}
+.nav-title[data-fold]{display:flex;align-items:center;cursor:pointer;user-select:none;border-radius:8px}
+.nav-title[data-fold]:hover,.nav-title[data-fold]:focus-visible{color:#dedee2;outline:none}
+.nav-title[data-fold]::after{content:"\25BE";margin-inline-start:auto;font-size:15px;transition:transform .18s}
+.nav-group.is-collapsed>.nav-title::after{transform:rotate(90deg)}
+.nav-group.is-collapsed>a{display:none}
+.nav-title .nav-count{display:none;margin-inline-start:6px;background:#fff;color:var(--red);min-width:22px;height:22px;padding:0 6px;place-items:center;border-radius:20px;font-size:12px;font-weight:800}
+.nav-group.is-collapsed>.nav-title .nav-count{display:grid}
 .nav a{
-    min-height:45px;display:flex;align-items:center;gap:11px;padding:10px 11px;
-    border-radius:11px;margin:3px 0;color:#dedee2;font-size:13px;transition:.18s;border:1px solid transparent
+    min-height:50px;display:flex;align-items:center;gap:11px;padding:10px 11px;
+    border-radius:11px;margin:3px 0;color:#dedee2;font-size:16px;transition:.18s;border:1px solid transparent
 }
 .nav a:hover{background:#19191c;border-color:#2b2b2f;color:#fff}
 .nav a.active{background:linear-gradient(135deg,var(--red),#c8171d);color:#fff;box-shadow:0 8px 22px rgba(237,28,36,.23)}
 .nav a.important{border-color:rgba(237,28,36,.45);background:rgba(237,28,36,.06)}
 .nav-icon{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#1b1b1e;flex:none;font-size:15px}
 .nav a.active .nav-icon,.nav a:hover .nav-icon{background:rgba(255,255,255,.13)}
-.nav .badge{margin-inline-start:auto;background:#fff;color:var(--red);min-width:23px;height:23px;padding:0 6px;display:grid;place-items:center;border-radius:20px;font-size:10px;font-weight:800}
+.nav .badge{margin-inline-start:auto;background:#fff;color:var(--red);min-width:25px;height:25px;padding:0 7px;display:grid;place-items:center;border-radius:20px;font-size:12px;font-weight:800}
 .sidebar-bottom{margin-top:15px;padding-top:12px;border-top:1px solid #27272a}
 .main{min-width:0}
 .topbar{
@@ -159,6 +166,13 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
             <a href="{{ route('admin.returns.index') }}">
                 <span class="nav-icon">↩</span><span>المرتجعات</span>
             </a>
+            @php($pendingReservationsCount = \App\Models\ProductReservation::where('status', 'pending_approval')->count())
+            <a href="{{ route('admin.product-reservations.index') }}">
+                <span class="nav-icon">🔖</span><span>حجوزات المنتجات</span>
+                @if($pendingReservationsCount > 0)
+                    <span class="badge">{{ $pendingReservationsCount }}</span>
+                @endif
+            </a>
             <a href="{{ route('admin.reports.index') }}">
                 <span class="nav-icon">▥</span><span>تقارير المبيعات</span>
             </a>
@@ -167,14 +181,31 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
             </a>
         </div>
 
-        {{-- ══ المشتريات ══ --}}
+        {{-- ══ العملاء ══ --}}
         <div class="nav-group">
-            <div class="nav-title">المشتريات</div>
-            <a href="{{ route('admin.purchases.index') }}">
-                <span class="nav-icon">🧾</span><span>أوامر الشراء</span>
+            <div class="nav-title">العملاء</div>
+            <a href="{{ route('admin.customers.index') }}">
+                <span class="nav-icon">♙</span><span>العملاء</span>
             </a>
-            <a href="{{ route('admin.suppliers.index') }}">
-                <span class="nav-icon">🏭</span><span>الموردون</span>
+        </div>
+
+        {{-- ══ المنتجات ══ --}}
+        <div class="nav-group">
+            <div class="nav-title">المنتجات</div>
+            <a href="{{ route('admin.products.create') }}">
+                <span class="nav-icon">＋</span><span>إضافة منتج</span>
+            </a>
+            <a href="{{ route('admin.products.manage') }}">
+                <span class="nav-icon">✎</span><span>تعديل المنتجات</span>
+            </a>
+            <a href="{{ route('admin.products.import.form') }}">
+                <span class="nav-icon">⇧</span><span>استيراد المنتجات</span>
+            </a>
+            <a href="{{ route('admin.product-badges.index') }}">
+                <span class="nav-icon">◆</span><span>وسوم المنتجات</span>
+            </a>
+            <a href="{{ route('admin.products.discounts.index') }}">
+                <span class="nav-icon">٪</span><span>التخفيضات</span>
             </a>
         </div>
 
@@ -205,49 +236,25 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
             <a href="{{ route('admin.inventory.samples.index') }}">
                 <span class="nav-icon">◇</span><span>العينات</span>
             </a>
+        </div>
+
+        {{-- ══ المشتريات ══ --}}
+        <div class="nav-group">
+            <div class="nav-title">المشتريات</div>
+            <a href="{{ route('admin.purchases.index') }}">
+                <span class="nav-icon">🧾</span><span>أوامر الشراء</span>
+            </a>
+            <a href="{{ route('admin.suppliers.index') }}">
+                <span class="nav-icon">🏭</span><span>الموردون</span>
+            </a>
             @if(app()->routesAreCached() || \Illuminate\Support\Facades\Route::has('admin.inventory.supplier-returns.index'))
             <a href="{{ route('admin.inventory.supplier-returns.index') }}">
                 <span class="nav-icon">↪</span><span>مرتجعات للمورد</span>
             </a>
             @endif
         </div>
-
-        {{-- ══ المنتجات ══ --}}
-        <div class="nav-group">
-            <div class="nav-title">المنتجات</div>
-            <a href="{{ route('admin.products.create') }}">
-                <span class="nav-icon">＋</span><span>إضافة منتج</span>
-            </a>
-            <a href="{{ route('admin.products.manage') }}">
-                <span class="nav-icon">✎</span><span>تعديل المنتجات</span>
-            </a>
-            <a href="{{ route('admin.products.import.form') }}">
-                <span class="nav-icon">⇧</span><span>استيراد المنتجات</span>
-            </a>
-            <a href="{{ route('admin.product-badges.index') }}">
-                <span class="nav-icon">◆</span><span>وسوم المنتجات</span>
-            </a>
-            <a href="{{ route('admin.products.discounts.index') }}">
-                <span class="nav-icon">٪</span><span>التخفيضات</span>
-            </a>
-            @php($pendingReservationsCount = \App\Models\ProductReservation::where('status', 'pending_approval')->count())
-            <a href="{{ route('admin.product-reservations.index') }}">
-                <span class="nav-icon">🔖</span><span>حجوزات المنتجات</span>
-                @if($pendingReservationsCount > 0)
-                    <span class="badge">{{ $pendingReservationsCount }}</span>
-                @endif
-            </a>
-        </div>
-
-        {{-- ══ العملاء ══ --}}
-        <div class="nav-group">
-            <div class="nav-title">العملاء</div>
-            <a href="{{ route('admin.customers.index') }}">
-                <span class="nav-icon">♙</span><span>العملاء</span>
-            </a>
-        </div>
-
         @if($isAdmin)
+
         {{-- ══ التسويق ══ --}}
         <div class="nav-group">
             <div class="nav-title">التسويق</div>
@@ -283,11 +290,19 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
             <a href="{{ route('admin.expenses.index') }}">
                 <span class="nav-icon">−</span><span>المصروفات</span>
             </a>
+        </div>
+
+        {{-- ══ الموظفون والرواتب ══ --}}
+        <div class="nav-group">
+            <div class="nav-title">الموظفون والرواتب</div>
             <a href="{{ route('admin.finance.employees.index') }}">
                 <span class="nav-icon">♟</span><span>الموظفون</span>
             </a>
             <a href="{{ route('admin.finance.payroll.index') }}">
                 <span class="nav-icon">≡</span><span>مسير الرواتب</span>
+            </a>
+            <a href="{{ route('admin.staff.index') }}">
+                <span class="nav-icon">👤</span><span>موظفو المتجر</span>
             </a>
         </div>
 
@@ -299,9 +314,6 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
             </a>
             <a href="{{ route('admin.shipping.index') }}">
                 <span class="nav-icon">🚚</span><span>الشحن والتوصيل</span>
-            </a>
-            <a href="{{ route('admin.staff.index') }}">
-                <span class="nav-icon">👤</span><span>موظفو المتجر</span>
             </a>
             <a href="{{ route('admin.approvals.index') }}">
                 <span class="nav-icon">✅</span><span>الموافقات</span>
@@ -321,7 +333,7 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
         </div>
         @endif
 
-        <div class="sidebar-bottom">
+    <div class="sidebar-bottom">
             <a href="{{ url('/') }}" target="_blank" rel="noopener">
                 <span class="nav-icon">↗</span><span>عرض المتجر</span>
             </a>
@@ -796,5 +808,50 @@ const labels = {
 });
 </script>
 
+<script>
+(function () {
+    var KEY = 'adminNavOpen';
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    var groups = [].slice.call(document.querySelectorAll('.nav .nav-group'));
+    function persist() {
+        var open = [];
+        groups.forEach(function (g) {
+            var t = g.querySelector('.nav-title');
+            if (t && t.hasAttribute('data-fold') && !g.classList.contains('is-collapsed')) open.push(t.getAttribute('data-name'));
+        });
+        try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {}
+    }
+    groups.forEach(function (g) {
+        var t = g.querySelector('.nav-title');
+        if (!t || g.querySelectorAll('a').length < 2) return;
+        var name = t.textContent.trim();
+        var open = !!g.querySelector('a.active') || (saved ? saved.indexOf(name) > -1 : name === 'المبيعات');
+        var pending = 0;
+        [].forEach.call(g.querySelectorAll('.badge'), function (b) { pending += parseInt(b.textContent, 10) || 0; });
+        t.setAttribute('data-fold', '');
+        t.setAttribute('data-name', name);
+        t.setAttribute('role', 'button');
+        t.setAttribute('tabindex', '0');
+        if (pending > 0) {
+            var c = document.createElement('span');
+            c.className = 'nav-count';
+            c.textContent = pending;
+            t.appendChild(c);
+        }
+        g.classList.toggle('is-collapsed', !open);
+        t.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var toggle = function () {
+            var collapsed = g.classList.toggle('is-collapsed');
+            t.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            persist();
+        };
+        t.addEventListener('click', toggle);
+        t.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+    });
+})();
+</script>
 </body>
 </html>
