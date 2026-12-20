@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
     <title>إيصال {{ $receipt_number }}</title>
     <style>
         *{box-sizing:border-box}
@@ -29,18 +30,18 @@
             -webkit-print-color-adjust:exact;
             print-color-adjust:exact;
         }
-        h1{font-size:18px;margin:0 0 4px}
-        .muted{font-size:11px;color:#555}
+        h1{font-size:21px;margin:0 0 5px}
+        .muted{font-size:13px;color:#444;line-height:1.7}
         .line{border-top:1px dashed #222;margin:9px 0}
-        .meta{font-size:12px;line-height:1.8}
-        table{width:100%;border-collapse:collapse;font-size:11px}
+        .meta{font-size:14px;line-height:1.85}
+        table{width:100%;border-collapse:collapse;font-size:13px}
         th,td{padding:4px 1px;text-align:right;vertical-align:top}
         th{border-bottom:1px solid #222}
         .num{text-align:left;white-space:nowrap}
-        .totals{font-size:12px;line-height:1.9}
+        .totals{font-size:14px;line-height:1.9}
         .totals div{display:flex;justify-content:space-between;gap:8px}
-        .grand{font-size:16px;font-weight:800}
-        .payments{font-size:11px;line-height:1.7}
+        .grand{font-size:19px;font-weight:800}
+        .payments{font-size:13px;line-height:1.7}
         .actions{
             width:80mm;
             max-width:100%;
@@ -57,7 +58,10 @@
         }
         @media print{
             body{background:#fff}
+            body{color:#000}
             .receipt{margin:0;padding:4mm;width:80mm}
+            .muted{color:#000}
+            tr{break-inside:avoid}
             .actions{display:none}
         }
     </style>
@@ -70,6 +74,9 @@
             <div class="muted">السجل التجاري: <strong>{{ config('storefront.legal.commercial_registration') ?: '1407619' }}</strong></div>
             @if(config('tax.enabled') && config('tax.number'))
                 <div class="muted">الرقم الضريبي: <strong>{{ config('tax.number') }}</strong></div>
+            @endif
+            @if(config('storefront.legal.license_number'))
+                <div class="muted">رقم الترخيص: <strong>{{ config('storefront.legal.license_number') }}</strong></div>
             @endif
             <div class="muted">إيصال نقطة البيع</div>
             <strong>{{ $receipt_number }}</strong>
@@ -192,5 +199,10 @@
         <button onclick="window.close()">إغلاق</button>
     </div>
 @include('partials.omr-assets')
+<script>
+if (new URLSearchParams(location.search).get('print') === '1') {
+    window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 500); });
+}
+</script>
 </body>
 </html>

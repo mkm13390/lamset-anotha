@@ -539,3 +539,16 @@ html[data-theme="oman"] .la-section__head h2 {
     color: var(--sf-text) !important;
 }
 
+/* mobile-fab-fix: on phones, the floating buttons hide while the cookie banner is open (no overlap with the main CTA) */
+@media (max-width:640px){
+  #cookie-banner{left:10px!important;right:10px!important;bottom:10px!important;padding:12px 14px!important;font-size:13px!important;line-height:1.7!important;border-radius:12px!important}
+  #cookie-banner p{margin:0 0 8px!important}
+  body:has(#cookie-banner:not([hidden])) .sf-whatsapp,
+  body:has(#cookie-banner:not([hidden])) .lx-track,
+  body:has(#cookie-banner:not([hidden])) .lx-fab{display:none!important}
+}
+
+/* sf-skip: skip-to-content link, visible only on keyboard focus */
+.sf-skip{position:fixed;top:8px;inset-inline-start:8px;z-index:100000;padding:12px 18px;border-radius:10px;background:#d4af6a;color:#17120a;font-weight:800;font-size:15px;text-decoration:none;transform:translateY(-200%);transition:transform .15s}
+.sf-skip:focus,.sf-skip:focus-visible{transform:translateY(0);outline:3px solid #fff;outline-offset:2px}
+.sf-main:focus{outline:none}

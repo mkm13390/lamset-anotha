@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>فاتورة الطلب {{ $order->order_number }} | لمسة أنوثة</title>
     <link rel="icon" href="{{ asset('images/logo.jpeg') }}">
 
@@ -26,10 +27,12 @@
             --shadow:0 14px 40px rgba(0,0,0,.35)
         }
         body{
-            font-family:Arial,"Segoe UI",sans-serif;
-            background:var(--bg);
-            color:var(--text)
-        }
+        font-family:Arial,"Segoe UI",sans-serif;
+        background:var(--bg);
+        color:var(--text);
+        font-size:16px;
+        line-height:1.6
+    }
         a{text-decoration:none;color:inherit}
         button{font:inherit}
         .wrap{
@@ -82,29 +85,29 @@
             text-align:right
         }
         .invoice-title h1{
-            font-size:30px;
-            margin-bottom:10px
-        }
+        font-size:34px;
+        margin-bottom:12px
+    }
         .invoice-title p{
-            color:var(--muted);
-            font-size:13px;
-            line-height:1.8
-        }
+        color:var(--muted);
+        font-size:15px;
+        line-height:1.9
+    }
         .legal-business{
             margin-top:14px;
             padding-top:12px;
             border-top:1px dashed var(--border);
             color:var(--muted);
-            font-size:12px;
-            line-height:1.9
-        }
-        .legal-business strong{color:var(--text)}
+        font-size:15px;
+        line-height:2
+    }
+    .legal-business strong{color:var(--text)}
         .section{
             padding:24px 28px;
             border-bottom:1px solid var(--border)
         }
         .section h2{
-            font-size:18px;
+        font-size:21px;
             margin-bottom:15px
         }
         .info-grid{
@@ -118,20 +121,22 @@
             padding:13px
         }
         .info small{
-            display:block;
-            color:var(--muted);
-            margin-bottom:5px
-        }
+        display:block;
+        color:var(--muted);
+        font-size:14px;
+        margin-bottom:5px
+    }
+    .info strong{font-size:16px}
         table{
             width:100%;
             border-collapse:collapse
         }
         th,td{
-            padding:13px 10px;
-            text-align:start;
-            border-bottom:1px solid var(--border);
-            font-size:13px
-        }
+            padding:14px 10px;
+        text-align:start;
+        border-bottom:1px solid var(--border);
+        font-size:15px
+    }
         th{
             color:var(--muted);
             background:var(--bg);
@@ -143,12 +148,13 @@
             padding:24px 28px
         }
         .line{
-            display:flex;
-            justify-content:space-between;
-            gap:15px;
-            padding:10px 0;
-            color:var(--muted)
-        }
+        display:flex;
+        justify-content:space-between;
+        gap:15px;
+        padding:10px 0;
+        color:var(--muted);
+        font-size:16px
+    }
         .line strong{
             color:var(--text)
         }
@@ -159,28 +165,34 @@
             margin-top:8px;
             padding-top:16px;
             border-top:1px solid var(--border);
-            font-size:18px
-        }
+        font-size:20px
+    }
         .total strong{
-            color:var(--red);
-            font-size:22px
-        }
+        color:var(--red);
+        font-size:26px
+    }
         .footer{
             padding:18px 28px 26px;
             color:var(--muted);
-            text-align:center;
-            font-size:12px
-        }
+        text-align:center;
+        font-size:14px
+    }
         @media(max-width:700px){
             .head{flex-direction:column}
             .invoice-title{text-align:start!important}
             .info-grid{grid-template-columns:1fr}
             .toolbar{flex-wrap:wrap}
             .toolbar .btn{flex:1}
-            th,td{font-size:11px;padding:10px 6px}
+            th,td{font-size:13px;padding:10px 6px}
+        .invoice-title h1{font-size:28px}
         }
-        @media print{
-            body{background:#fff}
+        @page{size:A4;margin:12mm}
+    @media print{
+        body{background:#fff;color:#000;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .invoice-title h1{font-size:26px}
+        th,td{font-size:12px;padding:8px 6px}
+        .info,th{background:#f5f5f5!important}
+        .section,.summary,tr{break-inside:avoid}
             .wrap{width:100%;margin:0}
             .toolbar{display:none}
             .invoice{
@@ -203,7 +215,7 @@
         $customerName = optional($order->user)->name ?? '—';
     }
 
-    $businessName = config('storefront.legal.business_name');
+    $businessName = config('storefront.legal.business_name') ?: 'لمسة أنوثة';
     $commercialRegistration = config('storefront.legal.commercial_registration');
     $licenseNumber = config('storefront.legal.license_number');
 @endphp
@@ -422,5 +434,10 @@ applyTheme();
 </script>
 
 @include('partials.omr-assets')
+<script>
+if (new URLSearchParams(location.search).get('print') === '1') {
+    window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 500); });
+}
+</script>
 </body>
 </html>

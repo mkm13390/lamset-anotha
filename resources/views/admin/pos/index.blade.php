@@ -202,7 +202,9 @@ body.dark .product-image{background:linear-gradient(145deg,#1A0F2E 0%,#2D1B5E 10
 .lamsa-variant:hover:not(:disabled){border-color:var(--purple);background:#EDE9FE}
 .lamsa-variant.active{background:var(--purple);color:#fff;border-color:var(--purple)}
 .lamsa-variant:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
-.lamsa-stock{font-size:10px;color:var(--muted);margin:0;font-weight:500}
+.lamsa-stock{font-size:12px;color:var(--muted);margin:0;font-weight:700}
+.lamsa-stock.is-low{color:#b45309}
+.lamsa-stock.is-out{color:#c62828}
 .product-row{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)}
 .price{font-size:16px;font-weight:900;color:var(--purple);white-space:nowrap}
 .add{display:block;width:100%;height:40px;border:0;border-radius:9px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,transform .1s}
@@ -989,6 +991,8 @@ body.theme-touch .shortcut[data-shortcut-action="complete"] .pos-ico{background:
 
                                         المخزون: {{ $stock }}
                                     </div>
+
+                                    <div class="lamsa-stock lamsa-stock-single {{ $stock <= 0 ? 'is-out' : ($stock <= 3 ? 'is-low' : '') }}">{{ $stock <= 0 ? 'غير متوفر' : 'المتوفر: ' . $stock }}</div>
 
                                     <div class="product-row">
                                         <span class="price">
@@ -2583,6 +2587,7 @@ async function openHistory(mode = null){
             <div class="toolbar-mini">
                 <button type="button" data-op="details">التفاصيل ▾</button>
                 <button type="button" data-op="receipt">إيصال</button>
+                <button type="button" data-op="share">مشاركة</button>
                 <button type="button" data-op="return">
                     ${activeReturnMode === 'exchange' ? 'استبدال' : 'مرتجع'}
                 </button>
@@ -2641,6 +2646,8 @@ async function openHistory(mode = null){
             (e) => { e.stopPropagation(); toggleDetails(); };
         row.querySelector('[data-op="receipt"]').onclick =
             (e) => { e.stopPropagation(); openReceipt(sale.id); };
+        row.querySelector('[data-op="share"]').onclick =
+            (e) => { e.stopPropagation(); shareSale(sale.id, e.currentTarget); };
         row.querySelector('[data-op="return"]').onclick =
             (e) => { e.stopPropagation(); openReturnSale(sale.id, activeReturnMode); };
 
@@ -2756,6 +2763,30 @@ async function submitReturn(){
         toast('تم تسجيل الأصناف المستبدلة. أضف الأصناف الجديدة الآن.');
     } else {
         toast(data.message || 'تم المرتجع.');
+    }
+}
+
+async function shareSale(id, btn){
+    const old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    try {
+        const data = await api(`${routes.saleBase}/${id}/share`);
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'فاتورة لمسة أنوثة', text: data.text });
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') { return; }
+            }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(data.text); toast('تم نسخ رسالة الفاتورة، ألصقيها في أي تطبيق.'); } catch (err) {}
+        }
+        window.open(data.whatsapp, '_blank');
+    } catch (err) {
+        toast('تعذّرت مشاركة الفاتورة.');
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = old; }
     }
 }
 
@@ -3268,7 +3299,7 @@ function updateProductCardStock(variantId, newStock) {
     addBtn.dataset.stock = newStock;
     addBtn.disabled      = newStock <= 0;
     const stockEl = card?.querySelector('.lamsa-stock');
-    if (stockEl) stockEl.textContent = 'المخزون: ' + newStock;
+    if (stockEl) stockEl.textContent = newStock <= 0 ? 'غير متوفر' : 'المتوفر: ' + newStock;
 }
 
 function escapeHtml(value){
@@ -3555,7 +3586,7 @@ window.addEventListener('message', event => {
       });
       var choices=document.createElement('div');choices.className='lamsa-variants';
       choices.setAttribute('aria-label','اختر المقاس');
-      var stockInfo=document.createElement('div');stockInfo.className='lamsa-stock';
+      var stockInfo=document.createElement('div');stockInfo.className='lamsa-stock';var oldStock=main.querySelector('.lamsa-stock-single');if(oldStock)oldStock.remove();
       variants.forEach(function(v){
         var b=document.createElement('button');b.type='button';b.className='lamsa-variant';
         b.textContent=v.label;b.disabled=v.disabled;

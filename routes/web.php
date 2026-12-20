@@ -681,6 +681,15 @@ Route::get('/order-success', function () {
 Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])
     ->name('orders.invoice');
 
+// روابط موقّعة ومؤقتة لمشاركة الفاتورة/الإيصال مع العميل عبر واتساب (بدون تسجيل دخول)
+Route::get('/shared/invoice/{order}', [\App\Http\Controllers\Admin\SalesHubController::class, 'sharedInvoice'])
+    ->middleware('signed')
+    ->name('invoice.shared');
+
+Route::get('/shared/receipt/{sale}', [\App\Http\Controllers\Admin\SalesHubController::class, 'sharedReceipt'])
+    ->middleware('signed')
+    ->name('receipt.shared');
+
 /*
 |--------------------------------------------------------------------------
 | Admin + Staff Area
@@ -875,6 +884,13 @@ Route::get(
 
     Route::get('/admin/orders', [OrderController::class, 'index'])
         ->name('admin.orders.index');
+
+    // صفحة المبيعات الموحدة (طلبات الموقع + نقطة البيع) مع تحميل الفاتورة وإرسالها واتساب
+    Route::get('/admin/sales', [\App\Http\Controllers\Admin\SalesHubController::class, 'index'])
+        ->name('admin.sales.index');
+
+    Route::get('/admin/sales/orders/{order}/invoice', [\App\Http\Controllers\Admin\SalesHubController::class, 'orderInvoice'])
+        ->name('admin.sales.order-invoice');
 
     Route::patch(
         '/admin/orders/{order}/status',
@@ -1170,6 +1186,11 @@ Route::get(
         '/admin/pos/sales/{sale}/receipt',
         [PosOperationsController::class, 'receipt']
     )->name('admin.pos.receipt');
+
+    Route::get(
+        '/admin/pos/sales/{sale}/share',
+        [PosOperationsController::class, 'shareLink']
+    )->name('admin.pos.receipt.share');
 
     Route::post(
         '/admin/pos/sales/{sale}/receipt/print',

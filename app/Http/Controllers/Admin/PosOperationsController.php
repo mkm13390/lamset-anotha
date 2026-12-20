@@ -261,6 +261,35 @@ class PosOperationsController extends Controller
     /**
      * عرض الإيصال الحراري.
      */
+    public function shareLink(PosSale $sale): JsonResponse
+    {
+        $this->authorizeSaleAccess($sale);
+
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'receipt.shared',
+            now()->addDays(30),
+            ['sale' => $sale->id]
+        );
+
+        $name = trim((string) $sale->customer_name);
+        $text = ($name !== '' ? 'مرحبًا ' . $name . '،' : 'مرحبًا،') . "\n"
+            . 'فاتورتك من لمسة أنوثة رقم ' . ($sale->receipt_number ?: $sale->sale_number) . ':' . "\n"
+            . $url . "\n"
+            . 'شكرًا لتسوقك معنا.';
+
+        $digits = preg_replace('/^00/', '', preg_replace('/\D+/', '', (string) $sale->customer_phone));
+        if (strlen($digits) === 8) {
+            $digits = '968' . $digits;
+        }
+
+        return response()->json([
+            'ok' => true,
+            'url' => $url,
+            'text' => $text,
+            'whatsapp' => 'https://wa.me/' . $digits . '?text=' . rawurlencode($text),
+        ]);
+    }
+
     public function receipt(PosSale $sale): View
     {
         $this->authorizeSaleAccess($sale);

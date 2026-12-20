@@ -94,6 +94,9 @@ body.dark .stat-tag{background:#153322;color:#6dd99a}
 .stat .label{font-size:11px;color:var(--muted);position:relative;z-index:1}
 .money{display:inline-flex;align-items:center;gap:5px;direction:ltr}
 .omr{font-family:"Noto Sans Symbols 2","Segoe UI Symbol",Arial,sans-serif}
+.omr-img{width:1em;height:1em;min-width:14px;min-height:14px;object-fit:contain;flex:none}
+body.dark .omr-img{filter:invert(1)}
+.omr-img-lg{width:22px;height:22px}
 .hubs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .hub{padding:17px;display:flex;gap:13px;align-items:flex-start;transition:.18s}
 .hub:hover{transform:translateY(-2px);border-color:#d6a2a5}
@@ -153,6 +156,9 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
         {{-- ══ المبيعات ══ --}}
         <div class="nav-group">
             <div class="nav-title">المبيعات</div>
+            <a class="important" href="{{ route('admin.sales.index') }}">
+                <span class="nav-icon">💳</span><span>كل المبيعات والفواتير</span>
+            </a>
             <a href="{{ route('admin.orders.index') }}">
                 <span class="nav-icon">📋</span><span>الطلبات</span>
                 @if(($pendingOrders ?? 0) > 0)<span class="badge">{{ $pendingOrders }}</span>@endif
@@ -404,8 +410,8 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
             <strong>{{ $ordersToday ?? 0 }}</strong><span class="label" data-t="newOrders">طلبات اليوم</span>
         </a>
         <a class="card stat" href="{{ route('admin.reports.index') }}" style="display:block">
-            <div class="stat-top"><span class="stat-icon omr">⃄</span><span class="stat-tag" data-t="today">اليوم</span></div>
-            <strong class="money"><span>{{ number_format((float)($salesToday ?? 0),3) }}</span><span class="omr">⃄</span></strong>
+            <div class="stat-top"><span class="stat-icon"><img class="omr-img omr-img-lg" src="{{ file_exists(public_path('images/omr-symbol.svg')) ? asset('images/omr-symbol.svg') : 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Omani_rial_black_medium.svg' }}" alt="ر.ع" width="16" height="16" onerror="this.replaceWith(document.createTextNode('ر.ع'))"></span><span class="stat-tag" data-t="today">اليوم</span></div>
+            <strong class="money"><span>{{ number_format((float)($salesToday ?? 0),3) }}</span><img class="omr-img" src="{{ file_exists(public_path('images/omr-symbol.svg')) ? asset('images/omr-symbol.svg') : 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Omani_rial_black_medium.svg' }}" alt="ر.ع" width="16" height="16" onerror="this.replaceWith(document.createTextNode('ر.ع'))"></strong>
             <span class="label" data-t="todaySales">مبيعات اليوم</span>
         </a>
         <a class="card stat" href="{{ route('admin.inventory.index') }}" style="display:block">
@@ -449,7 +455,7 @@ body.dark .status{background:#3a2d13;color:#f5ce70}
                         <tr>
                             <td>{{ $order->order_number ?? ('#'.$order->id) }}</td>
                             <td>{{ optional($order->user)->name ?: (trim(($order->first_name ?? '').' '.($order->last_name ?? '')) ?: '—') }}</td>
-                            <td><strong class="money"><span>{{ number_format((float)$order->total,3) }}</span><span class="omr">⃄</span></strong></td>
+                            <td><strong class="money"><span>{{ number_format((float)$order->total,3) }}</span><img class="omr-img" src="{{ file_exists(public_path('images/omr-symbol.svg')) ? asset('images/omr-symbol.svg') : 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Omani_rial_black_medium.svg' }}" alt="ر.ع" width="16" height="16" onerror="this.replaceWith(document.createTextNode('ر.ع'))"></strong></td>
                             <td><span class="status">{{ $order->status }}</span></td>
                         </tr>
                     @empty

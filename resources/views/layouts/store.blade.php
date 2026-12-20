@@ -59,7 +59,7 @@ $activeStoreTheme = 'dark';
     @endphp
     <script type="application/ld+json">{!! json_encode($seoOrg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endif
-    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v=20261117-oman-theme-fix">
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v=20261220-skiplink">
     <link rel="stylesheet" href="{{ asset('css/store-theme-gold.css') }}?v=20261218b">
     <link rel="stylesheet" href="{{ asset('css/store-gold-maison.css') }}?v=20261218e">
     @if($activeStoreTheme === 'gold')
@@ -226,6 +226,7 @@ object-fit:contain !important;
 @include('partials.national-day-theme')
 </head>
 <body>
+<a class="sf-skip" href="#main-content" data-i18n-ar="تخطَّ إلى المحتوى" data-i18n-en="Skip to content">تخطَّ إلى المحتوى</a>
 @php
     $layoutCart = session('cart', []);
     $layoutCartCount = collect($layoutCart)->sum(fn ($item) => (int) ($item['quantity'] ?? 0));
@@ -325,7 +326,7 @@ object-fit:contain !important;
     </div>
 </header>
 
-<main class="sf-main">
+<main class="sf-main" id="main-content" tabindex="-1">
     @if(session('success'))
         <div class="sf-container"><div class="sf-notice sf-notice--success">{{ session('success') }}</div></div>
     @endif
