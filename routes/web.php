@@ -2001,3 +2001,7 @@ Route::middleware(['auth', 'role:admin,staff'])->group(function () {
 });
 
 require __DIR__.'/sales-edit.php';
+
+Route::get('/app-cart', [\App\Http\Controllers\Api\V1\CartHandoffController::class, 'open'])
+    ->middleware('signed')
+    ->name('app.cart.open');
