@@ -116,6 +116,27 @@ class BankMuscatPaymentController extends Controller
                 }
             });
 
+            if (\Illuminate\Support\Facades\Cache::add('order-placed-mail-' . $order->id, 1, now()->addDay())) {
+                $order->loadMissing('items');
+
+                try {
+                    $adminTo = config('reservation_notify.to') ?: config('mail.from.address');
+                    if ($adminTo) {
+                        \Illuminate\Support\Facades\Mail::to($adminTo)->send(new \App\Mail\OrderPlacedAdmin($order));
+                    }
+                } catch (Throwable $mailError) {
+                    report($mailError);
+                }
+
+                try {
+                    if ($order->email) {
+                        \Illuminate\Support\Facades\Mail::to($order->email)->send(new \App\Mail\OrderPlacedCustomer($order));
+                    }
+                } catch (Throwable $mailError) {
+                    report($mailError);
+                }
+            }
+
             $request->session()->put('last_order_id', $order->id);
             $request->session()->put('order_id', $order->id);
             $request->session()->forget(['cart', 'coupon_code', 'checkout_token']);
