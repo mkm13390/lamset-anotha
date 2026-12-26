@@ -96,6 +96,25 @@ Route::get('/', function () {
         ->take(8)
         ->get();
 
+    // Fewer than 8 new arrivals: add the newest in-stock bags and shoes.
+    if ($featuredProducts->count() < 8) {
+        $featuredProducts = $featuredProducts->concat(
+            \App\Models\Product::with(['images', 'category', 'variants'])
+                ->where('is_active', true)
+                ->whereIn('category_id', [1, 3])
+                ->whereNotIn('id', $featuredProducts->pluck('id'))
+                ->whereHas('variants', fn ($q) => $q->where('is_active', true)->where('stock_quantity', '>', 0))
+                ->whereNotIn('id', \App\Models\ProductBadgeAssignment::query()
+                    ->where('is_active', true)
+                    ->whereHas('badge', fn ($q) => $q->where('is_active', true)->where('name_ar', 'like', '%sold%'))
+                    ->pluck('product_id'))
+                ->orderByRaw('CHAR_LENGTH(COALESCE(description_ar, "")) >= 40 DESC') // complete product pages first
+                ->orderByDesc('id')
+                ->take(8 - $featuredProducts->count())
+                ->get()
+        );
+    }
+
     $featuredBadgeAssignments =
         \App\Models\ProductBadgeAssignment::query()
             ->with('badge')

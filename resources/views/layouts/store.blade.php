@@ -392,6 +392,7 @@ object-fit:contain !important;
                 <a href="{{ url('/contact') }}" data-i18n-ar="تواصل معنا" data-i18n-en="Contact us">تواصل معنا</a>
                 <a href="{{ url('/guide/bag') }}" data-i18n-ar="دليل اختيار الحقيبة" data-i18n-en="Bag buying guide">دليل اختيار الحقيبة</a>
                 <a href="{{ url('/guide/shoes') }}" data-i18n-ar="دليل اختيار الحذاء" data-i18n-en="Shoe buying guide">دليل اختيار الحذاء</a>
+                <a href="{{ route('orders.public.track') }}" data-i18n-ar="تتبع الطلب" data-i18n-en="Track order">تتبع الطلب</a>
                 <a href="{{ url('/shipping') }}" data-i18n-ar="الشحن والتوصيل" data-i18n-en="Shipping & delivery">الشحن والتوصيل</a>
                 <a href="{{ url('/returns') }}" data-i18n-ar="سياسة الاسترجاع" data-i18n-en="Returns policy">سياسة الاسترجاع</a>
                 <a href="{{ route('privacy') }}" data-i18n-ar="سياسة الخصوصية" data-i18n-en="Privacy policy">سياسة الخصوصية</a>
@@ -580,7 +581,7 @@ window.StorefrontConfig = {
 <script src="{{ asset('js/storefront.js') }}?v=20261218-gold"></script>
 @include('partials.cookie-banner')
 @stack('scripts')
-<script src="{{ asset('js/lamset-experience.js') }}?v=20261220-fonts"></script>
+<script src="{{ asset('js/lamset-experience.js') }}?v=20261226-mobile"></script>
 <script src="{{ asset('js/lamset-i18n-en.js') }}?v=20261220-names" defer></script>
 <script>
 @if(file_exists(public_path('service-worker.js')))

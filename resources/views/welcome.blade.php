@@ -176,7 +176,97 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-copy
     </div>
 </section>
 
-@include('partials.store-sections')
+@if($featuredProducts->isNotEmpty())
+<section class="section storefront-products" id="new-arrivals" data-la-reveal>
+    <div class="sf-container">
+        <div class="section-head">
+            <div>
+                <h2 data-i18n-ar="جديدنا ومختاراتنا" data-i18n-en="New in and our picks">جديدنا ومختاراتنا</h2>
+                <p data-i18n-ar="قطع جديدة ومختارات متوفرة الآن." data-i18n-en="New pieces and picks, in stock now.">
+                    قطع جديدة ومختارات متوفرة الآن.
+                </p>
+            </div>
+            <a class="sf-button sf-button--secondary" href="{{ route('products.index') }}"
+               data-i18n-ar="عرض الكل" data-i18n-en="View all">عرض الكل</a>
+        </div>
+
+        <div class="product-grid" data-product-grid data-view="grid">
+            @forelse($featuredProducts as $product)
+                @php
+                    $primary = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+                    $image = $primary?->image;
+                    $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : asset('storage/' . ltrim($image, '/'))) : null;
+                    $variant = $product->variants->where('is_active', true)->first() ?? $product->variants->first();
+                    $price = $variant?->price !== null ? (float)$variant->price : (float)($product->price ?? 0);
+                    $basePrice = $variant?->base_price !== null ? (float)$variant->base_price : (float)($product->price ?? 0);
+                    $isSale = (bool)($variant?->is_on_sale ?? false) && $basePrice > $price;
+                    $discountPercent = $isSale ? (int) round((($basePrice - $price) / $basePrice) * 100) : 0;
+                    $stock = (int)$product->variants->where('is_active', true)->sum('stock_quantity');
+                    $cardAssignments = $featuredBadgeAssignments->get($product->id, collect());
+                @endphp
+                <article class="product-card">
+                    <a href="{{ route('products.show', $product) }}" class="product-image">
+                        @if($imageUrl)
+                            <img src="{{ $imageUrl }}" alt="{{ $product->name_ar ?? 'منتج' }}" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
+                        @else
+                            <span>👜</span>
+                        @endif
+                        @php
+                            $autoNew = $product->is_new || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30))));
+                            $hasCustomNewBadge = $cardAssignments->contains(fn ($assignment) => $assignment->badge?->type === 'new');
+                            $showStateBadge = $stock <= 0 || ($autoNew && ! $hasCustomNewBadge);
+                        @endphp
+                        @if($stock <= 0)<span class="badge-new badge-soldout" style="background:#2b2b2b;color:#fff">سولد أوت</span>@elseif($autoNew && ! $hasCustomNewBadge)<span class="badge-new">جديد</span>@endif
+                        @if($isSale)<span class="badge-new" style="top:{{ $showStateBadge ? 48 : 12 }}px;right:12px;background:#14804a">خصم {{ $discountPercent }}%</span>@endif
+                        @foreach(['top_right', 'top_left', 'bottom_right', 'bottom_left'] as $badgePosition)
+                            @php
+                                $positionAssignments = $cardAssignments->filter(
+                                    fn ($assignment) => $assignment->badge
+                                        && $assignment->badge->position === $badgePosition
+                                );
+                            @endphp
+                            @if($positionAssignments->isNotEmpty())
+                                <span class="card-badge-stack card-badge-stack--{{ str_replace('_', '-', $badgePosition) }}">
+                                    @foreach($positionAssignments as $assignment)
+                                        @php
+                                            $cardBadge = $assignment->badge;
+                                            $cardShape = in_array($cardBadge->shape, ['pill', 'rounded', 'square', 'corner', 'ribbon', 'slanted', 'hexagon', 'burst', 'ticket', 'outline'], true)
+                                                ? $cardBadge->shape
+                                                : 'pill';
+                                        @endphp
+                                        <span class="card-badge card-badge--{{ $cardShape }}" style="background-color:{{ $cardBadge->background_color }};color:{{ $cardBadge->text_color }}">
+                                            @if(!empty($cardBadge->icon))<span>{{ $cardBadge->icon }}</span>@endif
+                                            <span>{{ $cardBadge->name_ar }}</span>
+                                        </span>
+                                    @endforeach
+                                </span>
+                            @endif
+                        @endforeach
+                    </a>
+                    <div class="product-body">
+                        <a href="{{ route('products.show', $product) }}">
+                            <h3 data-i18n-ar="{{ $product->name_ar }}" data-i18n-en="{{ $product->name_en ?: $product->name_ar }}">{{ $product->name_ar ?? 'منتج' }}</h3>
+                            @if($product->name_en)<div class="en">{{ $product->name_en }}</div>@endif
+                        </a>
+                        <div class="product-row">
+                            <span class="price" data-omr-price="{{ $price }}">{{ number_format($price, 3) }} <x-omr-symbol /></span>
+                            @if($isSale)<span class="compare" data-omr-price="{{ $basePrice }}" style="text-decoration:line-through;color:#888">{{ number_format($basePrice, 3) }} <x-omr-symbol /></span>@endif
+                            <span class="stock" data-i18n-ar="{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}" data-i18n-en="{{ $stock > 0 ? 'In stock' : 'Out of stock' }}">{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}</span>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <div class="sf-empty" style="grid-column:1/-1">
+                    <div class="sf-empty__icon">👜</div>
+                    <strong>سيتم عرض المنتجات هنا بعد إضافتها.</strong>
+                </div>
+            @endforelse
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- 2026-12-26: duplicate of the category block below. To restore: include partials.store-sections --}}
 
 {{-- ══════════════════════════════════════════════════
      قسم الأيقونات الثري دي المتحركة
@@ -292,95 +382,6 @@ html:not([data-theme="dark"]):not([data-theme="oman"]) .la-cat-card:hover{box-sh
 </section>
 
 
-@if($featuredProducts->isNotEmpty())
-<section class="section storefront-products" id="new-arrivals" data-la-reveal>
-    <div class="sf-container">
-        <div class="section-head">
-            <div>
-                <h2 data-i18n-ar="وصل حديثًا" data-i18n-en="New arrivals">وصل حديثًا</h2>
-                <p data-i18n-ar="أحدث المنتجات المضافة للمتجر." data-i18n-en="The newest products added to the store.">
-                    أحدث المنتجات المضافة للمتجر.
-                </p>
-            </div>
-            <a class="sf-button sf-button--secondary" href="{{ route('products.index') }}"
-               data-i18n-ar="عرض الكل" data-i18n-en="View all">عرض الكل</a>
-        </div>
-
-        <div class="product-grid" data-product-grid data-view="grid">
-            @forelse($featuredProducts as $product)
-                @php
-                    $primary = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
-                    $image = $primary?->image;
-                    $imageUrl = $image ? (str_starts_with($image, 'http') ? $image : asset('storage/' . ltrim($image, '/'))) : null;
-                    $variant = $product->variants->where('is_active', true)->first() ?? $product->variants->first();
-                    $price = $variant?->price !== null ? (float)$variant->price : (float)($product->price ?? 0);
-                    $basePrice = $variant?->base_price !== null ? (float)$variant->base_price : (float)($product->price ?? 0);
-                    $isSale = (bool)($variant?->is_on_sale ?? false) && $basePrice > $price;
-                    $discountPercent = $isSale ? (int) round((($basePrice - $price) / $basePrice) * 100) : 0;
-                    $stock = (int)$product->variants->where('is_active', true)->sum('stock_quantity');
-                    $cardAssignments = $featuredBadgeAssignments->get($product->id, collect());
-                @endphp
-                <article class="product-card">
-                    <a href="{{ route('products.show', $product) }}" class="product-image">
-                        @if($imageUrl)
-                            <img src="{{ $imageUrl }}" alt="{{ $product->name_ar ?? 'منتج' }}" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('images/product-placeholder.svg') }}'">
-                        @else
-                            <span>👜</span>
-                        @endif
-                        @php
-                            $autoNew = $product->is_new || ($product->created_at && $product->created_at->gt(now()->subDays((int) (config('storefront.storefront.new_days') ?: 30))));
-                            $hasCustomNewBadge = $cardAssignments->contains(fn ($assignment) => $assignment->badge?->type === 'new');
-                            $showStateBadge = $stock <= 0 || ($autoNew && ! $hasCustomNewBadge);
-                        @endphp
-                        @if($stock <= 0)<span class="badge-new badge-soldout" style="background:#2b2b2b;color:#fff">سولد أوت</span>@elseif($autoNew && ! $hasCustomNewBadge)<span class="badge-new">جديد</span>@endif
-                        @if($isSale)<span class="badge-new" style="top:{{ $showStateBadge ? 48 : 12 }}px;right:12px;background:#14804a">خصم {{ $discountPercent }}%</span>@endif
-                        @foreach(['top_right', 'top_left', 'bottom_right', 'bottom_left'] as $badgePosition)
-                            @php
-                                $positionAssignments = $cardAssignments->filter(
-                                    fn ($assignment) => $assignment->badge
-                                        && $assignment->badge->position === $badgePosition
-                                );
-                            @endphp
-                            @if($positionAssignments->isNotEmpty())
-                                <span class="card-badge-stack card-badge-stack--{{ str_replace('_', '-', $badgePosition) }}">
-                                    @foreach($positionAssignments as $assignment)
-                                        @php
-                                            $cardBadge = $assignment->badge;
-                                            $cardShape = in_array($cardBadge->shape, ['pill', 'rounded', 'square', 'corner', 'ribbon', 'slanted', 'hexagon', 'burst', 'ticket', 'outline'], true)
-                                                ? $cardBadge->shape
-                                                : 'pill';
-                                        @endphp
-                                        <span class="card-badge card-badge--{{ $cardShape }}" style="background-color:{{ $cardBadge->background_color }};color:{{ $cardBadge->text_color }}">
-                                            @if(!empty($cardBadge->icon))<span>{{ $cardBadge->icon }}</span>@endif
-                                            <span>{{ $cardBadge->name_ar }}</span>
-                                        </span>
-                                    @endforeach
-                                </span>
-                            @endif
-                        @endforeach
-                    </a>
-                    <div class="product-body">
-                        <a href="{{ route('products.show', $product) }}">
-                            <h3>{{ $product->name_ar ?? 'منتج' }}</h3>
-                            @if($product->name_en)<div class="en">{{ $product->name_en }}</div>@endif
-                        </a>
-                        <div class="product-row">
-                            <span class="price" data-omr-price="{{ $price }}">{{ number_format($price, 3) }} <x-omr-symbol /></span>
-                            @if($isSale)<span class="compare" data-omr-price="{{ $basePrice }}" style="text-decoration:line-through;color:#888">{{ number_format($basePrice, 3) }} <x-omr-symbol /></span>@endif
-                            <span class="stock" data-i18n-ar="{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}" data-i18n-en="{{ $stock > 0 ? 'In stock' : 'Out of stock' }}">{{ $stock > 0 ? 'متوفر' : 'غير متوفر' }}</span>
-                        </div>
-                    </div>
-                </article>
-            @empty
-                <div class="sf-empty" style="grid-column:1/-1">
-                    <div class="sf-empty__icon">👜</div>
-                    <strong>سيتم عرض المنتجات هنا بعد إضافتها.</strong>
-                </div>
-            @endforelse
-        </div>
-    </div>
-</section>
-@endif
 
 
 <style>

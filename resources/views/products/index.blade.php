@@ -117,7 +117,7 @@
                 </a>
                 <div class="product-body">
                     <div class="product-category">{{ $product->category?->name_ar ?? 'منتجات' }}</div>
-                    <a href="{{ route('products.show',$product) }}"><h2>{{ $product->name_ar }}</h2></a>
+                    <a href="{{ route('products.show',$product) }}"><h2 data-i18n-ar="{{ $product->name_ar }}" data-i18n-en="{{ $product->name_en ?: $product->name_ar }}">{{ $product->name_ar }}</h2></a>
                     @if($product->name_en)<div class="en">{{ $product->name_en }}</div>@endif
                     <div class="price-row">
     <span class="price" data-omr-price="{{ $price }}">{{ number_format($price,3) }} <x-omr-symbol /></span>

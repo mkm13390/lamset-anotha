@@ -265,7 +265,7 @@
                 <p class="ps-category">{{ $product->category->name_ar ?? '' }}</p>
             @endif
 
-            <h1 class="ps-title" id="psProductName">{{ $product->name_ar ?? '' }}</h1>
+            <h1 class="ps-title" id="psProductName" data-i18n-ar="{{ $product->name_ar }}" data-i18n-en="{{ $product->name_en ?: $product->name_ar }}">{{ $product->name_ar ?? '' }}</h1>
 
             <p class="ps-sku">SKU: <span id="psSku">{{ $product->sku ?? '—' }}</span></p>
 
@@ -341,6 +341,7 @@
                             <button type="button" class="ps-choice" data-size="{{ $size }}">{{ $size }}</button>
                         @endforeach
                     </div>
+                    <a href="{{ url('/guide/shoes') }}" style="display:inline-block;margin-top:10px;padding:6px 0;font-size:14px;text-decoration:underline" data-i18n-ar="كيف أختار مقاسي؟" data-i18n-en="How do I choose my size?">كيف أختار مقاسي؟</a>
                 </div>
             @endif
 
@@ -389,7 +390,7 @@
             <div class="ps-trust">
                 <div class="ps-trust-item"><span>🔒</span><strong data-i18n-ar="دفع آمن" data-i18n-en="Secure">دفع آمن</strong><span style="font-size:12px" data-i18n-ar="تشفير كامل" data-i18n-en="Fully encrypted">تشفير كامل</span></div>
                 <div class="ps-trust-item"><span>🚚</span><strong data-i18n-ar="توصيل سريع" data-i18n-en="Fast delivery">توصيل سريع</strong><span style="font-size:12px" data-i18n-ar="لجميع المحافظات" data-i18n-en="All governorates">لجميع المحافظات</span></div>
-                <div class="ps-trust-item"><span>↩️</span><strong data-i18n-ar="الاستبدال" data-i18n-en="Returns">الاستبدال</strong><span style="font-size:12px" data-i18n-ar="حسب سياسة المتجر" data-i18n-en="Per store policy">حسب سياسة المتجر</span></div>
+                <div class="ps-trust-item"><span>↩️</span><strong data-i18n-ar="الإرجاع والاستبدال" data-i18n-en="Returns">الإرجاع والاستبدال</strong><span style="font-size:12px" data-i18n-ar="خلال 7 أيام حسب السياسة" data-i18n-en="Within 7 days, per policy">خلال 7 أيام حسب السياسة</span></div>
             </div>
 
         </div>{{-- /details --}}
@@ -499,6 +500,9 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { psCloseLightbox(); psCloseModal?.(); } });
 
     // ── Description toggle ──
+    // Hide "show more" when the whole description already fits
+    const psDescEl = document.getElementById('psDesc'), psDescBtn = document.getElementById('psDescToggle');
+    if (psDescEl && psDescBtn && psDescEl.scrollHeight <= psDescEl.clientHeight + 2) psDescBtn.style.display = 'none';
     window.psToggleDesc = () => {
         const d = document.getElementById('psDesc');
         const t = document.getElementById('psDescToggle');

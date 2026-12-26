@@ -163,6 +163,7 @@
       .lx-currency-symbol{display:inline-flex;align-items:center;vertical-align:middle;line-height:1}
       .lx-currency-symbol img{width:1em;height:1em;object-fit:contain;background:#fff;border-radius:2px}
       .lx-currency-symbol [hidden]{display:none!important}
+      @media(max-width:760px){.lx-track,.lx-fab{display:none}}
     `;
     document.head.appendChild(style);
 
